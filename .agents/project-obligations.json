@@ -1,0 +1,20 @@
+{
+  "schema": "project-obligations-v1",
+  "covered_documents": [
+    "README.md"
+  ],
+  "obligations": [
+    {
+      "id": "STATUS-MAP-CORE",
+      "status": "verified",
+      "source_docs": ["README.md"],
+      "code_paths": [
+        "data/competitions.json",
+        "scripts/build_status_map.py",
+        "docs/index.html"
+      ],
+      "test_paths": ["tests/test_status_map.py"],
+      "depends_on": []
+    }
+  ]
+}

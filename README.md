@@ -1,0 +1,53 @@
+# M6 & AI Engineering Factory — Competition & Project Status Map
+
+> **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
+> **Last Sync**: `2026-12-14T06:55:00+08:00` | **Total Tracked Items**: `14`
+
+## Portfolio Snapshot
+
+| Metric | Count | Details |
+|---|---:|---|
+| **Submitted Entries** | **4** | Kaggle PLE (`$400,000`), Open Agentic Web (`$10,000`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |
+| **Registered / Enrolled Contests** | **4** | Dark Factory (`$3,500`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |
+| **Rolling Grant Applications** | **3** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |
+| **Core Platform Baseline** | **1** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |
+
+## Architecture & Competition Lineage
+
+```mermaid
+flowchart LR
+  CORE["AI Engineering Factory v2.0<br/>(Frozen Core L1-L3 + L4 Replay + L5 Assay)"] --> EDA["嘉立创 EDA AI 生态热身赛<br/>m6-eda-agent v1.0.0 (SUBMITTED)"]
+  CORE --> PLE["Google Kaggle PLE ($400k)<br/>m6-ple-verified-harness (SUBMITTED 6/6)"]
+  CORE --> OAW["Open Agentic Web ($10k)<br/>open-agentic-web-hub (SUBMITTED)"]
+  CORE --> MS["魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (REGISTERED)"]
+  CORE --> DF["Dark Factory Hackathon ($3.5k)<br/>4-Agent BAND Staged (KICKOFF 12-15 01:00)"]
+  M6["M6 Platform Hardware/FPGA"] --> PCB["PCBWay 9th Contest<br/>(SUBMITTED)"]
+  M6 --> HOST["IEEE HOST 2027 GhostGate<br/>(ENROLLED)"]
+  M6 --> TINDIE["Tindie AI Hardware 2026<br/>(REGISTERED)"]
+```
+
+## Full Status Matrix
+
+| Name | Category | Status | Progress | Prize / Grant | Deadline (GMT+8) | Links |
+|---|---|---|---:|---|---|---|
+| **Google Kaggle — Physical-Engineering's Last Exam (PLE)** | `competition` | `Submitted` | 100% | $400,000 | `2027-01-06 07:59` | [Repo](https://github.com/jason-xhy/m6-ple-verified-harness) · [Portal](https://www.kaggle.com/competitions/physical-engineerings-last-exam/writeups/m6-verified-engineering-harness-closed-loop-physi) |
+| **Open Agentic Web Challenge** | `competition` | `Submitted` | 100% | $10,000 | `2027-01-12 00:00` | [Repo](https://github.com/jason-xhy/open-agentic-web-hub) · [Live Demo](https://jason-xhy.github.io/open-agentic-web-hub/) · [Video](https://youtu.be/Je-tfcS6GNM) · [Portal](https://devpost.com/software/m6-open-agentic-web-hub) |
+| **嘉立创 EDA AI 生态热身赛** | `competition` | `Submitted (In Review)` | 100% | Track Award + Ecosystem | `2027-02-12 23:59` | [Repo](https://github.com/jason-xhy/m6-eda-agent) · [Portal](https://github.com/jason-xhy/m6-eda-agent/releases/tag/v1.0.0) |
+| **PCBWay 9th Project Design Contest (Open Theme)** | `competition` | `Submitted` | 100% | $2,000 Top Prize + Hardware | `2027-01-24` | [Portal](https://www.pcbway.com/project/shareproject/M6_Platform_FPGA_Based_Hardware_and_Software_Co_Design_1b2f1282.html) |
+| **Dark Factory Hackathon (Starfield Labs × BAND)** | `competition` | `Registered (Awaiting Kickoff)` | 45% | $3,500 | `2026-12-22 01:00` | [Portal](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) |
+| **魔搭 AI 公开赛 2027 (Track 4.3 Long-Horizon RSI)** | `competition` | `Registered (In Review)` | 60% | Cash + Compute + Token Grant | `2027-01-10 18:00 (Reg) / 2027-03 (Final)` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://modelscope.cn/active/AIHT2027) |
+| **IEEE HOST 2027 — GhostGate** | `competition` | `Enrolled (Tasks Pending)` | 35% | >$5,000 (3 Tracks) | `2026-12-18 (Reg) / 2027-01-08 (Tasks Release)` | — |
+| **Tindie × PCBWay AI Hardware Creative Challenge 2026** | `competition` | `Registered` | 30% | $2,500 | `2027-01-31 PT` | — |
+| **OpenAI Codex Open Source Fund** | `grant` | `Applied (Rolling Review)` | 80% | Up to $25,000 API Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) · [Portal](https://openai.com/form/codex-open-source-fund/) |
+| **OpenAI Codex for Open Source** | `grant` | `Applied (Rolling Review)` | 80% | 6 Mo ChatGPT Pro + Codex Security + Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) |
+| **xAI Grok for Builders** | `grant` | `Applied (Rolling Review)` | 80% | Grok Ultra & Builder Access | `Rolling` | [Portal](https://grok.com/builders) |
+| **国内星火计划 2026 & EasyEDA Spark 2026 国际版** | `competition` | `Deferred (IP Boundary)` | 10% | Up to $30,000 | `2026-12-30/31` | [Portal](https://oshwlab.com/) |
+| **SMACD 2027 & NLnet Foundation** | `grant` | `Reserve (2027 Q1)` | 15% | Tapeout / EU Open-Source Grant | `2027-01-03+ (NLnet)` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) |
+| **AI Engineering Factory v2.0 (Core L1-L3 + Replay L4 + Assay L5)** | `platform` | `Active Platform` | 100% | Core Autonomous Infrastructure | `Continuous` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://github.com/jason-xhy/ai-engineering-factory/releases/tag/v2.0.0) |
+
+## Reproduce / Update
+
+```bash
+python3 scripts/build_status_map.py
+uv run --with pytest pytest -v tests/test_status_map.py
+```

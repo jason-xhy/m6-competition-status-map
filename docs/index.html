@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M6 &amp; AI Engineering Factory — Competition Progress Map</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { padding:24px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { font-size:13px; color:var(--muted); margin-top:4px; }
+    .wrap { max-width:1240px; margin:0 auto; padding:22px 20px 48px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:22px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .kpi .num { font-size:28px; font-weight:700; color:var(--accent); }
+    .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; align-items:center; }
+    .pill { padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:#0f172a; color:var(--text); cursor:pointer; font-size:13px; }
+    .pill.active { background:var(--accent); color:#082f49; border-color:var(--accent); font-weight:600; }
+    input[type=search] { flex:1; min-width:220px; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .card h3 { margin:0; font-size:16px; }
+    .badge { font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+    .b-sub { background:rgba(52,211,153,.15); color:var(--ok); border:1px solid rgba(52,211,153,.35); }
+    .b-reg { background:rgba(56,189,248,.15); color:var(--accent); border:1px solid rgba(56,189,248,.35); }
+    .b-app { background:rgba(167,139,250,.15); color:var(--purple); border:1px solid rgba(167,139,250,.35); }
+    .b-def { background:rgba(251,191,36,.12); color:var(--warn); border:1px solid rgba(251,191,36,.3); }
+    .meta { font-size:12px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
+    .bar { height:7px; border-radius:999px; background:#1e293b; overflow:hidden; }
+    .bar > span { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--ok)); }
+    .notes { font-size:13px; color:#cbd5e1; margin:0; }
+    .links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .links a { font-size:12px; padding:5px 10px; border-radius:6px; background:#1e293b; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .links a:hover { background:#334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>M6 &amp; AI Engineering Factory — Competition Progress Map</h1>
+      <div class="sub">Unified portfolio tracker across competitions, developer grants, and autonomous engineering infrastructure</div>
+    </div>
+    <div class="sub">Last Sync: 2026-12-14T06:55:00+08:00</div>
+  </header>
+  <div class="wrap">
+    <div class="kpis" id="kpis"></div>
+    <div class="controls">
+      <button class="pill active" data-filter="all">All (14)</button>
+      <button class="pill" data-filter="submitted">Submitted</button>
+      <button class="pill" data-filter="registered">Registered / Active</button>
+      <button class="pill" data-filter="grant">Grants</button>
+      <button class="pill" data-filter="platform">Platform</button>
+      <input type="search" id="search" placeholder="Search competition, repo, or prize..." />
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <script>
+    const ITEMS = [{"id": "kaggle-ple", "name": "Google Kaggle — Physical-Engineering's Last Exam (PLE)", "category": "competition", "platform": "Kaggle", "status": "SUBMITTED", "progress_pct": 100, "prize_or_grant": "$400,000", "deadline_bj": "2027-01-06 07:59", "project": "M6 Verified Engineering Harness (Stage 1)", "repo_url": "https://github.com/jason-xhy/m6-ple-verified-harness", "submission_url": "https://www.kaggle.com/competitions/physical-engineerings-last-exam/writeups/m6-verified-engineering-harness-closed-loop-physi", "demo_url": "", "notes": "Stage 1 Writeup 6/6 Complete & Persona KYC verified; 29-task dev split analysis + 3 figures + 779-word writeup submitted."}, {"id": "open-agentic-web", "name": "Open Agentic Web Challenge", "category": "competition", "platform": "Devpost", "status": "SUBMITTED", "progress_pct": 100, "prize_or_grant": "$10,000", "deadline_bj": "2027-01-12 00:00", "project": "M6 Open Agentic Web Hub", "repo_url": "https://github.com/jason-xhy/open-agentic-web-hub", "submission_url": "https://devpost.com/software/m6-open-agentic-web-hub", "demo_url": "https://jason-xhy.github.io/open-agentic-web-hub/", "video_url": "https://youtu.be/Je-tfcS6GNM", "notes": "Live GitHub Pages + /.well-known/agent.json + WebCrypto Ed25519 signing/tamper rejection + Public YouTube demo submitted."}, {"id": "oshwhub-eda-warmup", "name": "嘉立创 EDA AI 生态热身赛", "category": "competition", "platform": "OSHWHub / JLCEDA", "status": "SUBMITTED_IN_REVIEW", "progress_pct": 100, "prize_or_grant": "Track Award + Ecosystem", "deadline_bj": "2027-02-12 23:59", "project": "M6 EDA Agent (v1.0.0)", "repo_url": "https://github.com/jason-xhy/m6-eda-agent", "submission_url": "https://github.com/jason-xhy/m6-eda-agent/releases/tag/v1.0.0", "demo_url": "", "notes": "Submitted and currently under official review; main branch & v1.0.0 frozen for judging."}, {"id": "pcbway-9th", "name": "PCBWay 9th Project Design Contest (Open Theme)", "category": "competition", "platform": "PCBWay", "status": "SUBMITTED", "progress_pct": 100, "prize_or_grant": "$2,000 Top Prize + Hardware", "deadline_bj": "2027-01-24", "project": "M6 Platform — FPGA-Based Hardware & Software Co-Design", "repo_url": "", "submission_url": "https://www.pcbway.com/project/shareproject/M6_Platform_FPGA_Based_Hardware_and_Software_Co_Design_1b2f1282.html", "demo_url": "", "notes": "Published with non-confidential architectural block diagrams and verification flow."}, {"id": "dark-factory-hackathon", "name": "Dark Factory Hackathon (Starfield Labs × BAND)", "category": "competition", "platform": "Starfield Labs / BAND", "status": "REGISTERED_READY_FOR_KICKOFF", "progress_pct": 45, "prize_or_grant": "$3,500", "deadline_bj": "2026-12-22 01:00", "kickoff_bj": "2026-12-15 01:00", "project": "4-Agent BAND Dark Factory Orchestrator", "repo_url": "", "submission_url": "https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon", "demo_url": "", "notes": "Approved registration; 4-agent BAND room code staged & unit-tested locally. Public repo creation gated until kickoff (2026-12-15 01:00 GMT+8)."}, {"id": "modelscope-2027", "name": "魔搭 AI 公开赛 2027 (Track 4.3 Long-Horizon RSI)", "category": "competition", "platform": "ModelScope", "status": "REGISTERED_IN_REVIEW", "progress_pct": 60, "prize_or_grant": "Cash + Compute + Token Grant", "deadline_bj": "2027-01-10 18:00 (Reg) / 2027-03 (Final)", "project": "Long-Horizon RSI Bench + AI Engineering Factory L4/L5", "repo_url": "https://github.com/jason-xhy/ai-engineering-factory", "submission_url": "https://modelscope.cn/active/AIHT2027", "demo_url": "", "notes": "Registration submitted & awaiting review; powered by AI Engineering Factory L4 Partial Replay & L5 Assay Evolution Lab."}, {"id": "ieee-host-2027", "name": "IEEE HOST 2027 — GhostGate", "category": "competition", "platform": "PilotCrew / IEEE HOST", "status": "ENROLLED_WAITING_TASKS", "progress_pct": 35, "prize_or_grant": ">$5,000 (3 Tracks)", "deadline_bj": "2026-12-18 (Reg) / 2027-01-08 (Tasks Release)", "project": "Hardware-Software Security Verification", "repo_url": "", "submission_url": "", "demo_url": "", "notes": "CV uploaded & enrolled; waiting for official problem release on 2027-01-08."}, {"id": "tindie-ai-hardware-2026", "name": "Tindie × PCBWay AI Hardware Creative Challenge 2026", "category": "competition", "platform": "Tindie", "status": "REGISTERED", "progress_pct": 30, "prize_or_grant": "$2,500", "deadline_bj": "2027-01-31 PT", "project": "M6 Edge Verification Hardware", "repo_url": "", "submission_url": "", "demo_url": "", "notes": "Registration submitted; pending non-confidential hardware prototype packaging."}, {"id": "openai-codex-oss-fund", "name": "OpenAI Codex Open Source Fund", "category": "grant", "platform": "OpenAI", "status": "APPLIED_ROLLING", "progress_pct": 80, "prize_or_grant": "Up to $25,000 API Credits", "deadline_bj": "Rolling", "project": "M6 EDA Agent / AI Engineering Factory", "repo_url": "https://github.com/jason-xhy/m6-eda-agent", "submission_url": "https://openai.com/form/codex-open-source-fund/", "demo_url": "", "notes": "Application submitted; awaiting rolling review."}, {"id": "openai-codex-for-oss", "name": "OpenAI Codex for Open Source", "category": "grant", "platform": "OpenAI", "status": "APPLIED_ROLLING", "progress_pct": 80, "prize_or_grant": "6 Mo ChatGPT Pro + Codex Security + Credits", "deadline_bj": "Rolling", "project": "M6 EDA Agent", "repo_url": "https://github.com/jason-xhy/m6-eda-agent", "submission_url": "", "demo_url": "", "notes": "Application submitted; awaiting rolling review."}, {"id": "xai-grok-builders", "name": "xAI Grok for Builders", "category": "grant", "platform": "xAI", "status": "APPLIED_ROLLING", "progress_pct": 80, "prize_or_grant": "Grok Ultra & Builder Access", "deadline_bj": "Rolling", "project": "M6 Platform", "repo_url": "", "submission_url": "https://grok.com/builders", "demo_url": "", "notes": "Applied 2026-12-09; awaiting review notification."}, {"id": "spark-2026-deferred", "name": "国内星火计划 2026 & EasyEDA Spark 2026 国际版", "category": "competition", "platform": "OSHWHub / OSHWLab", "status": "DEFERRED_IP_BOUNDARY", "progress_pct": 10, "prize_or_grant": "Up to $30,000", "deadline_bj": "2026-12-30/31", "project": "M6 Platform", "repo_url": "", "submission_url": "https://oshwlab.com/", "demo_url": "", "notes": "Deferred to protect proprietary M6 hardware RTL/Gerber IP boundaries."}, {"id": "smacd-nlnet-reserve", "name": "SMACD 2027 & NLnet Foundation", "category": "grant", "platform": "SMACD / NLnet", "status": "RESERVE_2027Q1", "progress_pct": 15, "prize_or_grant": "Tapeout / EU Open-Source Grant", "deadline_bj": "2027-01-03+ (NLnet)", "project": "AI Engineering Factory", "repo_url": "https://github.com/jason-xhy/ai-engineering-factory", "submission_url": "", "demo_url": "", "notes": "Long-horizon 2027 Q1 reserve queue."}, {"id": "ai-engineering-factory-v2", "name": "AI Engineering Factory v2.0 (Core L1-L3 + Replay L4 + Assay L5)", "category": "platform", "platform": "GitHub", "status": "ACTIVE_PLATFORM", "progress_pct": 100, "prize_or_grant": "Core Autonomous Infrastructure", "deadline_bj": "Continuous", "project": "Frozen Verification Core + L4 Partial Replay + L5 Assay Evolution Lab", "repo_url": "https://github.com/jason-xhy/ai-engineering-factory", "submission_url": "https://github.com/jason-xhy/ai-engineering-factory/releases/tag/v2.0.0", "demo_url": "", "notes": "Standalone zero-dependency L1-L5 platform; passes R-T01..R-T15 research matrix and independent F005 evaluation."}];
+    const LABELS = {"SUBMITTED": "Submitted", "SUBMITTED_IN_REVIEW": "Submitted (In Review)", "REGISTERED_READY_FOR_KICKOFF": "Registered (Awaiting Kickoff)", "REGISTERED_IN_REVIEW": "Registered (In Review)", "ENROLLED_WAITING_TASKS": "Enrolled (Tasks Pending)", "REGISTERED": "Registered", "APPLIED_ROLLING": "Applied (Rolling Review)", "DEFERRED_IP_BOUNDARY": "Deferred (IP Boundary)", "RESERVE_2027Q1": "Reserve (2027 Q1)", "ACTIVE_PLATFORM": "Active Platform"};
+    let activeFilter = "all";
+
+    function badgeClass(st) {
+      if (st.startsWith("SUBMITTED") || st === "ACTIVE_PLATFORM") return "b-sub";
+      if (st.startsWith("REGISTERED") || st.startsWith("ENROLLED")) return "b-reg";
+      if (st === "APPLIED_ROLLING") return "b-app";
+      return "b-def";
+    }
+
+    function renderKpis() {
+      const sub = ITEMS.filter(x => x.status.startsWith("SUBMITTED")).length;
+      const reg = ITEMS.filter(x => x.status.startsWith("REGISTERED") || x.status.startsWith("ENROLLED")).length;
+      const gr = ITEMS.filter(x => x.status === "APPLIED_ROLLING").length;
+      const avg = Math.round(ITEMS.reduce((a, b) => a + b.progress_pct, 0) / ITEMS.length);
+      document.getElementById("kpis").innerHTML = [
+        ["Submitted Entries", sub, "Kaggle PLE · Devpost · JLCEDA · PCBWay"],
+        ["Registered Contests", reg, "Dark Factory · ModelScope · HOST · Tindie"],
+        ["Rolling Grants", gr, "OpenAI Codex OSS · Codex Pro · Grok"],
+        ["Portfolio Readiness", avg + "%", "$423,000+ Combined Prize/Grant Pool"],
+      ].map(([l, n, d]) => `<div class="kpi"><div class="lbl">${l}</div><div class="num">${n}</div><div class="sub">${d}</div></div>`).join("");
+    }
+
+    function renderGrid() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const filtered = ITEMS.filter(it => {
+        if (activeFilter === "submitted" && !it.status.startsWith("SUBMITTED")) return false;
+        if (activeFilter === "registered" && !(it.status.startsWith("REGISTERED") || it.status.startsWith("ENROLLED"))) return false;
+        if (activeFilter === "grant" && it.category !== "grant") return false;
+        if (activeFilter === "platform" && it.category !== "platform") return false;
+        if (q && !(it.name + " " + it.project + " " + it.notes + " " + it.platform).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("grid").innerHTML = filtered.map(it => {
+        const btns = [
+          it.repo_url ? `<a href="${it.repo_url}" target="_blank">GitHub Repo</a>` : "",
+          it.demo_url ? `<a href="${it.demo_url}" target="_blank">Live Demo</a>` : "",
+          it.video_url ? `<a href="${it.video_url}" target="_blank">Demo Video</a>` : "",
+          it.submission_url ? `<a href="${it.submission_url}" target="_blank">Portal / Entry</a>` : "",
+        ].filter(Boolean).join("");
+        return `<article class="card">
+          <div class="card-top"><h3>${it.name}</h3><span class="badge ${badgeClass(it.status)}">${LABELS[it.status] || it.status}</span></div>
+          <div class="meta"><span>Platform: <strong>${it.platform}</strong></span><span>Pool: <strong>${it.prize_or_grant}</strong></span><span>Deadline: <strong>${it.deadline_bj}</strong></span></div>
+          <div class="bar"><span style="width:${it.progress_pct}%"></span></div>
+          <p class="notes">${it.notes}</p>
+          <div class="links">${btns}</div>
+        </article>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderGrid();
+    }));
+    document.getElementById("search").addEventListener("input", renderGrid);
+    renderKpis();
+    renderGrid();
+  </script>
+</body>
+</html>
