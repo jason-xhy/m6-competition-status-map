@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-14T06:55:00+08:00",
+  "updated_at": "2026-12-14T22:45:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -71,7 +71,7 @@
       "category": "competition",
       "platform": "Starfield Labs / BAND",
       "status": "REGISTERED_READY_FOR_KICKOFF",
-      "progress_pct": 45,
+      "progress_pct": 65,
       "prize_or_grant": "$3,500",
       "deadline_bj": "2026-12-22 01:00",
       "kickoff_bj": "2026-12-15 01:00",
@@ -79,7 +79,7 @@
       "repo_url": "",
       "submission_url": "https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon",
       "demo_url": "",
-      "notes": "Approved registration; 4-agent BAND room code staged & unit-tested locally. Public repo creation gated until kickoff (2026-12-15 01:00 GMT+8)."
+      "notes": "Challenge LIVE (Exposure 4-stage track); 4-seat Antigravity BAND factory & isolated Docker runner verified (ALL_GATES_PASS), clean 4-seat room provisioned for autonomous run."
     },
     {
       "id": "modelscope-2027",
@@ -87,14 +87,14 @@
       "category": "competition",
       "platform": "ModelScope",
       "status": "REGISTERED_IN_REVIEW",
-      "progress_pct": 60,
+      "progress_pct": 70,
       "prize_or_grant": "Cash + Compute + Token Grant",
       "deadline_bj": "2027-01-10 18:00 (Reg) / 2027-03 (Final)",
       "project": "Long-Horizon RSI Bench + AI Engineering Factory L4/L5",
       "repo_url": "https://github.com/jason-xhy/ai-engineering-factory",
       "submission_url": "https://modelscope.cn/active/AIHT2027",
       "demo_url": "",
-      "notes": "Registration submitted & awaiting review; powered by AI Engineering Factory L4 Partial Replay & L5 Assay Evolution Lab."
+      "notes": "Registration submitted & awaiting review; long-horizon-rsi-bench 12-task multi-round RSI & zero-forgetting evaluation CLI staged alongside AI Engineering Factory L4/L5."
     },
     {
       "id": "ieee-host-2027",
@@ -102,14 +102,14 @@
       "category": "competition",
       "platform": "PilotCrew / IEEE HOST",
       "status": "ENROLLED_WAITING_TASKS",
-      "progress_pct": 35,
+      "progress_pct": 45,
       "prize_or_grant": ">$5,000 (3 Tracks)",
       "deadline_bj": "2026-12-18 (Reg) / 2027-01-08 (Tasks Release)",
       "project": "Hardware-Software Security Verification",
       "repo_url": "",
-      "submission_url": "",
+      "submission_url": "https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate",
       "demo_url": "",
-      "notes": "CV uploaded & enrolled; waiting for official problem release on 2027-01-08."
+      "notes": "CV uploaded & enrolled; local GhostGate hardware-security preflight & RTL anomaly scanner staged for 2027-01-08 task release."
     },
     {
       "id": "tindie-ai-hardware-2026",
@@ -117,14 +117,14 @@
       "category": "competition",
       "platform": "Tindie",
       "status": "REGISTERED",
-      "progress_pct": 30,
+      "progress_pct": 45,
       "prize_or_grant": "$2,500",
       "deadline_bj": "2027-01-31 PT",
       "project": "M6 Edge Verification Hardware",
-      "repo_url": "",
-      "submission_url": "",
+      "repo_url": "https://github.com/jason-xhy/m6-platform-overview",
+      "submission_url": "https://www.tindie.com/campaigns/ai-hardware-2026/",
       "demo_url": "",
-      "notes": "Registration submitted; pending non-confidential hardware prototype packaging."
+      "notes": "Registration submitted; non-confidential packaging template & automated IP-boundary gate staged for 2027-01-31 PT."
     },
     {
       "id": "openai-codex-oss-fund",
@@ -192,14 +192,14 @@
       "category": "grant",
       "platform": "SMACD / NLnet",
       "status": "RESERVE_2027Q1",
-      "progress_pct": 15,
+      "progress_pct": 25,
       "prize_or_grant": "Tapeout / EU Open-Source Grant",
       "deadline_bj": "2027-01-03+ (NLnet)",
       "project": "AI Engineering Factory",
       "repo_url": "https://github.com/jason-xhy/ai-engineering-factory",
-      "submission_url": "",
+      "submission_url": "https://nlnet.nl/propose/",
       "demo_url": "",
-      "notes": "Long-horizon 2027 Q1 reserve queue."
+      "notes": "Long-horizon 2027 Q1 reserve queue; NLnet NGI Zero proposal outline & AI-assistance disclosure draft staged."
     },
     {
       "id": "ai-engineering-factory-v2",
