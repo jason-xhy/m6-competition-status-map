@@ -60,8 +60,8 @@ def build_readme(data: dict[str, Any]) -> str:
         "",
         "| Metric | Count | Details |",
         "|---|---:|---|",
-        f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400,000`), Open Agentic Web (`$10,000`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |",
-        f"| **Registered / Enrolled Contests** | **{registered}** | Dark Factory (`$3,500`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
+        f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |",
+        f"| **Registered / Enrolled Contests** | **{registered}** | ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
         f"| **Rolling Grant Applications** | **{grants}** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |",
         f"| **Core Platform Baseline** | **{platform}** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |",
         "",
@@ -73,7 +73,7 @@ def build_readme(data: dict[str, Any]) -> str:
         "  CORE --> PLE[\"Google Kaggle PLE ($400k)<br/>m6-ple-verified-harness (SUBMITTED 6/6)\"]",
         "  CORE --> OAW[\"Open Agentic Web ($10k)<br/>open-agentic-web-hub (SUBMITTED)\"]",
         "  CORE --> MS[\"魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (REGISTERED)\"]",
-        "  CORE --> DF[\"Dark Factory Hackathon ($3.5k)<br/>4-Agent BAND Staged (KICKOFF 12-15 01:00)\"]",
+        "  CORE --> DF[\"Dark Factory Hackathon ($3.5k)<br/>band-dark-factory-exposure (SUBMITTED)\"]",
         "  M6[\"M6 Platform Hardware/FPGA\"] --> PCB[\"PCBWay 9th Contest<br/>(SUBMITTED)\"]",
         "  M6 --> HOST[\"IEEE HOST 2027 GhostGate<br/>(ENROLLED)\"]",
         "  M6 --> TINDIE[\"Tindie AI Hardware 2026<br/>(REGISTERED)\"]",
@@ -183,8 +183,8 @@ def build_html(data: dict[str, Any]) -> str:
       const gr = ITEMS.filter(x => x.status === "APPLIED_ROLLING").length;
       const avg = Math.round(ITEMS.reduce((a, b) => a + b.progress_pct, 0) / ITEMS.length);
       document.getElementById("kpis").innerHTML = [
-        ["Submitted Entries", sub, "Kaggle PLE · Devpost · JLCEDA · PCBWay"],
-        ["Registered Contests", reg, "Dark Factory · ModelScope · HOST · Tindie"],
+        ["Submitted Entries", sub, "Kaggle PLE · Devpost · Dark Factory · JLCEDA · PCBWay"],
+        ["Registered Contests", reg, "ModelScope · HOST · Tindie"],
         ["Rolling Grants", gr, "OpenAI Codex OSS · Codex Pro · Grok"],
         ["Portfolio Readiness", avg + "%", "$423,000+ Combined Prize/Grant Pool"],
       ].map(([l, n, d]) => `<div class="kpi"><div class="lbl">${{l}}</div><div class="num">${{n}}</div><div class="sub">${{d}}</div></div>`).join("");

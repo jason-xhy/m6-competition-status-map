@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-14T22:45:00+08:00",
+  "updated_at": "2026-12-15T21:16:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -70,16 +70,16 @@
       "name": "Dark Factory Hackathon (Starfield Labs × BAND)",
       "category": "competition",
       "platform": "Starfield Labs / BAND",
-      "status": "REGISTERED_READY_FOR_KICKOFF",
-      "progress_pct": 65,
+      "status": "SUBMITTED",
+      "progress_pct": 100,
       "prize_or_grant": "$3,500",
       "deadline_bj": "2026-12-22 01:00",
       "kickoff_bj": "2026-12-15 01:00",
       "project": "4-Agent BAND Dark Factory Orchestrator",
-      "repo_url": "",
-      "submission_url": "https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon",
+      "repo_url": "https://github.com/jason-xhy/band-dark-factory-exposure",
+      "submission_url": "https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon/project?step=review",
       "demo_url": "",
-      "notes": "Challenge LIVE (Exposure 4-stage track); 4-seat Antigravity BAND factory & isolated Docker runner verified (ALL_GATES_PASS), clean 4-seat room provisioned for autonomous run."
+      "notes": "Official Starfield Labs entry submitted (6/6 sections complete); public repo band-dark-factory-exposure verified on fresh clone (harness check --track exposure -> 0 problems)."
     },
     {
       "id": "modelscope-2027",
