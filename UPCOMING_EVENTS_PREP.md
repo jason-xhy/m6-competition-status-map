@@ -11,3 +11,4 @@
 | `2027-01-24` | **PCBWay 9th Project Design Contest** | Submitted | Non-confidential `M6 Platform` entry published. |
 | `2027-01-31 PT` | **Tindie × PCBWay AI Hardware 2026** | Registered | Packaging template & automated `verify_ip_boundary.py` gate staged to enforce zero confidential RTL/Gerber leakage. |
 | `2027-02-12 23:59` | **嘉立创 EDA AI 生态热身赛** | Submitted (In Review) | `m6-eda-agent` `v1.0.0` frozen for judging. |
+| `2027-03-01 07:59` | **Kaggle — PetFinder.my: AI Fur Good** | Registered | Enrolled & rules accepted on Kaggle (`$50,000` pool: `$35k` main + `$15k` category awards); build low-cost ML/DS digital fundraising system + OSI code & CC BY 4.0 writeup before `2027-03-01 07:59`. |

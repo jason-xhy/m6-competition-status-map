@@ -61,7 +61,7 @@ def build_readme(data: dict[str, Any]) -> str:
         "| Metric | Count | Details |",
         "|---|---:|---|",
         f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |",
-        f"| **Registered / Enrolled Contests** | **{registered}** | ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
+        f"| **Registered / Enrolled Contests** | **{registered}** | Kaggle PetFinder.my (`$50,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
         f"| **Rolling Grant Applications** | **{grants}** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |",
         f"| **Core Platform Baseline** | **{platform}** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |",
         "",
@@ -74,6 +74,7 @@ def build_readme(data: dict[str, Any]) -> str:
         "  CORE --> OAW[\"Open Agentic Web ($10k)<br/>open-agentic-web-hub (SUBMITTED)\"]",
         "  CORE --> MS[\"魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (REGISTERED)\"]",
         "  CORE --> DF[\"Dark Factory Hackathon ($3.5k)<br/>band-dark-factory-exposure (SUBMITTED)\"]",
+        "  CORE --> PF[\"Kaggle PetFinder.my ($50k)<br/>AI Fur Good (REGISTERED)\"]",
         "  M6[\"M6 Platform Hardware/FPGA\"] --> PCB[\"PCBWay 9th Contest<br/>(SUBMITTED)\"]",
         "  M6 --> HOST[\"IEEE HOST 2027 GhostGate<br/>(ENROLLED)\"]",
         "  M6 --> TINDIE[\"Tindie AI Hardware 2026<br/>(REGISTERED)\"]",
@@ -156,7 +157,7 @@ def build_html(data: dict[str, Any]) -> str:
   <div class="wrap">
     <div class="kpis" id="kpis"></div>
     <div class="controls">
-      <button class="pill active" data-filter="all">All (14)</button>
+      <button class="pill active" data-filter="all">All ({len(data["items"])})</button>
       <button class="pill" data-filter="submitted">Submitted</button>
       <button class="pill" data-filter="registered">Registered / Active</button>
       <button class="pill" data-filter="grant">Grants</button>
@@ -184,9 +185,9 @@ def build_html(data: dict[str, Any]) -> str:
       const avg = Math.round(ITEMS.reduce((a, b) => a + b.progress_pct, 0) / ITEMS.length);
       document.getElementById("kpis").innerHTML = [
         ["Submitted Entries", sub, "Kaggle PLE · Devpost · Dark Factory · JLCEDA · PCBWay"],
-        ["Registered Contests", reg, "ModelScope · HOST · Tindie"],
+        ["Registered Contests", reg, "Kaggle PetFinder · ModelScope · HOST · Tindie"],
         ["Rolling Grants", gr, "OpenAI Codex OSS · Codex Pro · Grok"],
-        ["Portfolio Readiness", avg + "%", "$423,000+ Combined Prize/Grant Pool"],
+        ["Portfolio Readiness", avg + "%", "$473,000+ Combined Prize/Grant Pool"],
       ].map(([l, n, d]) => `<div class="kpi"><div class="lbl">${{l}}</div><div class="num">${{n}}</div><div class="sub">${{d}}</div></div>`).join("");
     }}
 

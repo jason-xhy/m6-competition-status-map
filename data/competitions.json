@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-15T21:16:00+08:00",
+  "updated_at": "2026-12-16T11:11:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -80,6 +80,21 @@
       "submission_url": "https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon/project?step=review",
       "demo_url": "",
       "notes": "Official Starfield Labs entry submitted (6/6 sections complete); public repo band-dark-factory-exposure verified on fresh clone (harness check --track exposure -> 0 problems)."
+    },
+    {
+      "id": "kaggle-petfinder-ai-fur-good",
+      "name": "Kaggle — PetFinder.my: AI Fur Good",
+      "category": "competition",
+      "platform": "Kaggle",
+      "status": "REGISTERED",
+      "progress_pct": 30,
+      "prize_or_grant": "$50,000",
+      "deadline_bj": "2027-03-01 07:59",
+      "project": "Low-Cost ML/DS Digital Fundraising System for Shelters & Rescuers",
+      "repo_url": "",
+      "submission_url": "https://www.kaggle.com/competitions/petfinder-ai-fur-good",
+      "demo_url": "",
+      "notes": "Rules accepted & enrolled on Kaggle; $35k main track ($20k/$10k/$5k) + $15k category awards (Budget Deployment, Community Engagement, Premium Feature); 1 writeup submission per team (OSI open-source code + CC BY 4.0 writeup)."
     },
     {
       "id": "modelscope-2027",
