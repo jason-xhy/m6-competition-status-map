@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-16T11:11:00+08:00",
+  "updated_at": "2026-12-16T13:15:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -86,15 +86,16 @@
       "name": "Kaggle — PetFinder.my: AI Fur Good",
       "category": "competition",
       "platform": "Kaggle",
-      "status": "REGISTERED",
-      "progress_pct": 30,
+      "status": "SUBMITTED",
+      "progress_pct": 100,
       "prize_or_grant": "$50,000",
       "deadline_bj": "2027-03-01 07:59",
-      "project": "Low-Cost ML/DS Digital Fundraising System for Shelters & Rescuers",
-      "repo_url": "",
-      "submission_url": "https://www.kaggle.com/competitions/petfinder-ai-fur-good",
-      "demo_url": "",
-      "notes": "Rules accepted & enrolled on Kaggle; $35k main track ($20k/$10k/$5k) + $15k category awards (Budget Deployment, Community Engagement, Premium Feature); 1 writeup submission per team (OSI open-source code + CC BY 4.0 writeup)."
+      "project": "FurGood: Zero-Server-Cost Browser ML Fundraising Engine",
+      "repo_url": "https://github.com/jason-xhy/petfinder-furgood",
+      "submission_url": "https://www.kaggle.com/competitions/petfinder-ai-fur-good/writeups/furgood-zero-server-cost-ml-micro-care-sponsorma",
+      "demo_url": "https://jason-xhy.github.io/petfinder-furgood/",
+      "video_url": "https://youtu.be/o4rY4RArgjk",
+      "notes": "Official Writeup 7/7 Complete & Submitted; 5-Fold StratifiedGroupKFold GBM (ROC-AUC 0.6903) + SponsorShield Bot Guard (AUC 0.9927) + PawPass Canvas CV + Public Kaggle Notebook + Live GitHub Pages + 2-min YouTube demo ($0.056/1k MAU)."
     },
     {
       "id": "modelscope-2027",
@@ -102,14 +103,14 @@
       "category": "competition",
       "platform": "ModelScope",
       "status": "REGISTERED_IN_REVIEW",
-      "progress_pct": 70,
+      "progress_pct": 80,
       "prize_or_grant": "Cash + Compute + Token Grant",
       "deadline_bj": "2027-01-10 18:00 (Reg) / 2027-03 (Final)",
       "project": "Long-Horizon RSI Bench + AI Engineering Factory L4/L5",
-      "repo_url": "https://github.com/jason-xhy/ai-engineering-factory",
+      "repo_url": "https://github.com/jason-xhy/long-horizon-rsi-bench",
       "submission_url": "https://modelscope.cn/active/AIHT2027",
       "demo_url": "",
-      "notes": "Registration submitted & awaiting review; long-horizon-rsi-bench 12-task multi-round RSI & zero-forgetting evaluation CLI staged alongside AI Engineering Factory L4/L5."
+      "notes": "Registration submitted & awaiting review; public repo long-horizon-rsi-bench published on GitHub (5/5 tests passing: 12-task RSI CLI + live subprocess code execution benchmark, forgetting_rate=0.0)."
     },
     {
       "id": "ieee-host-2027",
@@ -117,14 +118,14 @@
       "category": "competition",
       "platform": "PilotCrew / IEEE HOST",
       "status": "ENROLLED_WAITING_TASKS",
-      "progress_pct": 45,
+      "progress_pct": 60,
       "prize_or_grant": ">$5,000 (3 Tracks)",
-      "deadline_bj": "2026-12-18 (Reg) / 2027-01-08 (Tasks Release)",
+      "deadline_bj": "2026-12-18 (Reg Locked) / 2027-03-09..27 (Contest)",
       "project": "Hardware-Software Security Verification",
       "repo_url": "",
       "submission_url": "https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate",
       "demo_url": "",
-      "notes": "CV uploaded & enrolled; local GhostGate hardware-security preflight & RTL anomaly scanner staged for 2027-01-08 task release."
+      "notes": "PilotCrew enrollment verified (Registered); 5/5 local GhostGate CWE/SVA & RTL Trojan scanner tests passing ahead of Mar 9–27, 2027 competition window."
     },
     {
       "id": "tindie-ai-hardware-2026",

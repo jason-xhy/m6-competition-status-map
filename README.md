@@ -1,14 +1,14 @@
 # M6 & AI Engineering Factory — Competition & Project Status Map
 
 > **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
-> **Last Sync**: `2026-12-16T11:11:00+08:00` | **Total Tracked Items**: `15`
+> **Last Sync**: `2026-12-16T13:15:00+08:00` | **Total Tracked Items**: `15`
 
 ## Portfolio Snapshot
 
 | Metric | Count | Details |
 |---|---:|---|
-| **Submitted Entries** | **5** | Kaggle PLE (`$400,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |
-| **Registered / Enrolled Contests** | **4** | Kaggle PetFinder.my (`$50,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |
+| **Submitted Entries** | **6** | Kaggle PLE (`$400,000`), Kaggle PetFinder.my (`$50,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |
+| **Registered / Enrolled Contests** | **3** | ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |
 | **Rolling Grant Applications** | **3** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |
 | **Core Platform Baseline** | **1** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |
 
@@ -19,9 +19,9 @@ flowchart LR
   CORE["AI Engineering Factory v2.0<br/>(Frozen Core L1-L3 + L4 Replay + L5 Assay)"] --> EDA["嘉立创 EDA AI 生态热身赛<br/>m6-eda-agent v1.0.0 (SUBMITTED)"]
   CORE --> PLE["Google Kaggle PLE ($400k)<br/>m6-ple-verified-harness (SUBMITTED 6/6)"]
   CORE --> OAW["Open Agentic Web ($10k)<br/>open-agentic-web-hub (SUBMITTED)"]
-  CORE --> MS["魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (REGISTERED)"]
+  CORE --> MS["魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (PUBLIC REPO)"]
   CORE --> DF["Dark Factory Hackathon ($3.5k)<br/>band-dark-factory-exposure (SUBMITTED)"]
-  CORE --> PF["Kaggle PetFinder.my ($50k)<br/>AI Fur Good (REGISTERED)"]
+  CORE --> PF["Kaggle PetFinder.my ($50k)<br/>petfinder-furgood (SUBMITTED 7/7)"]
   M6["M6 Platform Hardware/FPGA"] --> PCB["PCBWay 9th Contest<br/>(SUBMITTED)"]
   M6 --> HOST["IEEE HOST 2027 GhostGate<br/>(ENROLLED)"]
   M6 --> TINDIE["Tindie AI Hardware 2026<br/>(REGISTERED)"]
@@ -36,9 +36,9 @@ flowchart LR
 | **嘉立创 EDA AI 生态热身赛** | `competition` | `Submitted (In Review)` | 100% | Track Award + Ecosystem | `2027-02-12 23:59` | [Repo](https://github.com/jason-xhy/m6-eda-agent) · [Portal](https://github.com/jason-xhy/m6-eda-agent/releases/tag/v1.0.0) |
 | **PCBWay 9th Project Design Contest (Open Theme)** | `competition` | `Submitted` | 100% | $2,000 Top Prize + Hardware | `2027-01-24` | [Portal](https://www.pcbway.com/project/shareproject/M6_Platform_FPGA_Based_Hardware_and_Software_Co_Design_1b2f1282.html) |
 | **Dark Factory Hackathon (Starfield Labs × BAND)** | `competition` | `Submitted` | 100% | $3,500 | `2026-12-22 01:00` | [Repo](https://github.com/jason-xhy/band-dark-factory-exposure) · [Portal](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon/project?step=review) |
-| **Kaggle — PetFinder.my: AI Fur Good** | `competition` | `Registered` | 30% | $50,000 | `2027-03-01 07:59` | [Portal](https://www.kaggle.com/competitions/petfinder-ai-fur-good) |
-| **魔搭 AI 公开赛 2027 (Track 4.3 Long-Horizon RSI)** | `competition` | `Registered (In Review)` | 70% | Cash + Compute + Token Grant | `2027-01-10 18:00 (Reg) / 2027-03 (Final)` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://modelscope.cn/active/AIHT2027) |
-| **IEEE HOST 2027 — GhostGate** | `competition` | `Enrolled (Tasks Pending)` | 45% | >$5,000 (3 Tracks) | `2026-12-18 (Reg) / 2027-01-08 (Tasks Release)` | [Portal](https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate) |
+| **Kaggle — PetFinder.my: AI Fur Good** | `competition` | `Submitted` | 100% | $50,000 | `2027-03-01 07:59` | [Repo](https://github.com/jason-xhy/petfinder-furgood) · [Live Demo](https://jason-xhy.github.io/petfinder-furgood/) · [Video](https://youtu.be/o4rY4RArgjk) · [Portal](https://www.kaggle.com/competitions/petfinder-ai-fur-good/writeups/furgood-zero-server-cost-ml-micro-care-sponsorma) |
+| **魔搭 AI 公开赛 2027 (Track 4.3 Long-Horizon RSI)** | `competition` | `Registered (In Review)` | 80% | Cash + Compute + Token Grant | `2027-01-10 18:00 (Reg) / 2027-03 (Final)` | [Repo](https://github.com/jason-xhy/long-horizon-rsi-bench) · [Portal](https://modelscope.cn/active/AIHT2027) |
+| **IEEE HOST 2027 — GhostGate** | `competition` | `Enrolled (Tasks Pending)` | 60% | >$5,000 (3 Tracks) | `2026-12-18 (Reg Locked) / 2027-03-09..27 (Contest)` | [Portal](https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate) |
 | **Tindie × PCBWay AI Hardware Creative Challenge 2026** | `competition` | `Registered` | 45% | $2,500 | `2027-01-31 PT` | [Repo](https://github.com/jason-xhy/m6-platform-overview) · [Portal](https://www.tindie.com/campaigns/ai-hardware-2026/) |
 | **OpenAI Codex Open Source Fund** | `grant` | `Applied (Rolling Review)` | 80% | Up to $25,000 API Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) · [Portal](https://openai.com/form/codex-open-source-fund/) |
 | **OpenAI Codex for Open Source** | `grant` | `Applied (Rolling Review)` | 80% | 6 Mo ChatGPT Pro + Codex Security + Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) |
