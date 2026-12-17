@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-17T19:43:00+08:00",
+  "updated_at": "2026-12-18T07:20:27+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -148,14 +148,14 @@
       "category": "competition",
       "platform": "FrontierOR",
       "status": "SUBMITTED",
-      "progress_pct": 65,
+      "progress_pct": 90,
       "prize_or_grant": "$21,000",
       "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
       "project": "M6 Verified Engineering (Main Track)",
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "v2 (4daedef6) & v3 (e13fe518) Completed with 0.7448 (5/6 passed: SCFLP 1.0013, DARP 0.9962, ODIMCF 0.9395, OP 0.8144, VRPDDP 0.718); hoffman1993 SPP 0.0000 (1/4 daily submissions left)."
+      "notes": "v4 (3478c576-c367-4f64-9065-0e6190341b52) Completed 总分 1.0049（6/6 全过：VRPDDP 1.0806, DARP 1.0234, SCFLP 1.0018, SPP 1.0000, ODIMCF 0.9968, OP 0.9268）。"
     },
     {
       "id": "cloud9-jetbrains-2026",
@@ -163,14 +163,14 @@
       "category": "competition",
       "platform": "Devpost",
       "status": "REGISTERED",
-      "progress_pct": 30,
+      "progress_pct": 75,
       "prize_or_grant": "$25,000 + GDC Trip",
       "deadline_bj": "2027-01-13 03:00",
       "project": "Cloud9 Esports Scouting / Draft Baseline",
-      "repo_url": "",
+      "repo_url": "https://github.com/jason-xhy/cloud9-tactical-intel",
       "submission_url": "https://cloud9.devpost.com/",
       "demo_url": "",
-      "notes": "Registered on Devpost; STL_DATA_DIR meta/series scouting baseline built & verified (2/2 pytest passing: VAL 28 series/45 valid games 51.1%, LoL 53 series/142 valid games 63.4%)."
+      "notes": "公开仓库已上线（Live Tactical War Room / Veto Simulator / Draft Studio 全链路就绪），待补录 ≤3 分钟 YouTube Demo Video 并完成 Devpost 提交。"
     },
     {
       "id": "kaggle-quantum-circuit",
@@ -178,14 +178,14 @@
       "category": "competition",
       "platform": "Kaggle",
       "status": "SUBMITTED",
-      "progress_pct": 40,
+      "progress_pct": 78,
       "prize_or_grant": "$150,000",
       "deadline_bj": "2027-01-14 (Entry) / 2027-01-21 (Final)",
       "project": "Verifiable Quantum Circuit Optimizer (invsqrt / dqi / chemistry)",
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "Baseline submission #60008658 (official sample_submission packaged via private Kaggle Kernel jason5xie/quantumai-verifiable-circuit-baseline v2) submitted and scoring (~45 min)."
+      "notes": "v1 #60008658 Completed (1.00000)；v2 #60031164 (SubmissionStatus.PENDING, Kernel v3) 已提交：原生 kickmix.so 编译 invsqrt (144Q) + dfthcsos (J=9, L=1) + dqi.kmb。"
     },
     {
       "id": "openai-codex-oss-fund",
