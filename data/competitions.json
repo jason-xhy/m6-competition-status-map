@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-17T19:38:00+08:00",
+  "updated_at": "2026-12-17T19:40:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -177,15 +177,15 @@
       "name": "Google Quantum AI — Verifiable Quantum Circuit Compilation",
       "category": "competition",
       "platform": "Kaggle",
-      "status": "REGISTERED",
-      "progress_pct": 15,
+      "status": "SUBMITTED",
+      "progress_pct": 40,
       "prize_or_grant": "$150,000",
       "deadline_bj": "2027-01-14 (Entry) / 2027-01-21 (Final)",
       "project": "Verifiable Quantum Circuit Optimizer (invsqrt / dqi / chemistry)",
       "repo_url": "",
-      "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+      "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "Enrolled on Kaggle (5 submissions/day); baseline & kickmix/Qualtran verifier setup in progress."
+      "notes": "Baseline submission #60008658 (official sample_submission packaged via private Kaggle Kernel jason5xie/quantumai-verifiable-circuit-baseline v2) submitted and scoring (~45 min)."
     },
     {
       "id": "openai-codex-oss-fund",
