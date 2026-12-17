@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-17T16:28:00+08:00",
+  "updated_at": "2026-12-17T19:38:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -147,15 +147,15 @@
       "name": "FrontierOR Challenge (Agentic Operations Research)",
       "category": "competition",
       "platform": "FrontierOR",
-      "status": "REGISTERED",
-      "progress_pct": 50,
+      "status": "SUBMITTED",
+      "progress_pct": 65,
       "prize_or_grant": "$21,000",
       "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
       "project": "M6 Verified Engineering (Main Track)",
       "repo_url": "",
-      "submission_url": "https://frontieror-challenge.com/dashboard",
+      "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "Team M6 Verified Engineering registered (Main track); all 6 Testing Stage problems passed local checkers (10/10 feasible) and baseline submission 093fae55 queued."
+      "notes": "v2 (4daedef6) & v3 (e13fe518) Completed with 0.7448 (5/6 passed: SCFLP 1.0013, DARP 0.9962, ODIMCF 0.9395, OP 0.8144, VRPDDP 0.718); hoffman1993 SPP 0.0000 (1/4 daily submissions left)."
     },
     {
       "id": "cloud9-jetbrains-2026",
