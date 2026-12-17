@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-16T13:15:00+08:00",
+  "updated_at": "2026-12-17T16:28:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -141,6 +141,51 @@
       "submission_url": "https://www.tindie.com/campaigns/ai-hardware-2026/",
       "demo_url": "",
       "notes": "Registration submitted; non-confidential packaging template & automated IP-boundary gate staged for 2027-01-31 PT."
+    },
+    {
+      "id": "frontieror-challenge",
+      "name": "FrontierOR Challenge (Agentic Operations Research)",
+      "category": "competition",
+      "platform": "FrontierOR",
+      "status": "REGISTERED",
+      "progress_pct": 25,
+      "prize_or_grant": "$21,000",
+      "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
+      "project": "M6 Verified Engineering (Main Track)",
+      "repo_url": "",
+      "submission_url": "https://frontieror-challenge.com/dashboard",
+      "demo_url": "",
+      "notes": "Team M6 Verified Engineering registered (Main track); Testing Stage 6 problems & checkers downloaded, baseline submission in progress."
+    },
+    {
+      "id": "cloud9-jetbrains-2026",
+      "name": "Cloud9 × JetBrains: Sky's The Limit Hackathon 2026",
+      "category": "competition",
+      "platform": "Devpost",
+      "status": "REGISTERED",
+      "progress_pct": 15,
+      "prize_or_grant": "$25,000 + GDC Trip",
+      "deadline_bj": "2027-01-13 03:00",
+      "project": "Cloud9 Esports Scouting / Draft Baseline",
+      "repo_url": "",
+      "submission_url": "https://cloud9.devpost.com/",
+      "demo_url": "",
+      "notes": "Registered on Devpost (junxie388); cloning cloud9esports/stl-hackathon-2026-grid-starter and studying past Cloud9 x JetBrains winners."
+    },
+    {
+      "id": "kaggle-quantum-circuit",
+      "name": "Google Quantum AI — Verifiable Quantum Circuit Compilation",
+      "category": "competition",
+      "platform": "Kaggle",
+      "status": "REGISTERED",
+      "progress_pct": 15,
+      "prize_or_grant": "$150,000",
+      "deadline_bj": "2027-01-14 (Entry) / 2027-01-21 (Final)",
+      "project": "Verifiable Quantum Circuit Optimizer (invsqrt / dqi / chemistry)",
+      "repo_url": "",
+      "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+      "demo_url": "",
+      "notes": "Enrolled on Kaggle (5 submissions/day); baseline & kickmix/Qualtran verifier setup in progress."
     },
     {
       "id": "openai-codex-oss-fund",

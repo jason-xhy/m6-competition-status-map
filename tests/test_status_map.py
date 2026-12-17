@@ -14,9 +14,12 @@ from scripts.build_status_map import build_html, build_readme, load_data
 def test_status_map_integrity_and_no_pii():
     data = load_data()
     items = data["items"]
-    assert len(items) == 15
+    assert len(items) == 18
     ids = [it["id"] for it in items]
-    assert len(set(ids)) == 15
+    assert len(set(ids)) == 18
+    assert "frontieror-challenge" in ids
+    assert "cloud9-jetbrains-2026" in ids
+    assert "kaggle-quantum-circuit" in ids
     assert "kaggle-petfinder-ai-fur-good" in ids
     for it in items:
         assert 0 <= it["progress_pct"] <= 100
