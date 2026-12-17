@@ -148,14 +148,14 @@
       "category": "competition",
       "platform": "FrontierOR",
       "status": "REGISTERED",
-      "progress_pct": 25,
+      "progress_pct": 50,
       "prize_or_grant": "$21,000",
       "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
       "project": "M6 Verified Engineering (Main Track)",
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard",
       "demo_url": "",
-      "notes": "Team M6 Verified Engineering registered (Main track); Testing Stage 6 problems & checkers downloaded, baseline submission in progress."
+      "notes": "Team M6 Verified Engineering registered (Main track); all 6 Testing Stage problems passed local checkers (10/10 feasible) and baseline submission 093fae55 queued."
     },
     {
       "id": "cloud9-jetbrains-2026",
@@ -253,7 +253,7 @@
       "category": "grant",
       "platform": "SMACD / NLnet",
       "status": "RESERVE_2027Q1",
-      "progress_pct": 25,
+      "progress_pct": 50,
       "prize_or_grant": "Tapeout / EU Open-Source Grant",
       "deadline_bj": "2027-01-03+ (NLnet)",
       "project": "AI Engineering Factory",

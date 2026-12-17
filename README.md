@@ -40,14 +40,14 @@ flowchart LR
 | **魔搭 AI 公开赛 2027 (Track 4.3 Long-Horizon RSI)** | `competition` | `Registered (In Review)` | 80% | Cash + Compute + Token Grant | `2027-01-10 18:00 (Reg) / 2027-03 (Final)` | [Repo](https://github.com/jason-xhy/long-horizon-rsi-bench) · [Portal](https://modelscope.cn/active/AIHT2027) |
 | **IEEE HOST 2027 — GhostGate** | `competition` | `Enrolled (Tasks Pending)` | 60% | >$5,000 (3 Tracks) | `2026-12-18 (Reg Locked) / 2027-03-09..27 (Contest)` | [Portal](https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate) |
 | **Tindie × PCBWay AI Hardware Creative Challenge 2026** | `competition` | `Registered` | 45% | $2,500 | `2027-01-31 PT` | [Repo](https://github.com/jason-xhy/m6-platform-overview) · [Portal](https://www.tindie.com/campaigns/ai-hardware-2026/) |
-| **FrontierOR Challenge (Agentic Operations Research)** | `competition` | `Registered` | 25% | $21,000 | `2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)` | [Portal](https://frontieror-challenge.com/dashboard) |
+| **FrontierOR Challenge (Agentic Operations Research)** | `competition` | `Registered` | 50% | $21,000 | `2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)` | [Portal](https://frontieror-challenge.com/dashboard) |
 | **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** | `competition` | `Registered` | 15% | $25,000 + GDC Trip | `2027-01-13 03:00` | [Portal](https://cloud9.devpost.com/) |
 | **Google Quantum AI — Verifiable Quantum Circuit Compilation** | `competition` | `Registered` | 15% | $150,000 | `2027-01-14 (Entry) / 2027-01-21 (Final)` | [Portal](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation) |
 | **OpenAI Codex Open Source Fund** | `grant` | `Applied (Rolling Review)` | 80% | Up to $25,000 API Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) · [Portal](https://openai.com/form/codex-open-source-fund/) |
 | **OpenAI Codex for Open Source** | `grant` | `Applied (Rolling Review)` | 80% | 6 Mo ChatGPT Pro + Codex Security + Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) |
 | **xAI Grok for Builders** | `grant` | `Applied (Rolling Review)` | 80% | Grok Ultra & Builder Access | `Rolling` | [Portal](https://grok.com/builders) |
 | **国内星火计划 2026 & EasyEDA Spark 2026 国际版** | `competition` | `Deferred (IP Boundary)` | 10% | Up to $30,000 | `2026-12-30/31` | [Portal](https://oshwlab.com/) |
-| **SMACD 2027 & NLnet Foundation** | `grant` | `Reserve (2027 Q1)` | 25% | Tapeout / EU Open-Source Grant | `2027-01-03+ (NLnet)` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://nlnet.nl/propose/) |
+| **SMACD 2027 & NLnet Foundation** | `grant` | `Reserve (2027 Q1)` | 50% | Tapeout / EU Open-Source Grant | `2027-01-03+ (NLnet)` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://nlnet.nl/propose/) |
 | **AI Engineering Factory v2.0 (Core L1-L3 + Replay L4 + Assay L5)** | `platform` | `Active Platform` | 100% | Core Autonomous Infrastructure | `Continuous` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://github.com/jason-xhy/ai-engineering-factory/releases/tag/v2.0.0) |
 
 ## Reproduce / Update
