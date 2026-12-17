@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-17T19:40:00+08:00",
+  "updated_at": "2026-12-17T19:43:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -163,14 +163,14 @@
       "category": "competition",
       "platform": "Devpost",
       "status": "REGISTERED",
-      "progress_pct": 15,
+      "progress_pct": 30,
       "prize_or_grant": "$25,000 + GDC Trip",
       "deadline_bj": "2027-01-13 03:00",
       "project": "Cloud9 Esports Scouting / Draft Baseline",
       "repo_url": "",
       "submission_url": "https://cloud9.devpost.com/",
       "demo_url": "",
-      "notes": "Registered on Devpost (junxie388); cloning cloud9esports/stl-hackathon-2026-grid-starter and studying past Cloud9 x JetBrains winners."
+      "notes": "Registered on Devpost; STL_DATA_DIR meta/series scouting baseline built & verified (2/2 pytest passing: VAL 28 series/45 valid games 51.1%, LoL 53 series/142 valid games 63.4%)."
     },
     {
       "id": "kaggle-quantum-circuit",
