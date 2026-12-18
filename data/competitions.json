@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-18T07:20:27+08:00",
+  "updated_at": "2026-12-18T08:55:50+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -148,14 +148,14 @@
       "category": "competition",
       "platform": "FrontierOR",
       "status": "SUBMITTED",
-      "progress_pct": 90,
+      "progress_pct": 92,
       "prize_or_grant": "$21,000",
       "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
       "project": "M6 Verified Engineering (Main Track)",
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "v4 (3478c576-c367-4f64-9065-0e6190341b52) Completed 总分 1.0049（6/6 全过：VRPDDP 1.0806, DARP 1.0234, SCFLP 1.0018, SPP 1.0000, ODIMCF 0.9968, OP 0.9268）。"
+      "notes": "v5 算法升级与全量官方 checker（6/6 Feasible，0 schema error）验证通过：OP `fischetti1998/large_instance_1` 60s 得分由 `15425.0` 跃升至 `17388.0`（`+12.73%`，`40.396s`，Sparse Corridor GSEC B&C + Karp-Steele Cycle-Patching + Anchor/Spatial-Ball ALNS）；DARP `cordeau2006/large_instance_3` 60s 成本 `244.5458`（较 v4 `244.5458` 进一步收敛，`56.179s`，Multi-Basin ALNS + `(2,1)/(2,2)` Pair-Swap VND + 6000-col SPP MILP）。v4 在线得分 `1.0049`（`3478c576-c367-4f64-9065-0e6190341b52`，`python-3.14`）；当前滚动配额 `submissions_left_today = 0`，`frontieror_v5.zip`（`22` bytes）已打包就绪待配额窗口恢复即刻提审。"
     },
     {
       "id": "cloud9-jetbrains-2026",
@@ -170,7 +170,7 @@
       "repo_url": "https://github.com/jason-xhy/cloud9-tactical-intel",
       "submission_url": "https://cloud9.devpost.com/",
       "demo_url": "",
-      "notes": "公开仓库已上线（Live Tactical War Room / Veto Simulator / Draft Studio 全链路就绪），待补录 ≤3 分钟 YouTube Demo Video 并完成 Devpost 提交。"
+      "notes": "公开仓库已上线（Live Tactical War Room / Veto Simulator / Draft Studio 全链路就绪），待补录 ≤3 分钟 YouTube Demo Video 并完成 Devpost 提交；JetBrains 官方参赛奖励兑换码已确认到账（Gmail `1a28530b78aabffc`：`All Products Pack: FX4W4-U3YZG-3VRZZ-QC6TK-GA8CX`，`AI Ultimate [JetBrains Air + Junie, 2 months]: WUZKB-XHA93-QHC4F-JG4RW-X5NAB`）；公开仓库 `jason-xhy/cloud9-tactical-intel` 已就绪且严格遵守 0-GRID 授权数据红线。"
     },
     {
       "id": "kaggle-quantum-circuit",
@@ -178,14 +178,14 @@
       "category": "competition",
       "platform": "Kaggle",
       "status": "SUBMITTED",
-      "progress_pct": 78,
+      "progress_pct": 85,
       "prize_or_grant": "$150,000",
       "deadline_bj": "2027-01-14 (Entry) / 2027-01-21 (Final)",
       "project": "Verifiable Quantum Circuit Optimizer (invsqrt / dqi / chemistry)",
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "v1 #60008658 Completed (1.00000)；v2 #60031164 (SubmissionStatus.PENDING, Kernel v3) 已提交：原生 kickmix.so 编译 invsqrt (144Q) + dfthcsos (J=9, L=1) + dqi.kmb。"
+      "notes": "Kaggle 提交 `#60031164` 已确认 `SubmissionStatus.COMPLETE`（`public_score = 1.83875`，较 v1 `#60008658` 基线 `1.00000` 提升 `+83.88%`，`error_description = \"\"`）。"
     },
     {
       "id": "openai-codex-oss-fund",
