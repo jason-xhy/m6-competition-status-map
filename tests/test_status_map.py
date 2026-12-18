@@ -9,6 +9,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.build_status_map import build_html, build_readme, load_data
+from scripts.verify_delivery_gate import check_delivery_gate
 
 
 def test_status_map_integrity_and_no_pii():
@@ -37,3 +38,69 @@ def test_status_map_integrity_and_no_pii():
     for forbidden in ("/Users/", "@gmail.com", "176", "186"):
         assert forbidden not in readme
         assert forbidden not in html
+
+
+def test_delivery_gate_blocks_unbacked_claim():
+    sample = {
+        "items": [
+            {
+                "id": "kaggle-ple",
+                "status": "SUBMITTED",
+                "repo_url": "https://github.com/jason-xhy/m6-ple-verified-harness",
+                "notes": "Submitted [Factory v2.1: 142.8x-848.7x CPU]",
+            }
+        ]
+    }
+    violations = check_delivery_gate(sample, repo_map={})
+    assert len(violations) == 1
+    assert violations[0].startswith("UNBACKED_BENCHMARK_CLAIM:")
+
+
+def test_delivery_gate_allows_explicit_sandbox_scope():
+    sample = {
+        "items": [
+            {
+                "id": "kaggle-ple",
+                "status": "SUBMITTED",
+                "repo_url": "https://github.com/jason-xhy/m6-ple-verified-harness",
+                "factory_delivery_scope": "sandbox_only",
+                "notes": "Submitted [Factory v2.1 sandbox: 142.8x-848.7x CPU]",
+            }
+        ]
+    }
+    violations = check_delivery_gate(sample, repo_map={})
+    assert violations == []
+
+
+def test_delivery_gate_detects_unpushed_commits(tmp_path):
+    import subprocess
+
+    bare = tmp_path / "remote.git"
+    local = tmp_path / "local"
+    subprocess.run(["git", "init", "--bare", str(bare)], check=True, capture_output=True)
+    subprocess.run(["git", "clone", str(bare), str(local)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(local), "config", "user.email", "test@example.com"], check=True)
+    subprocess.run(["git", "-C", str(local), "config", "user.name", "Test"], check=True)
+    (local / "a.txt").write_text("v1\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(local), "add", "a.txt"], check=True)
+    subprocess.run(["git", "-C", str(local), "commit", "-m", "init"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(local), "push", "-u", "origin", "HEAD"], check=True, capture_output=True)
+
+    # Create 1 unpushed commit
+    (local / "a.txt").write_text("v2\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(local), "commit", "-am", "unpushed"], check=True, capture_output=True)
+
+    sample = {
+        "items": [
+            {
+                "id": "kaggle-ple",
+                "status": "SUBMITTED",
+                "repo_url": "https://github.com/jason-xhy/m6-ple-verified-harness",
+                "factory_delivery_scope": "sandbox_only",
+                "notes": "Submitted [Factory v2.1 sandbox: 142.8x-848.7x CPU]",
+            }
+        ]
+    }
+    violations = check_delivery_gate(sample, repo_map={"kaggle-ple": local})
+    assert len(violations) == 1
+    assert violations[0].startswith("UNPUSHED_COMMITS:")
