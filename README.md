@@ -1,14 +1,14 @@
 # M6 & AI Engineering Factory — Competition & Project Status Map
 
 > **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
-> **Last Sync**: `2026-12-18T09:27:30+08:00` | **Total Tracked Items**: `18`
+> **Last Sync**: `2026-12-18T21:42:00+08:00` | **Total Tracked Items**: `22`
 
 ## Portfolio Snapshot
 
 | Metric | Count | Details |
 |---|---:|---|
 | **Submitted Entries** | **8** | Kaggle PLE (`$400,000`), Kaggle PetFinder.my (`$50,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |
-| **Registered / Enrolled Contests** | **4** | FrontierOR (`$21,000`), Cloud9 × JetBrains (`$25,000`), Google Quantum AI (`$150,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |
+| **Registered / Enrolled Contests** | **8** | FrontierOR (`$21,000`), Cloud9 × JetBrains (`$25,000`), Google Quantum AI (`$150,000`), Kaggle Name That LLM (`$50,000`), Twilio Voice AI (`$30,000`), IEEE EBL 2027 (`$535,000`), IEEE IES GenAI 2027 (`$9,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |
 | **Rolling Grant Applications** | **3** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |
 | **Core Platform Baseline** | **1** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |
 
@@ -43,6 +43,10 @@ flowchart LR
 | **FrontierOR Challenge (Agentic Operations Research)** | `competition` | `Submitted` | 92% | $21,000 | `2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)` | [Portal](https://frontieror-challenge.com/dashboard/submissions) |
 | **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** | `competition` | `Registered` | 75% | $25,000 + GDC Trip | `2027-01-13 03:00` | [Repo](https://github.com/jason-xhy/cloud9-tactical-intel) · [Portal](https://cloud9.devpost.com/) |
 | **Google Quantum AI — Verifiable Quantum Circuit Compilation** | `competition` | `Submitted` | 85% | $150,000 | `2027-01-14 (Entry) / 2027-01-21 (Final)` | [Portal](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions) |
+| **Kaggle — Name That LLM** | `competition` | `Registered` | 15% | $50,000 | `2027-01 (1 mo to go)` | [Portal](https://www.kaggle.com/competitions/name-that-llm) |
+| **Twilio Voice AI Hackathon** | `competition` | `Registered` | 15% | $30,000 | `2027-01-26 09:00` | [Portal](https://twilio.devpost.com/) |
+| **IEEE Empower a Billion Lives IV (EBL 2027)** | `competition` | `Registered` | 15% | $535,000 | `2027-02-01 (Concept) / 2027-05-01 (Full)` | [Portal](https://empowerabillionlives.org/) |
+| **IEEE IES Generative AI Challenge 2027** | `competition` | `Registered (In Review)` | 20% | $9,000 + IRAI 2027 Publication | `2026-12-31 (Reg) / 2027-01 (Shortlist)` | [Portal](https://ai.ieee-ies.org/) |
 | **OpenAI Codex Open Source Fund** | `grant` | `Applied (Rolling Review)` | 80% | Up to $25,000 API Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) · [Portal](https://openai.com/form/codex-open-source-fund/) |
 | **OpenAI Codex for Open Source** | `grant` | `Applied (Rolling Review)` | 80% | 6 Mo ChatGPT Pro + Codex Security + Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) |
 | **xAI Grok for Builders** | `grant` | `Applied (Rolling Review)` | 80% | Grok Ultra & Builder Access | `Rolling` | [Portal](https://grok.com/builders) |

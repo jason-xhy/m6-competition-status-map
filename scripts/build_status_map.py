@@ -61,7 +61,7 @@ def build_readme(data: dict[str, Any]) -> str:
         "| Metric | Count | Details |",
         "|---|---:|---|",
         f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400,000`), Kaggle PetFinder.my (`$50,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |",
-        f"| **Registered / Enrolled Contests** | **{registered}** | FrontierOR (`$21,000`), Cloud9 × JetBrains (`$25,000`), Google Quantum AI (`$150,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
+        f"| **Registered / Enrolled Contests** | **{registered}** | FrontierOR (`$21,000`), Cloud9 × JetBrains (`$25,000`), Google Quantum AI (`$150,000`), Kaggle Name That LLM (`$50,000`), Twilio Voice AI (`$30,000`), IEEE EBL 2027 (`$535,000`), IEEE IES GenAI 2027 (`$9,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
         f"| **Rolling Grant Applications** | **{grants}** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |",
         f"| **Core Platform Baseline** | **{platform}** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |",
         "",
