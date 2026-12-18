@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-18T08:55:50+08:00",
+  "updated_at": "2026-12-18T09:27:30+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -155,7 +155,7 @@
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "v5 算法升级与全量官方 checker（6/6 Feasible，0 schema error）验证通过：OP `fischetti1998/large_instance_1` 60s 得分由 `15425.0` 跃升至 `17388.0`（`+12.73%`，`40.396s`，Sparse Corridor GSEC B&C + Karp-Steele Cycle-Patching + Anchor/Spatial-Ball ALNS）；DARP `cordeau2006/large_instance_3` 60s 成本 `244.5458`（较 v4 `244.5458` 进一步收敛，`56.179s`，Multi-Basin ALNS + `(2,1)/(2,2)` Pair-Swap VND + 6000-col SPP MILP）。v4 在线得分 `1.0049`（`3478c576-c367-4f64-9065-0e6190341b52`，`python-3.14`）；当前滚动配额 `submissions_left_today = 0`，`frontieror_v5.zip`（`22` bytes）已打包就绪待配额窗口恢复即刻提审。"
+      "notes": "v5 算法升级与全量官方 checker（6/6 Feasible，0 schema error）验证通过：OP `fischetti1998/large_instance_1` 60s 得分由 `15425.0` 跃升至 `17388.0`（`+12.73%`，`40.396s`，Sparse Corridor GSEC B&C + Karp-Steele Cycle-Patching + Anchor/Spatial-Ball ALNS）；DARP `cordeau2006/large_instance_3` 60s 成本 `244.5458`（较 v4 `244.5458` 进一步收敛，`56.179s`，Multi-Basin ALNS + `(2,1)/(2,2)` Pair-Swap VND + 6000-col SPP MILP）。v4 在线得分 `1.0049`（`3478c576-c367-4f64-9065-0e6190341b52`，`python-3.14`）；当前滚动配额 `submissions_left_today = 0`，`frontieror_v5.zip`（`59288` bytes）已打包就绪待配额窗口恢复即刻提审。"
     },
     {
       "id": "cloud9-jetbrains-2026",

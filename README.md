@@ -1,7 +1,7 @@
 # M6 & AI Engineering Factory — Competition & Project Status Map
 
 > **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
-> **Last Sync**: `2026-12-18T08:55:50+08:00` | **Total Tracked Items**: `18`
+> **Last Sync**: `2026-12-18T09:27:30+08:00` | **Total Tracked Items**: `18`
 
 ## Portfolio Snapshot
 
