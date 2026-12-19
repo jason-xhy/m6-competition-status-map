@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T13:00:01+08:00",
+  "updated_at": "2026-12-19T13:31:54+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -154,18 +154,18 @@
       "category": "competition",
       "platform": "FrontierOR",
       "status": "SUBMITTED",
-      "progress_pct": 92,
+      "progress_pct": 96,
       "prize_or_grant": "$21,000",
       "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
       "project": "M6 Verified Engineering (Main Track)",
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "v5 算法升级与全量官方 checker（6/6 Feasible，0 schema error）验证通过：OP `fischetti1998/large_instance_1` 60s 得分由 `15425.0` 跃升至 `17388.0`（`+12.73%`，`40.396s`，Sparse Corridor GSEC B&C + Karp-Steele Cycle-Patching + Anchor/Spatial-Ball ALNS）；DARP `cordeau2006/large_instance_3` 60s 成本 `244.5458`（较 v4 `244.5458` 进一步收敛，`56.179s`，Multi-Basin ALNS + `(2,1)/(2,2)` Pair-Swap VND + 6000-col SPP MILP）。v4 在线得分 `1.0049`（`3478c576-c367-4f64-9065-0e6190341b52`，`python-3.14`）；v5（`frontieror_v5.zip`，`59288` bytes）已于 2026-12-18 通过官方门户提交并进入评测队列（ID `f2ae1bee`，状态 `Completed`，在线得分 `0.7628`，剩余配额 `3/4`）。 [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
+      "notes": "`frontieror_v7.zip` (all 8/8 problems incl. new `stocksim2026` [87, 1.6s] & `wang2019_lmts` [14, 1.7s], tightened `bodur2017` time margin, and `cordeau2006` v6 fix; 12/12 public instances passed `uv run frontieror test` with 0 errors) submitted on `2026-12-19` via official CLI (ID `6b0c597d-a01e-4916-a2a3-f78d730f1688`, `python-3.14`, Queued ~121 min, 3/4 daily quota left). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "#286 / 607 (Testing)",
-      "public_score": "0.7628 (6/8 avg 1.0171)",
-      "rank_updated_at": "2026-12-19 12:55+08:00"
+      "public_score": "0.7628 (v7 8/8 Queued)",
+      "rank_updated_at": "2026-12-19 13:31+08:00"
     },
     {
       "id": "cloud9-jetbrains-2026",
