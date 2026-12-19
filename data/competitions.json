@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T20:41:45+08:00",
+  "updated_at": "2026-12-19T22:38:31+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -161,11 +161,11 @@
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "`frontieror_v9.zip` (ID `ed8ff59f-9f54-4419-a0ec-bb05c859dfb9`, `python-3.14`, submitted `2026-12-19 07:30 EST`) **Completed** at **`1.0041` (8/8 passed)** — breaking `1.0000`, beating GPT-6.1 Sol (`0.9465`) by `+0.0576`, and jumping **+219 places today** (`#286 / 607` `0.7628` → `#92 / 619` `0.9374` → `#75 / 620` `0.9948` → **`#67 / 621` `1.0041`**, 1/4 daily quota left). Per-problem scores vs #1 (`chatopt` `1.0411`): `nagy2015` `1.0993` (= #1), `wang2019_lmts` `1.0289` (+0.0708 vs v8), `cordeau2006` `1.0262` (+0.0033 vs v8), `bodur2017` `1.0018` (= #1), `fischetti1998` `1.0000` (= #1), `hoffman1993` `1.0000` (= #1), `barnhart2000` `0.9972`, `stocksim2026` `0.8793` (tied v8 exactly — private trees likely `n_nodes>=512` or hit CP-SAT gate). 97.6% of remaining gap to #1 (`0.2961` sum / `0.0370` avg) is `stocksim2026` (`0.1929`) and `wang2019_lmts` (`0.0964`). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
+      "notes": "`frontieror_v10.zip` (ID `8ccf8f35`, `python-3.14` + `numba>=0.67`, `137,108 B`, SHA256 `ca57b45189d2a3b3e4d45019f87722832b81c246fcaf69c878c334af50cb14ed`, submitted `2026-12-19 09:10 EST`) **Completed** at **`1.0210` (8/8 passed)** — Top 50 (`#49 / 626`), jumping **+237 places today** (`#286` `0.7628` → `#92` `0.9374` → `#75` `0.9948` → `#67` `1.0041` → **`#49 / 626` `1.0210`**, beating GPT-6.1 Sol `0.9465` by `+0.0745`, 0/4 daily quota left). Per-problem scores vs #1 (`evelyn.you` `1.0415`, #2 `chatopt` `1.0411`): `nagy2015` `1.0993` (= #1), `wang2019_lmts` `1.0853` (+0.0564 vs v9), `cordeau2006` `1.0262`, `bodur2017` `1.0018` (= #1), `fischetti1998` `1.0000` (= #1), `hoffman1993` `1.0000` (= #1), `barnhart2000` `0.9972`, `stocksim2026` `0.9586` (+0.0793 vs v9). Remaining gap to #1: `0.0205` avg (`0.1640` sum), dominated by `stocksim2026` (~0.114) and `wang2019_lmts` (~0.040). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
       "factory_delivery_scope": "sandbox_only",
-      "public_rank": "#67 / 621 (Testing)",
-      "public_score": "1.0041 (8/8 passed)",
-      "rank_updated_at": "2026-12-19 20:41+08:00"
+      "public_rank": "#49 / 626 (Testing)",
+      "public_score": "1.0210 (8/8 passed)",
+      "rank_updated_at": "2026-12-19 22:38+08:00"
     },
     {
       "id": "cloud9-jetbrains-2026",

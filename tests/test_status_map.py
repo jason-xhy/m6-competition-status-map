@@ -42,7 +42,7 @@ def test_status_map_integrity_and_no_pii():
         assert forbidden not in readme
         assert forbidden not in html
 
-    for expected in ("#67 / 621", "1.83875"):
+    for expected in ("#49 / 626", "1.83875"):
         assert expected in readme
         assert expected in html
 
