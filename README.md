@@ -1,14 +1,14 @@
 # M6 & AI Engineering Factory — Competition & Project Status Map
 
 > **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
-> **Last Sync**: `2026-12-19T12:38:14+08:00` | **Total Tracked Items**: `23`
+> **Last Sync**: `2026-12-19T12:50:03+08:00` | **Total Tracked Items**: `25`
 
 ## Portfolio Snapshot
 
 | Metric | Count | Details |
 |---|---:|---|
 | **Submitted Entries** | **9** | Kaggle PLE (`$400k`), Google Quantum AI (`$150k`), Kaggle PetFinder.my (`$50k`), Cloud9 × JetBrains (`$25k`), FrontierOR (`$21k`), Open Agentic Web (`$10k`), Dark Factory (`$3.5k`), 嘉立创 EDA, PCBWay 9th (`$2k+`) |
-| **Registered / Active Contests** | **8** | IEEE EBL 2027 (`$535k`), Kaggle Name That LLM (`$50k`), Kaggle Squares in Squares (`$50k`), Twilio Voice AI (`$30k`), IEEE IES GenAI 2027 (`$9k`), ModelScope Track 4.3, IEEE HOST (`>$5k`), Tindie (`$2.5k`) |
+| **Registered / Active Contests** | **10** | IEEE EBL 2027 (`$535k`), Kaggle Name That LLM (`$50k`), Kaggle Squares in Squares (`$50k`), Zindi ITU RAN (`€30k`), Twilio Voice AI (`$30k`), Zindi AMD Safety (`$10k`), IEEE IES GenAI 2027 (`$9k`), ModelScope Track 4.3, IEEE HOST (`>$5k`), Tindie (`$2.5k`) |
 | **Rolling Grant Applications** | **3** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |
 | **Core Platform Baseline** | **1** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |
 
@@ -45,6 +45,8 @@ flowchart LR
 | **Google Quantum AI — Verifiable Quantum Circuit Compilation** | `competition` | `Submitted` | 85% | $150,000 | `2027-01-14 (Entry) / 2027-01-21 (Final)` | [Portal](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions) |
 | **Kaggle — Name That LLM** | `competition` | `In Progress` | 85% | $50,000 | `2027-01 (1 mo to go)` | [Portal](https://www.kaggle.com/competitions/name-that-llm) |
 | **Kaggle — Squares in Squares** | `competition` | `Registered` | 10% | $50,000 (Quarterly Milestones) | `2027-01-18 (3-mo) / 2027-04-19 (6-mo) / 2027-07-12 (Entry) / 2027-07-19 (Final)` | [Portal](https://www.kaggle.com/competitions/squares-in-squares) |
+| **Zindi / AMD — Global Physical AI Behavioral Safety Challenge** | `competition` | `Registered` | 10% | $10,000 | `2027-02-15 (Phase 1) / 2027-03-14 (Phase 2)` | [Portal](https://zindi.world/competitions/amd-global-physical-ai-safety-challenge) |
+| **Zindi / ITU — AI Agents for RAN Challenge** | `competition` | `Registered` | 10% | €30,000 + MWC 2027 Travel | `2027-02-06` | [Portal](https://zindi.world/competitions/ai-agents-for-ran-challenge) |
 | **Twilio Voice AI Hackathon** | `competition` | `MVP Ready` | 65% | $30,000 | `2027-01-26 09:00` | [Portal](https://twilio.devpost.com/) |
 | **IEEE Empower a Billion Lives IV (EBL 2027)** | `competition` | `Concept Drafted` | 45% | $535,000 | `2027-02-01 (Concept) / 2027-05-01 (Full)` | [Portal](https://empowerabillionlives.org/) |
 | **IEEE IES Generative AI Challenge 2027** | `competition` | `Registered (In Review)` | 20% | $9,000 + IRAI 2027 Publication | `2026-12-31 (Reg) / 2027-01 (Shortlist)` | [Portal](https://ai.ieee-ies.org/) |

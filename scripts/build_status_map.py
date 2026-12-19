@@ -67,7 +67,7 @@ def build_readme(data: dict[str, Any]) -> str:
         "| Metric | Count | Details |",
         "|---|---:|---|",
         f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400k`), Google Quantum AI (`$150k`), Kaggle PetFinder.my (`$50k`), Cloud9 × JetBrains (`$25k`), FrontierOR (`$21k`), Open Agentic Web (`$10k`), Dark Factory (`$3.5k`), 嘉立创 EDA, PCBWay 9th (`$2k+`) |",
-        f"| **Registered / Active Contests** | **{registered}** | IEEE EBL 2027 (`$535k`), Kaggle Name That LLM (`$50k`), Kaggle Squares in Squares (`$50k`), Twilio Voice AI (`$30k`), IEEE IES GenAI 2027 (`$9k`), ModelScope Track 4.3, IEEE HOST (`>$5k`), Tindie (`$2.5k`) |",
+        f"| **Registered / Active Contests** | **{registered}** | IEEE EBL 2027 (`$535k`), Kaggle Name That LLM (`$50k`), Kaggle Squares in Squares (`$50k`), Zindi ITU RAN (`€30k`), Twilio Voice AI (`$30k`), Zindi AMD Safety (`$10k`), IEEE IES GenAI 2027 (`$9k`), ModelScope Track 4.3, IEEE HOST (`>$5k`), Tindie (`$2.5k`) |",
         f"| **Rolling Grant Applications** | **{grants}** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |",
         f"| **Core Platform Baseline** | **{platform}** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |",
         "",
@@ -195,7 +195,7 @@ def build_html(data: dict[str, Any]) -> str:
       const avg = Math.round(ITEMS.reduce((a, b) => a + b.progress_pct, 0) / ITEMS.length);
       document.getElementById("kpis").innerHTML = [
         ["Submitted Entries", sub, "PLE ($400k) · Quantum ($150k) · PetFinder ($50k) · Cloud9 ($25k) · FrontierOR ($21k) · OAW · DF · JLCEDA · PCBWay"],
-        ["Registered / Active", reg, "IEEE EBL ($535k) · Name That LLM ($50k) · Squares ($50k) · Twilio ($30k) · IEEE IES ($9k) · ModelScope · HOST · Tindie"],
+        ["Registered / Active", reg, "IEEE EBL ($535k) · Name That LLM ($50k) · Squares ($50k) · ITU RAN (€30k) · Twilio ($30k) · AMD Safety ($10k) · IEEE IES ($9k) · ModelScope · HOST · Tindie"],
         ["Rolling Grants", gr, "OpenAI Codex OSS · Codex Pro · Grok"],
         ["Portfolio Readiness", avg + "%", "$1.3M+ Combined Prize/Grant Pool"],
       ].map(([l, n, d]) => `<div class="kpi"><div class="lbl">${{l}}</div><div class="num">${{n}}</div><div class="sub">${{d}}</div></div>`).join("");
