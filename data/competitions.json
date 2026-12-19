@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T13:31:54+08:00",
+  "updated_at": "2026-12-19T19:33:49+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -161,11 +161,11 @@
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "`frontieror_v7.zip` (all 8/8 problems incl. new `stocksim2026` [87, 1.6s] & `wang2019_lmts` [14, 1.7s], tightened `bodur2017` time margin, and `cordeau2006` v6 fix; 12/12 public instances passed `uv run frontieror test` with 0 errors) submitted on `2026-12-19` via official CLI (ID `6b0c597d-a01e-4916-a2a3-f78d730f1688`, `python-3.14`, Queued ~121 min, 3/4 daily quota left). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
+      "notes": "`frontieror_v7.zip` (ID `6b0c597d-a01e-4916-a2a3-f78d730f1688`, `python-3.14`, evaluated `2026-12-19 01:04 EST`) **Completed** at **`0.9374` (8/8 passed)**, jumping **+194 places** from `#286 / 607` (`0.7628`) to **`#92 / 619`** (3/4 daily quota left). Per-problem scores: `nagy2015` `1.0806`, `cordeau2006` `1.0234`, `bodur2017` `1.0018`, `hoffman1993` `1.0000`, `barnhart2000` `0.9968`, `fischetti1998` `0.9268` (regressed from v5 `1.0000`), `wang2019_lmts` `0.9003`, `stocksim2026` `0.5699`. Top v8 upside: `stocksim2026` (+0.054 avg if 1.0), `fischetti1998` restore (+0.009), `wang2019_lmts` (+0.012). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
       "factory_delivery_scope": "sandbox_only",
-      "public_rank": "#286 / 607 (Testing)",
-      "public_score": "0.7628 (v7 8/8 Queued)",
-      "rank_updated_at": "2026-12-19 13:31+08:00"
+      "public_rank": "#92 / 619 (Testing)",
+      "public_score": "0.9374 (8/8 passed)",
+      "rank_updated_at": "2026-12-19 19:33+08:00"
     },
     {
       "id": "cloud9-jetbrains-2026",
