@@ -88,13 +88,17 @@ def build_readme(data: dict[str, Any]) -> str:
         "",
         "## Full Status Matrix",
         "",
-        "| Name | Category | Status | Progress | Prize / Grant | Deadline (GMT+8) | Links |",
-        "|---|---|---|---:|---|---|---|",
+        "| Name | Category | Status | Progress | Public Rank / Score | Prize / Grant | Deadline (GMT+8) | Links |",
+        "|---|---|---|---:|---|---|---|---|",
     ]
     for it in items:
         st = STATUS_LABELS.get(it["status"], it["status"])
+        if it.get("public_rank"):
+            rank_cell = f"**{it['public_rank']}** · {it.get('public_score', '—')}"
+        else:
+            rank_cell = "—"
         lines.append(
-            f"| **{it['name']}** | `{it['category']}` | `{st}` | {it['progress_pct']}% | {it['prize_or_grant']} | `{it['deadline_bj']}` | {_md_links(it)} |"
+            f"| **{it['name']}** | `{it['category']}` | `{st}` | {it['progress_pct']}% | {rank_cell} | {it['prize_or_grant']} | `{it['deadline_bj']}` | {_md_links(it)} |"
         )
     lines.extend([
         "",
@@ -144,6 +148,10 @@ def build_html(data: dict[str, Any]) -> str:
     .b-app {{ background:rgba(167,139,250,.15); color:var(--purple); border:1px solid rgba(167,139,250,.35); }}
     .b-def {{ background:rgba(251,191,36,.12); color:var(--warn); border:1px solid rgba(251,191,36,.3); }}
     .meta {{ font-size:12px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }}
+    .rank-row {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 10px; border-radius:8px; background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.28); font-size:12px; }}
+    .rank-row .rank-val {{ font-weight:700; color:var(--accent); }}
+    .rank-row .score-val {{ color:var(--ok); font-weight:600; }}
+    .rank-row .rank-ts {{ color:var(--muted); font-size:11px; }}
     .bar {{ height:7px; border-radius:999px; background:#1e293b; overflow:hidden; }}
     .bar > span {{ display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--ok)); }}
     .notes {{ font-size:13px; color:#cbd5e1; margin:0; }}
@@ -166,6 +174,7 @@ def build_html(data: dict[str, Any]) -> str:
       <button class="pill active" data-filter="all">All ({len(data["items"])})</button>
       <button class="pill" data-filter="submitted">Submitted</button>
       <button class="pill" data-filter="registered">Registered / Active</button>
+      <button class="pill" data-filter="ranked">Live Ranked</button>
       <button class="pill" data-filter="grant">Grants</button>
       <button class="pill" data-filter="platform">Platform</button>
       <input type="search" id="search" placeholder="Search competition, repo, or prize..." />
@@ -201,11 +210,16 @@ def build_html(data: dict[str, Any]) -> str:
       ].map(([l, n, d]) => `<div class="kpi"><div class="lbl">${{l}}</div><div class="num">${{n}}</div><div class="sub">${{d}}</div></div>`).join("");
     }}
 
+    function esc(s) {{
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }}
+
     function renderGrid() {{
       const q = document.getElementById("search").value.trim().toLowerCase();
       const filtered = ITEMS.filter(it => {{
         if (activeFilter === "submitted" && !it.status.startsWith("SUBMITTED")) return false;
         if (activeFilter === "registered" && !isActiveNonSubmitted(it.status)) return false;
+        if (activeFilter === "ranked" && !it.public_rank) return false;
         if (activeFilter === "grant" && it.category !== "grant") return false;
         if (activeFilter === "platform" && it.category !== "platform") return false;
         if (q && !(it.name + " " + it.project + " " + it.notes + " " + it.platform).toLowerCase().includes(q)) return false;
@@ -218,9 +232,13 @@ def build_html(data: dict[str, Any]) -> str:
           it.video_url ? `<a href="${{it.video_url}}" target="_blank">Demo Video</a>` : "",
           it.submission_url ? `<a href="${{it.submission_url}}" target="_blank">Portal / Entry</a>` : "",
         ].filter(Boolean).join("");
+        const rankRow = it.public_rank
+          ? `<div class="rank-row"><span>Rank: <span class="rank-val">${{esc(it.public_rank)}}</span> · Score: <span class="score-val">${{esc(it.public_score || "—")}}</span></span>${{it.rank_updated_at ? `<span class="rank-ts">${{esc(it.rank_updated_at)}}</span>` : ""}}</div>`
+          : "";
         return `<article class="card">
           <div class="card-top"><h3>${{it.name}}</h3><span class="badge ${{badgeClass(it.status)}}">${{LABELS[it.status] || it.status}}</span></div>
           <div class="meta"><span>Platform: <strong>${{it.platform}}</strong></span><span>Pool: <strong>${{it.prize_or_grant}}</strong></span><span>Deadline: <strong>${{it.deadline_bj}}</strong></span></div>
+          ${{rankRow}}
           <div class="bar"><span style="width:${{it.progress_pct}}%"></span></div>
           <p class="notes">${{it.notes}}</p>
           <div class="links">${{btns}}</div>

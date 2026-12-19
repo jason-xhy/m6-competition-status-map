@@ -42,6 +42,10 @@ def test_status_map_integrity_and_no_pii():
         assert forbidden not in readme
         assert forbidden not in html
 
+    for expected in ("#286 / 607", "1.83875"):
+        assert expected in readme
+        assert expected in html
+
 
 def test_delivery_gate_blocks_unbacked_claim():
     sample = {

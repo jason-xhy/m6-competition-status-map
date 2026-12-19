@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T12:50:03+08:00",
+  "updated_at": "2026-12-19T13:00:01+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -162,7 +162,10 @@
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
       "notes": "v5 算法升级与全量官方 checker（6/6 Feasible，0 schema error）验证通过：OP `fischetti1998/large_instance_1` 60s 得分由 `15425.0` 跃升至 `17388.0`（`+12.73%`，`40.396s`，Sparse Corridor GSEC B&C + Karp-Steele Cycle-Patching + Anchor/Spatial-Ball ALNS）；DARP `cordeau2006/large_instance_3` 60s 成本 `244.5458`（较 v4 `244.5458` 进一步收敛，`56.179s`，Multi-Basin ALNS + `(2,1)/(2,2)` Pair-Swap VND + 6000-col SPP MILP）。v4 在线得分 `1.0049`（`3478c576-c367-4f64-9065-0e6190341b52`，`python-3.14`）；v5（`frontieror_v5.zip`，`59288` bytes）已于 2026-12-18 通过官方门户提交并进入评测队列（ID `f2ae1bee`，状态 `Completed`，在线得分 `0.7628`，剩余配额 `3/4`）。 [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
-      "factory_delivery_scope": "sandbox_only"
+      "factory_delivery_scope": "sandbox_only",
+      "public_rank": "#286 / 607 (Testing)",
+      "public_score": "0.7628 (6/8 avg 1.0171)",
+      "rank_updated_at": "2026-12-19 12:55+08:00"
     },
     {
       "id": "cloud9-jetbrains-2026",
@@ -194,7 +197,10 @@
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
       "notes": "Kaggle 提交 `#60031164` 已确认 `SubmissionStatus.COMPLETE`（`public_score = 1.83875`，较 v1 `#60008658` 基线 `1.00000` 提升 `+83.88%`，`error_description = \"\"`）。本地 `build_v3` 已完成基准对比（`compare_gate=NO`），继续保留 v2 `#60031164` 作为当前最优在线提交。 [Factory v2.1 sandbox: 166.0×–5,431.3× CPU]",
-      "factory_delivery_scope": "sandbox_only"
+      "factory_delivery_scope": "sandbox_only",
+      "public_rank": "~#4,660 / 5,194",
+      "public_score": "1.83875",
+      "rank_updated_at": "2026-12-19 12:55+08:00"
     },
     {
       "id": "kaggle-name-that-llm",
@@ -210,7 +216,10 @@
       "submission_url": "https://www.kaggle.com/competitions/name-that-llm",
       "demo_url": "",
       "notes": "Zero-Internet 5-Fold StratifiedGroupKFold GPU Ensemble Kernel (v1) achieved verified OOF BA=0.4508 (SingleRow BA=0.4241, Tesla T4, 5938s); submission #60089165 hit hidden-test rerun unhandled error (public_score=null). v3 GPU Ensemble kernel (`M6 Factory v2.1 GPU Ensemble Name That LLM`) finished at `2026-12-19 12:24+08:00` (Kaggle notification received); submission/scoring currently in progress. [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
-      "factory_delivery_scope": "sandbox_only"
+      "factory_delivery_scope": "sandbox_only",
+      "public_rank": "Pending (v3 Running)",
+      "public_score": "OOF BA 0.4508",
+      "rank_updated_at": "2026-12-19 12:55+08:00"
     },
     {
       "id": "kaggle-squares-in-squares",
@@ -225,7 +234,10 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/squares-in-squares",
       "demo_url": "",
-      "notes": "Registered & rules accepted on Kaggle (`2026-12-19`, verified Submit Prediction button live). Cap: 10 submissions/day, 1 final submission selected for judging. Metric: sum of `L / sqrt(n) - 1` across 1,000 puzzles (lower is better, partial submissions allowed). Prizes: $12k/$10k/$8k/$5k/$5k + two $5k milestone prizes (`2027-01-17` & `2027-04-18` 23:59 UTC)."
+      "notes": "Registered & rules accepted on Kaggle (`2026-12-19`, verified Submit Prediction button live). Cap: 10 submissions/day, 1 final submission selected for judging. Metric: sum of `L / sqrt(n) - 1` across 1,000 puzzles (lower is better, partial submissions allowed). Prizes: $12k/$10k/$8k/$5k/$5k + two $5k milestone prizes (`2027-01-17` & `2027-04-18` 23:59 UTC).",
+      "public_rank": "Unranked (0 subs / 3,322 teams)",
+      "public_score": "—",
+      "rank_updated_at": "2026-12-19 12:55+08:00"
     },
     {
       "id": "zindi-amd-physical-ai-safety",
@@ -240,7 +252,10 @@
       "repo_url": "",
       "submission_url": "https://zindi.world/competitions/amd-global-physical-ai-safety-challenge",
       "demo_url": "",
-      "notes": "Registered & rules accepted on Zindi (`2026-12-19`, verified Submit button live; account `jason-xhy`). Cap: 10 submissions/day, 200 overall. Phase 1 (`2026-11-09`..`2027-02-14`): CSV with 2,160 IDs × 9 risk probabilities (1/2/3s × continue/slow/stop; 30% public / 70% private; top 40 advance to Phase 2). Eligibility: must join AMD AI Developer Program (incl. $100 Instinct GPU cloud credit opportunity), complete AMD ROCm Associate certification, and demonstrate AMD hardware/software usage."
+      "notes": "Registered & rules accepted on Zindi (`2026-12-19`, verified Submit button live; account `jason-xhy`). Cap: 10 submissions/day, 200 overall. Phase 1 (`2026-11-09`..`2027-02-14`): CSV with 2,160 IDs × 9 risk probabilities (1/2/3s × continue/slow/stop; 30% public / 70% private; top 40 advance to Phase 2). Eligibility: must join AMD AI Developer Program (incl. $100 Instinct GPU cloud credit opportunity), complete AMD ROCm Associate certification, and demonstrate AMD hardware/software usage.",
+      "public_rank": "Unranked (0 subs / 339 active)",
+      "public_score": "—",
+      "rank_updated_at": "2026-12-19 12:55+08:00"
     },
     {
       "id": "zindi-itu-ai-agents-ran",
@@ -255,7 +270,10 @@
       "repo_url": "",
       "submission_url": "https://zindi.world/competitions/ai-agents-for-ran-challenge",
       "demo_url": "",
-      "notes": "Registered & rules accepted on Zindi (`2026-12-19`, verified Submit button live; account `jason-xhy`). Strict cap: 1 submission/day, 20 total in Stage 1, 2 total in Stage 2 (select 2 final). Base model requirement: `Qwen3.6-35B-A3B` on Giulia interactive radio network simulator (20 tasks; top 10 advance to Agent Final with unseen private tasks, ranked by task success then fewer simulations, tool calls, and tokens)."
+      "notes": "Registered & rules accepted on Zindi (`2026-12-19`, verified Submit button live; account `jason-xhy`). Strict cap: 1 submission/day, 20 total in Stage 1, 2 total in Stage 2 (select 2 final). Base model requirement: `Qwen3.6-35B-A3B` on Giulia interactive radio network simulator (20 tasks; top 10 advance to Agent Final with unseen private tasks, ranked by task success then fewer simulations, tool calls, and tokens).",
+      "public_rank": "Unranked (0 subs / 171 active)",
+      "public_score": "—",
+      "rank_updated_at": "2026-12-19 12:55+08:00"
     },
     {
       "id": "twilio-voice-ai-hackathon",
