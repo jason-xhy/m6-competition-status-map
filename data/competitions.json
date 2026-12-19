@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T12:25:45+08:00",
+  "updated_at": "2026-12-19T12:38:14+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -211,6 +211,21 @@
       "demo_url": "",
       "notes": "Zero-Internet 5-Fold StratifiedGroupKFold GPU Ensemble Kernel (v1) achieved verified OOF BA=0.4508 (SingleRow BA=0.4241, Tesla T4, 5938s); submission #60089165 hit hidden-test rerun unhandled error (public_score=null). v3 GPU Ensemble kernel (`M6 Factory v2.1 GPU Ensemble Name That LLM`) finished at `2026-12-19 12:24+08:00` (Kaggle notification received); submission/scoring currently in progress. [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
       "factory_delivery_scope": "sandbox_only"
+    },
+    {
+      "id": "kaggle-squares-in-squares",
+      "name": "Kaggle — Squares in Squares",
+      "category": "competition",
+      "platform": "Kaggle",
+      "status": "REGISTERED",
+      "progress_pct": 10,
+      "prize_or_grant": "$50,000 (Quarterly Milestones)",
+      "deadline_bj": "2027-01-18 (3-mo) / 2027-04-19 (6-mo) / 2027-07-12 (Entry) / 2027-07-19 (Final)",
+      "project": "Combinatorial Geometry Unit-Square Packing Optimizer (1,000 puzzles)",
+      "repo_url": "",
+      "submission_url": "https://www.kaggle.com/competitions/squares-in-squares",
+      "demo_url": "",
+      "notes": "Registered & rules accepted on Kaggle (`2026-12-19`, verified Submit Prediction button live). Cap: 10 submissions/day, 1 final submission selected for judging. Metric: sum of `L / sqrt(n) - 1` across 1,000 puzzles (lower is better, partial submissions allowed). Prizes: $12k/$10k/$8k/$5k/$5k + two $5k milestone prizes (`2027-01-17` & `2027-04-18` 23:59 UTC)."
     },
     {
       "id": "twilio-voice-ai-hackathon",

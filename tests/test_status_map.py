@@ -15,14 +15,15 @@ from scripts.verify_delivery_gate import check_delivery_gate
 def test_status_map_integrity_and_no_pii():
     data = load_data()
     items = data["items"]
-    assert len(items) == 22
+    assert len(items) == 23
     ids = [it["id"] for it in items]
-    assert len(set(ids)) == 22
+    assert len(set(ids)) == 23
     assert "frontieror-challenge" in ids
     assert "cloud9-jetbrains-2026" in ids
     assert "kaggle-quantum-circuit" in ids
     assert "kaggle-petfinder-ai-fur-good" in ids
     assert "kaggle-name-that-llm" in ids
+    assert "kaggle-squares-in-squares" in ids
     assert "twilio-voice-ai-hackathon" in ids
     assert "ieee-ebl-2027" in ids
     assert "ieee-ies-genai-2027" in ids
