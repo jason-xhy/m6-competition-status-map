@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T19:33:49+08:00",
+  "updated_at": "2026-12-19T20:13:51+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -154,18 +154,18 @@
       "category": "competition",
       "platform": "FrontierOR",
       "status": "SUBMITTED",
-      "progress_pct": 96,
+      "progress_pct": 98,
       "prize_or_grant": "$21,000",
       "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-02-01 (Stage 1)",
       "project": "M6 Verified Engineering (Main Track)",
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "`frontieror_v7.zip` (ID `6b0c597d-a01e-4916-a2a3-f78d730f1688`, `python-3.14`, evaluated `2026-12-19 01:04 EST`) **Completed** at **`0.9374` (8/8 passed)**, jumping **+194 places** from `#286 / 607` (`0.7628`) to **`#92 / 619`** (3/4 daily quota left). Per-problem scores: `nagy2015` `1.0806`, `cordeau2006` `1.0234`, `bodur2017` `1.0018`, `hoffman1993` `1.0000`, `barnhart2000` `0.9968`, `fischetti1998` `0.9268` (regressed from v5 `1.0000`), `wang2019_lmts` `0.9003`, `stocksim2026` `0.5699`. Top v8 upside: `stocksim2026` (+0.054 avg if 1.0), `fischetti1998` restore (+0.009), `wang2019_lmts` (+0.012). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
+      "notes": "`frontieror_v8.zip` (ID `827ed601-6800-499f-bcad-84d0778203c5`, `python-3.14`, submitted `2026-12-19 07:05 EST`) **Completed** at **`0.9948` (8/8 passed)** — beating GPT-6.1 Sol baseline (`0.9465`) by `+0.0483` and jumping **+211 places today** (`#286 / 607` `0.7628` → `#92 / 619` `0.9374` → **`#75 / 620` `0.9948`**, 2/4 daily quota left). Per-problem scores vs #1 (`chatopt` `1.0411`): `nagy2015` `1.0993` (+0.0187), `cordeau2006` `1.0229`, `bodur2017` `1.0018` (= #1), `fischetti1998` `1.0000` (+0.0732, = #1), `hoffman1993` `1.0000` (= #1), `barnhart2000` `0.9972` (+0.0004), `wang2019_lmts` `0.9581` (+0.0578), `stocksim2026` `0.8793` (+0.3094). 97.2% of remaining gap to #1 (`0.3702` sum) is in `stocksim2026` (`0.1929`) and `wang2019_lmts` (`0.1672`). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
       "factory_delivery_scope": "sandbox_only",
-      "public_rank": "#92 / 619 (Testing)",
-      "public_score": "0.9374 (8/8 passed)",
-      "rank_updated_at": "2026-12-19 19:33+08:00"
+      "public_rank": "#75 / 620 (Testing)",
+      "public_score": "0.9948 (8/8 passed)",
+      "rank_updated_at": "2026-12-19 20:13+08:00"
     },
     {
       "id": "cloud9-jetbrains-2026",
