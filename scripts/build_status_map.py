@@ -19,6 +19,9 @@ STATUS_LABELS = {
     "REGISTERED_IN_REVIEW": "Registered (In Review)",
     "ENROLLED_WAITING_TASKS": "Enrolled (Tasks Pending)",
     "REGISTERED": "Registered",
+    "IN_PROGRESS": "In Progress",
+    "MVP_READY": "MVP Ready",
+    "CONCEPT_DRAFTED": "Concept Drafted",
     "APPLIED_ROLLING": "Applied (Rolling Review)",
     "DEFERRED_IP_BOUNDARY": "Deferred (IP Boundary)",
     "RESERVE_2027Q1": "Reserve (2027 Q1)",
@@ -46,7 +49,10 @@ def _md_links(item: dict[str, Any]) -> str:
 def build_readme(data: dict[str, Any]) -> str:
     items = data["items"]
     submitted = sum(1 for x in items if x["status"].startswith("SUBMITTED"))
-    registered = sum(1 for x in items if x["status"].startswith(("REGISTERED", "ENROLLED")))
+    registered = sum(
+        1 for x in items
+        if x["status"].startswith(("REGISTERED", "ENROLLED", "IN_PROGRESS", "MVP_READY", "CONCEPT_DRAFTED"))
+    )
     grants = sum(1 for x in items if x["status"] == "APPLIED_ROLLING")
     platform = sum(1 for x in items if x["status"] == "ACTIVE_PLATFORM")
 
@@ -60,8 +66,8 @@ def build_readme(data: dict[str, Any]) -> str:
         "",
         "| Metric | Count | Details |",
         "|---|---:|---|",
-        f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400,000`), Kaggle PetFinder.my (`$50,000`), Open Agentic Web (`$10,000`), Dark Factory (`$3,500`), 嘉立创 EDA, PCBWay 9th (`$2,000+`) |",
-        f"| **Registered / Enrolled Contests** | **{registered}** | FrontierOR (`$21,000`), Cloud9 × JetBrains (`$25,000`), Google Quantum AI (`$150,000`), Kaggle Name That LLM (`$50,000`), Twilio Voice AI (`$30,000`), IEEE EBL 2027 (`$535,000`), IEEE IES GenAI 2027 (`$9,000`), ModelScope Track 4.3, IEEE HOST (`>$5,000`), Tindie (`$2,500`) |",
+        f"| **Submitted Entries** | **{submitted}** | Kaggle PLE (`$400k`), Google Quantum AI (`$150k`), Kaggle PetFinder.my (`$50k`), Cloud9 × JetBrains (`$25k`), FrontierOR (`$21k`), Open Agentic Web (`$10k`), Dark Factory (`$3.5k`), 嘉立创 EDA, PCBWay 9th (`$2k+`) |",
+        f"| **Registered / Active Contests** | **{registered}** | IEEE EBL 2027 (`$535k`), Kaggle Name That LLM (`$50k`), Twilio Voice AI (`$30k`), IEEE IES GenAI 2027 (`$9k`), ModelScope Track 4.3, IEEE HOST (`>$5k`), Tindie (`$2.5k`) |",
         f"| **Rolling Grant Applications** | **{grants}** | OpenAI Codex OSS Fund (`$25,000`), Codex for OSS, xAI Grok for Builders |",
         f"| **Core Platform Baseline** | **{platform}** | `ai-engineering-factory` v2.0 (Frozen Core L1–L3 + Replay L4 + Assay L5) |",
         "",
@@ -173,21 +179,25 @@ def build_html(data: dict[str, Any]) -> str:
 
     function badgeClass(st) {{
       if (st.startsWith("SUBMITTED") || st === "ACTIVE_PLATFORM") return "b-sub";
-      if (st.startsWith("REGISTERED") || st.startsWith("ENROLLED")) return "b-reg";
+      if (st.startsWith("REGISTERED") || st.startsWith("ENROLLED") || st === "IN_PROGRESS" || st === "MVP_READY" || st === "CONCEPT_DRAFTED") return "b-reg";
       if (st === "APPLIED_ROLLING") return "b-app";
       return "b-def";
     }}
 
+    function isActiveNonSubmitted(st) {{
+      return st.startsWith("REGISTERED") || st.startsWith("ENROLLED") || st === "IN_PROGRESS" || st === "MVP_READY" || st === "CONCEPT_DRAFTED";
+    }}
+
     function renderKpis() {{
       const sub = ITEMS.filter(x => x.status.startsWith("SUBMITTED")).length;
-      const reg = ITEMS.filter(x => x.status.startsWith("REGISTERED") || x.status.startsWith("ENROLLED")).length;
+      const reg = ITEMS.filter(x => isActiveNonSubmitted(x.status)).length;
       const gr = ITEMS.filter(x => x.status === "APPLIED_ROLLING").length;
       const avg = Math.round(ITEMS.reduce((a, b) => a + b.progress_pct, 0) / ITEMS.length);
       document.getElementById("kpis").innerHTML = [
-        ["Submitted Entries", sub, "Kaggle PLE · PetFinder ($50k) · Devpost · Dark Factory · JLCEDA · PCBWay"],
-        ["Registered Contests", reg, "ModelScope · HOST · Tindie"],
+        ["Submitted Entries", sub, "PLE ($400k) · Quantum ($150k) · PetFinder ($50k) · Cloud9 ($25k) · FrontierOR ($21k) · OAW · DF · JLCEDA · PCBWay"],
+        ["Registered / Active", reg, "IEEE EBL ($535k) · Name That LLM ($50k) · Twilio ($30k) · IEEE IES ($9k) · ModelScope · HOST · Tindie"],
         ["Rolling Grants", gr, "OpenAI Codex OSS · Codex Pro · Grok"],
-        ["Portfolio Readiness", avg + "%", "$473,000+ Combined Prize/Grant Pool"],
+        ["Portfolio Readiness", avg + "%", "$1.3M+ Combined Prize/Grant Pool"],
       ].map(([l, n, d]) => `<div class="kpi"><div class="lbl">${{l}}</div><div class="num">${{n}}</div><div class="sub">${{d}}</div></div>`).join("");
     }}
 
@@ -195,7 +205,7 @@ def build_html(data: dict[str, Any]) -> str:
       const q = document.getElementById("search").value.trim().toLowerCase();
       const filtered = ITEMS.filter(it => {{
         if (activeFilter === "submitted" && !it.status.startsWith("SUBMITTED")) return false;
-        if (activeFilter === "registered" && !(it.status.startsWith("REGISTERED") || it.status.startsWith("ENROLLED"))) return false;
+        if (activeFilter === "registered" && !isActiveNonSubmitted(it.status)) return false;
         if (activeFilter === "grant" && it.category !== "grant") return false;
         if (activeFilter === "platform" && it.category !== "platform") return false;
         if (q && !(it.name + " " + it.project + " " + it.notes + " " + it.platform).toLowerCase().includes(q)) return false;

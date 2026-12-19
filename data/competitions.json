@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T10:23:39+08:00",
+  "updated_at": "2026-12-19T12:25:45+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -169,15 +169,15 @@
       "name": "Cloud9 × JetBrains: Sky's The Limit Hackathon 2026",
       "category": "competition",
       "platform": "Devpost",
-      "status": "REGISTERED",
-      "progress_pct": 75,
+      "status": "SUBMITTED",
+      "progress_pct": 100,
       "prize_or_grant": "$25,000 + GDC Trip",
       "deadline_bj": "2027-01-13 03:00",
       "project": "Cloud9 Esports Scouting / Draft Baseline",
       "repo_url": "https://github.com/jason-xhy/cloud9-tactical-intel",
       "submission_url": "https://cloud9.devpost.com/",
       "demo_url": "",
-      "notes": "公开仓库已上线（Live Tactical War Room / Veto Simulator / Draft Studio 全链路就绪），待补录 ≤3 分钟 YouTube Demo Video 并完成 Devpost 提交；JetBrains 官方参赛奖励兑换码已确认到账（Gmail `1a28530b78aabffc`：`All Products Pack: FX4W4-U3YZG-3VRZZ-QC6TK-GA8CX`，`AI Ultimate [JetBrains Air + Junie, 2 months]: WUZKB-XHA93-QHC4F-JG4RW-X5NAB`）；公开仓库 `jason-xhy/cloud9-tactical-intel` 已就绪且严格遵守 0-GRID 授权数据红线。 [Factory v2.1: 206.8×–1,688.7× CPU] `DEMO_SCRIPT_AND_DEVPOST.md` 已提交至 `main`（commit `1a4de6e`）。",
+      "notes": "Devpost 正式提交已确认（项目名 `Cloud9 Tactical Intelligence & Draft Studio`，submission `#1354972`，`2026-12-19 11:43+08:00` 收到确认邮件，可在 `2027-01-13 03:00` GMT+8 前继续编辑）。公开仓库 `jason-xhy/cloud9-tactical-intel` 已推送顶层 MIT `LICENSE` 与 `v1.0.0` tag（commit `a0ea6e6`），含 `DEMO_SCRIPT_AND_DEVPOST.md`（commit `1a4de6e`），严格遵守 0-GRID 授权数据红线；JetBrains 官方参赛奖励兑换码已确认到账（Gmail `1a28530b78aabffc`：`All Products Pack: FX4W4-U3YZG-3VRZZ-QC6TK-GA8CX`，`AI Ultimate [JetBrains Air + Junie, 2 months]: WUZKB-XHA93-QHC4F-JG4RW-X5NAB`）。 [Factory v2.1: 206.8×–1,688.7× CPU]",
       "factory_delivery_commit": "9fdc759"
     },
     {
@@ -193,7 +193,7 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "Kaggle 提交 `#60031164` 已确认 `SubmissionStatus.COMPLETE`（`public_score = 1.83875`，较 v1 `#60008658` 基线 `1.00000` 提升 `+83.88%`，`error_description = \"\"`）。 [Factory v2.1 sandbox: 166.0×–5,431.3× CPU]",
+      "notes": "Kaggle 提交 `#60031164` 已确认 `SubmissionStatus.COMPLETE`（`public_score = 1.83875`，较 v1 `#60008658` 基线 `1.00000` 提升 `+83.88%`，`error_description = \"\"`）。本地 `build_v3` 已完成基准对比（`compare_gate=NO`），继续保留 v2 `#60031164` 作为当前最优在线提交。 [Factory v2.1 sandbox: 166.0×–5,431.3× CPU]",
       "factory_delivery_scope": "sandbox_only"
     },
     {
@@ -202,14 +202,14 @@
       "category": "competition",
       "platform": "Kaggle",
       "status": "IN_PROGRESS",
-      "progress_pct": 80,
+      "progress_pct": 85,
       "prize_or_grant": "$50,000",
       "deadline_bj": "2027-01 (1 mo to go)",
       "project": "LLM Provenance & Stylometric Classifier",
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/name-that-llm",
       "demo_url": "",
-      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold GPU Ensemble Kernel (v1) achieved verified OOF BA=0.4508 (SingleRow BA=0.4241, Tesla T4, 5938s); submission #60089165 hit hidden-test rerun unhandled error (public_score=null), needs v2 fix & resubmit. [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
+      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold GPU Ensemble Kernel (v1) achieved verified OOF BA=0.4508 (SingleRow BA=0.4241, Tesla T4, 5938s); submission #60089165 hit hidden-test rerun unhandled error (public_score=null). v3 GPU Ensemble kernel (`M6 Factory v2.1 GPU Ensemble Name That LLM`) finished at `2026-12-19 12:24+08:00` (Kaggle notification received); submission/scoring currently in progress. [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
       "factory_delivery_scope": "sandbox_only"
     },
     {
