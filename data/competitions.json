@@ -161,11 +161,11 @@
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "`frontieror_v10.zip` (ID `8ccf8f35`, `python-3.14` + `numba>=0.67`, `137,108 B`, SHA256 `ca57b45189d2a3b3e4d45019f87722832b81c246fcaf69c878c334af50cb14ed`, submitted `2026-12-19 09:10 EST`) **Completed** at **`1.0210` (8/8 passed)** — Top 50 (`#49 / 626`), jumping **+237 places today** (`#286` `0.7628` → `#92` `0.9374` → `#75` `0.9948` → `#67` `1.0041` → **`#49 / 626` `1.0210`**, beating GPT-6.1 Sol `0.9465` by `+0.0745`, 0/4 daily quota left). Per-problem scores vs #1 (`evelyn.you` `1.0415`, #2 `chatopt` `1.0411`): `nagy2015` `1.0993` (= #1), `wang2019_lmts` `1.0853` (+0.0564 vs v9), `cordeau2006` `1.0262`, `bodur2017` `1.0018` (= #1), `fischetti1998` `1.0000` (= #1), `hoffman1993` `1.0000` (= #1), `barnhart2000` `0.9972`, `stocksim2026` `0.9586` (+0.0793 vs v9). Remaining gap to #1: `0.0205` avg (`0.1640` sum), dominated by `stocksim2026` (~0.114) and `wang2019_lmts` (~0.040). [Factory v2.1 sandbox: 138.0×–395.4× CPU]",
+      "notes": "`v12-rc1` (`v12.zip`, ID `c2f4c970-b73f-4192-8b81-f6b3fa39c823`, `python-3.14` + `numba>=0.67`, `152,045 B`, SHA256 `27e2efcfe420161f540620d07fa9dfec33594159cfe51f8984a6089ffab08598`) **Completed** at **`1.0326` (8/8 passed, 25/25 instances)** — **`#60 / 718`** (`+0.0116` vs `v10` `1.0210`; live #1 `evelyn.you` `1.041540`, gap `0.008967`; `2/4` daily quota left). Per-problem best online (`v12-rc1`): `nagy2015` `1.1023`, `wang2019_lmts` `1.0865`, `stocksim2026` `1.0422`, `cordeau2006` `1.0294`, `bodur2017` `1.0018`, `fischetti1998` `1.0000`, `hoffman1993` `1.0000`, `barnhart2000` `0.9984`. `v12-rc5` (`f4e160d3`, `1.0315`) fixed `wang l2` (`1.1173`) & boosted `stock l2` (`1.0570`) but regressed `stock l1` (`1.0098`). Isolated `v12-rc6` (`71316165`, `stock=v12-rc1` + `wang r28` + `cordeau r17` + `barnhart r13` + `nagy r17`) is currently **Pending** online. Local verified reserves (12/12 Docker, `0 >92%` TL): `v13` (`1.0517` `L180`), `v14` (`1.0523` `L180`), `v15` (`1.0535` `L180`).",
       "factory_delivery_scope": "sandbox_only",
-      "public_rank": "#49 / 626 (Testing)",
-      "public_score": "1.0210 (8/8 passed)",
-      "rank_updated_at": "2026-12-19 22:38+08:00"
+      "public_rank": "#60 / 718 (Testing; LB #1: 1.0415)",
+      "public_score": "1.0326 (8/8 passed, v12-rc1)",
+      "rank_updated_at": "2026-12-21 17:11+08:00"
     },
     {
       "id": "cloud9-jetbrains-2026",
@@ -196,11 +196,11 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "Kaggle 提交 `#60031164` 已确认 `SubmissionStatus.COMPLETE`（`public_score = 1.83875`，较 v1 `#60008658` 基线 `1.00000` 提升 `+83.88%`，`error_description = \"\"`）。本地 `build_v3` 已完成基准对比（`compare_gate=NO`），继续保留 v2 `#60031164` 作为当前最优在线提交。 [Factory v2.1 sandbox: 166.0×–5,431.3× CPU]",
+      "notes": "线上提交仍保留 v2 `#60031164`（`public_score = 1.83875`，未提交新版本）。2026-12-20 21:21+08 实时 LB #1 `Entangled Team = 36.97325`（`≥ 1.5×#1 = 55.46×` 目标经三轨下界证明在现行架构下不可达）。Phase 2 全线非公开新路线已完结并给出量化结论：Track A `inv-alt`（R1 `m=6` `H1_m6≥135T/Q35=-0.08%`、R2 `B=35` 旋转 `-0.38%`、R3 Table+Horner `+38.4%`）全部量化淘汰；Track B `dqi-alt`（R1 `t'=34` `4.66×`、R2 `840Q` 硬底/`900Q` 全局最优、R3 WB/EEA/BM `1.18–7.8×`）全部量化淘汰；Track C `df-alt`（R2 证 `λ_eff>46.786180`、`B≤16` 容量淘汰；R3 `RM(0,4)`/`r_sep`/`torchlm-v2` `31.6–63.5 mHa` 淘汰；R1 `b4_b7_r2` `19.910 mHa` 仅作使能器、`b4_b6` `62.775 mHa`、`R31` `36.663 mHa`、`sweet-10b-p2` 6 组 10b 形态 `R8_B127_C52_w` `17.723→28.723 mHa` 均未破 `244.11M / ≤20 mHa` 门槛）。本地保留两套 native C++ `kickmix.so` 完整验证归档（含完整 `NOTICE`）：`build_v4` = **`33.64688×`**（`inv 34.5795×` / `dqi 80.1367×` / `df 13.7463×`，`df` slack `1.25e-11`）；`build_v5` = **`33.64678×`**（安全裕度版，`df` slack `1.00e-6` + 匈牙利重叠裕度 `39k×`）。`build_v6/` 未建，待用户裁决提交 `v5`/`v4` 或保留本地。",
       "factory_delivery_scope": "sandbox_only",
-      "public_rank": "~#4,660 / 5,194",
-      "public_score": "1.83875",
-      "rank_updated_at": "2026-12-19 12:55+08:00"
+      "public_rank": "~#4,725 / 5,266 (LB #1: 36.97325; local verified: 33.64688)",
+      "public_score": "1.83875 (online) / 33.64688 (local v4)",
+      "rank_updated_at": "2026-12-20 21:50+08:00"
     },
     {
       "id": "kaggle-name-that-llm",
