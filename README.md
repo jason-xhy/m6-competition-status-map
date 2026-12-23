@@ -1,7 +1,7 @@
 # M6 & AI Engineering Factory — Competition & Project Status Map
 
 > **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
-> **Last Sync**: `2026-12-19T22:38:31+08:00` | **Total Tracked Items**: `25`
+> **Last Sync**: `2026-12-23T23:25:00+08:00` | **Total Tracked Items**: `28`
 
 ## Portfolio Snapshot
 
@@ -54,6 +54,9 @@ flowchart LR
 | **OpenAI Codex for Open Source** | `grant` | `Applied (Rolling Review)` | 80% | — | 6 Mo ChatGPT Pro + Codex Security + Credits | `Rolling` | [Repo](https://github.com/jason-xhy/m6-eda-agent) |
 | **xAI Grok for Builders** | `grant` | `Applied (Rolling Review)` | 80% | — | Grok Ultra & Builder Access | `Rolling` | [Portal](https://grok.com/builders) |
 | **国内星火计划 2026 & EasyEDA Spark 2026 国际版** | `competition` | `Deferred (IP Boundary)` | 10% | — | Up to $30,000 | `2026-12-30/31` | [Portal](https://oshwlab.com/) |
+| **Kaggle — Santa 2026: The Elf Calculator** | `competition` | `Reserve (2027 Q1)` | 0% | — | $50,000 | `2027-01-29 07:59` | [Portal](https://www.kaggle.com/competitions/santa-2026) |
+| **Kaggle — Generalist Gaming Agent** | `competition` | `Reserve (2027 Q1)` | 0% | — | $50,000 | `2027-03-02 07:59` | [Portal](https://www.kaggle.com/competitions/generalist-gaming-agent) |
+| **Kaggle — Novartis: Breast Cancer Progression Prediction** | `competition` | `Reserve (2027 Q1)` | 0% | — | $50,000 | `2027-03-19 07:59` | [Portal](https://www.kaggle.com/competitions/novartis-breastcancer) |
 | **SMACD 2027 & NLnet Foundation** | `grant` | `Reserve (2027 Q1)` | 50% | — | Tapeout / EU Open-Source Grant | `2027-01-03+ (NLnet)` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://nlnet.nl/propose/) |
 | **AI Engineering Factory v2.0 (Core L1-L3 + Replay L4 + Assay L5)** | `platform` | `Active Platform` | 100% | — | Core Autonomous Infrastructure | `Continuous` | [Repo](https://github.com/jason-xhy/ai-engineering-factory) · [Portal](https://github.com/jason-xhy/ai-engineering-factory/releases/tag/v2.0.0) |
 

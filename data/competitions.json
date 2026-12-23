@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-19T22:38:31+08:00",
+  "updated_at": "2026-12-23T23:25:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -196,11 +196,11 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "线上提交仍保留 v2 `#60031164`（`public_score = 1.83875`，未提交新版本）。2026-12-20 21:21+08 实时 LB #1 `Entangled Team = 36.97325`（`≥ 1.5×#1 = 55.46×` 目标经三轨下界证明在现行架构下不可达）。Phase 2 全线非公开新路线已完结并给出量化结论：Track A `inv-alt`（R1 `m=6` `H1_m6≥135T/Q35=-0.08%`、R2 `B=35` 旋转 `-0.38%`、R3 Table+Horner `+38.4%`）全部量化淘汰；Track B `dqi-alt`（R1 `t'=34` `4.66×`、R2 `840Q` 硬底/`900Q` 全局最优、R3 WB/EEA/BM `1.18–7.8×`）全部量化淘汰；Track C `df-alt`（R2 证 `λ_eff>46.786180`、`B≤16` 容量淘汰；R3 `RM(0,4)`/`r_sep`/`torchlm-v2` `31.6–63.5 mHa` 淘汰；R1 `b4_b7_r2` `19.910 mHa` 仅作使能器、`b4_b6` `62.775 mHa`、`R31` `36.663 mHa`、`sweet-10b-p2` 6 组 10b 形态 `R8_B127_C52_w` `17.723→28.723 mHa` 均未破 `244.11M / ≤20 mHa` 门槛）。本地保留两套 native C++ `kickmix.so` 完整验证归档（含完整 `NOTICE`）：`build_v4` = **`33.64688×`**（`inv 34.5795×` / `dqi 80.1367×` / `df 13.7463×`，`df` slack `1.25e-11`）；`build_v5` = **`33.64678×`**（安全裕度版，`df` slack `1.00e-6` + 匈牙利重叠裕度 `39k×`）。`build_v6/` 未建，待用户裁决提交 `v5`/`v4` 或保留本地。",
+      "notes": "线上提交仍保留 v2 `#60031164`（`public_score = 1.83875`，未提交新版本）。2026-12-20 21:21+08 实时 LB #1 `Entangled Team = 36.97325`（`≥ 1.5×#1 = 55.46×` 目标经三轨下界证明在现行架构下不可达）。Phase 2 全线非公开新路线已完结并给出量化结论：Track A `inv-alt`（R1 `m=6` `H1_m6≥135T/Q35=-0.08%`、R2 `B=35` 旋转 `-0.38%`、R3 Table+Horner `+38.4%`）全部量化淘汰；Track B `dqi-alt`（R1 `t'=34` `4.66×`、R2 `840Q` 硬底/`900Q` 全局最优、R3 WB/EEA/BM `1.18–7.8×`、R4 边界偏移旗标裁剪 `k=5→+1.83%`）全部量化淘汰；Track C `df-alt`（R2 证 `λ_eff>46.786180`、`B≤16` 容量淘汰；R3 `RM(0,4)`/`r_sep`/`torchlm-v2` `31.6–63.5 mHa` 淘汰；R1 `b4_b7_r2` `19.910 mHa` 仅作使能器、`b4_b6` `62.775 mHa`、`R31` `36.663 mHa`、`dfthc-alt-sweet-10b-p2` `COMPLETE` 6 组 10b 形态 `R8_B127_C52_w` `17.723→28.723 mHa` 均未破 `244.11M / ≤20 mHa` 门槛；R4 LSB 掩码/宽批 `J≥6` 均淘汰）。GCP `m6-solver-vm` 已 `TERMINATED`（0 运行中 VM），Colima VM 洁净。本地保留两套 native C++ `kickmix.so` 完整验证归档（含完整 `NOTICE`）：`build_v4` = **`33.64688×`**（`inv 34.5795×` / `dqi 80.1367×` / `df 13.7463×`，`df` slack `1.25e-11`）；`build_v5` = **`33.64678×`**（安全裕度版，`df` slack `1.00e-6` + 匈牙利重叠裕度 `39k×`）。`build_v6/` 未建，待用户裁决提交 `v5`/`v4` 或保留本地。",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "~#4,725 / 5,266 (LB #1: 36.97325; local verified: 33.64688)",
       "public_score": "1.83875 (online) / 33.64688 (local v4)",
-      "rank_updated_at": "2026-12-20 21:50+08:00"
+      "rank_updated_at": "2026-12-22 10:28+08:00"
     },
     {
       "id": "kaggle-name-that-llm",
@@ -382,6 +382,51 @@
       "submission_url": "https://oshwlab.com/",
       "demo_url": "",
       "notes": "Deferred to protect proprietary M6 hardware RTL/Gerber IP boundaries."
+    },
+    {
+      "id": "kaggle-santa-2026",
+      "name": "Kaggle — Santa 2026: The Elf Calculator",
+      "category": "competition",
+      "platform": "Kaggle",
+      "status": "RESERVE_2027Q1",
+      "progress_pct": 0,
+      "prize_or_grant": "$50,000",
+      "deadline_bj": "2027-01-29 07:59",
+      "project": "Discrete Arithmetic Program Synthesis (C++17 / Modal GPU Reserve)",
+      "repo_url": "",
+      "submission_url": "https://www.kaggle.com/competitions/santa-2026",
+      "demo_url": "",
+      "notes": "Auto-scouted via Pool 5 Kaggle Bearer API (2026-12-23). Write arithmetic programs to build large target numbers in fewest steps; high fit for C++17 search + Modal GPU + multi-engine DR loop."
+    },
+    {
+      "id": "kaggle-generalist-gaming-agent",
+      "name": "Kaggle — Generalist Gaming Agent",
+      "category": "competition",
+      "platform": "Kaggle",
+      "status": "RESERVE_2027Q1",
+      "progress_pct": 0,
+      "prize_or_grant": "$50,000",
+      "deadline_bj": "2027-03-02 07:59",
+      "project": "Autonomous Unfamiliar-Game Agent (Reserve)",
+      "repo_url": "",
+      "submission_url": "https://www.kaggle.com/competitions/generalist-gaming-agent",
+      "demo_url": "",
+      "notes": "Auto-scouted via Pool 5 Kaggle Bearer API (2026-12-23). Build an autonomous agent that can play unfamiliar games; queued in 2027 Q1 reserve after FrontierOR & QuantumAI sprints."
+    },
+    {
+      "id": "kaggle-novartis-breastcancer",
+      "name": "Kaggle — Novartis: Breast Cancer Progression Prediction",
+      "category": "competition",
+      "platform": "Kaggle",
+      "status": "RESERVE_2027Q1",
+      "progress_pct": 0,
+      "prize_or_grant": "$50,000",
+      "deadline_bj": "2027-03-19 07:59",
+      "project": "Tabular Survival Risk Ranking (Compete-Forge Reserve)",
+      "repo_url": "",
+      "submission_url": "https://www.kaggle.com/competitions/novartis-breastcancer",
+      "demo_url": "",
+      "notes": "Auto-scouted via Pool 5 Kaggle Bearer API (2026-12-23). Rank relative risk of earlier disease worsening from clinical records; strong fit for Compete-Forge leakage-free CV + GBDT ensemble."
     },
     {
       "id": "smacd-nlnet-reserve",

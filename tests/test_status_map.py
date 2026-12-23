@@ -15,15 +15,18 @@ from scripts.verify_delivery_gate import check_delivery_gate
 def test_status_map_integrity_and_no_pii():
     data = load_data()
     items = data["items"]
-    assert len(items) == 25
+    assert len(items) == 28
     ids = [it["id"] for it in items]
-    assert len(set(ids)) == 25
+    assert len(set(ids)) == 28
     assert "frontieror-challenge" in ids
     assert "cloud9-jetbrains-2026" in ids
     assert "kaggle-quantum-circuit" in ids
     assert "kaggle-petfinder-ai-fur-good" in ids
     assert "kaggle-name-that-llm" in ids
     assert "kaggle-squares-in-squares" in ids
+    assert "kaggle-santa-2026" in ids
+    assert "kaggle-generalist-gaming-agent" in ids
+    assert "kaggle-novartis-breastcancer" in ids
     assert "zindi-amd-physical-ai-safety" in ids
     assert "zindi-itu-ai-agents-ran" in ids
     assert "twilio-voice-ai-hackathon" in ids
@@ -42,7 +45,7 @@ def test_status_map_integrity_and_no_pii():
         assert forbidden not in readme
         assert forbidden not in html
 
-    for expected in ("#49 / 626", "1.83875"):
+    for expected in ("#60 / 718", "1.83875"):
         assert expected in readme
         assert expected in html
 
