@@ -191,6 +191,30 @@ def test_rendered_html_and_readme_roadmaps():
     assert html.count("[5] Fallback Plan &amp; Rationale") == 12
     assert html.count("[6] Prediction-vs-Actual Discrepancy -&gt; Model Optimization") == 12
     assert "## Active AI Competitions — What / Why / How Roadmaps" in readme
+    assert "minmax(min(360px,100%),1fr)" in html
+    assert "minmax(min(340px,100%),1fr)" in html
+    assert "minmax(min(320px,100%),1fr)" in html
+
+
+def test_inline_script_json_escapes_script_breakout():
+    import copy
+
+    data = copy.deepcopy(load_data())
+    payload = "</script><script>window.__XSS=1;</script>"
+    target = next(it for it in data["items"] if it.get("is_active_ai_competition"))
+    target["roadmap"]["what_why_how"]["what"] = f"Objective {payload}"
+    target["notes"] = f"Notes {payload}"
+
+    rendered = build_html(data)
+    script_start = rendered.index("<script>")
+    script_end = rendered.rindex("</script>")
+    script_body = rendered[script_start + len("<script>") : script_end]
+
+    assert "</script>" not in script_body.lower()
+    assert "\\u003c/script\\u003e" in script_body
+    assert "window.__XSS=1;" in script_body  # still present as JSON string data, never unescaped tag
+    assert rendered.count("<script>") == 1
+    assert rendered.count("</script>") == 1
 
 
 def test_delivery_gate_blocks_unbacked_claim():

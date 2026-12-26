@@ -187,3 +187,61 @@ def test_e2e_roadmaps_render_and_filter(target_url: str) -> None:
 
         context.close()
         browser.close()
+
+
+def test_e2e_mobile_viewport_no_horizontal_overflow(target_url: str) -> None:
+    active_ids = _load_active_ids()
+    assert pathlib.Path(CHROME_EXECUTABLE).exists(), f"Chrome not found at {CHROME_EXECUTABLE}"
+
+    console_errors: list[str] = []
+    page_errors: list[str] = []
+    request_failed: list[str] = []
+    http_error_responses: list[str] = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            executable_path=CHROME_EXECUTABLE,
+            headless=True,
+            args=["--no-sandbox", "--disable-dev-shm-usage"],
+        )
+        context = browser.new_context(viewport={"width": 390, "height": 844})
+        page = context.new_page()
+
+        page.on(
+            "console",
+            lambda msg: console_errors.append(f"{msg.type}: {msg.text}") if msg.type == "error" else None,
+        )
+        page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+        page.on(
+            "requestfailed",
+            lambda req: request_failed.append(f"{req.method} {req.url}: {req.failure}"),
+        )
+        page.on(
+            "response",
+            lambda resp: http_error_responses.append(f"{resp.status} {resp.url}")
+            if resp.status >= 400
+            else None,
+        )
+
+        response = page.goto(target_url, wait_until="networkidle", timeout=30000)
+        assert response is not None, "Navigation returned None response"
+        assert response.status == 200, f"Expected HTTP 200 for {target_url}, got {response.status}"
+
+        assert request_failed == [], f"Failed requests on mobile: {request_failed}"
+        assert http_error_responses == [], f"HTTP >=400 subresources on mobile: {http_error_responses}"
+        assert console_errors == [], f"Console errors on mobile: {console_errors}"
+        assert page_errors == [], f"Page errors on mobile: {page_errors}"
+
+        for iid in active_ids:
+            assert page.locator(f"#roadmap-{iid}").is_visible(), (
+                f"#roadmap-{iid} not visible on mobile viewport"
+            )
+
+        scroll_width = page.evaluate("document.documentElement.scrollWidth")
+        client_width = page.evaluate("document.documentElement.clientWidth")
+        assert scroll_width <= 390, (
+            f"Mobile horizontal overflow detected: scrollWidth={scroll_width} > 390 (clientWidth={client_width})"
+        )
+
+        context.close()
+        browser.close()
