@@ -7892,7 +7892,7 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/name-that-llm",
       "demo_url": "",
-      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model GPU Ensemble (`#60094733`) **Completed** at `public_score = 0.407` (**`#9,011 / 11,557`**, LB #1 `Xiaoh = 0.862`; verified local OOF BA `0.4508`). `2026-12-26` 已纳入 Obsidian `Compete-Forge` 现役冲榜台账与财务双轨滞留监控，并拉起独立零历史会话启动 R1 双引擎 DR + GPU 冲榜（目标超越 `#1 0.862`）。 [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
+      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model GPU Ensemble (`#60094733`) **Completed** at `public_score = 0.407` (**`#9,011 / 11,557`**, LB #1 `Xiaoh = 0.862`; verified local OOF BA `0.4508`). `2026-12-26` 已完成 R1 双引擎 DR + 交叉验证及 Exp 1–5 严格嵌套 5 折零泄漏 4 布局融合（锁定 `MEAN_4L = 0.799812`，`+210.29 bps` vs SOTA v1，`A_18_even = 0.832095`，`win_prob = 1.0`），通过 Kaggle Dual-T4 `FAST_COMMIT` v2 （`version=2`，`1,048.2s` `7/7` 全绿）与 `cforge gate --strict-kb`，已正式提交实盘 `#60513529`（`PENDING` 双 T4 评测中，今日剩 `4/5` 配额）。 [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "#9,011 / 11,557 (LB #1: 0.862)",
       "public_score": "0.407 (#60094733) / OOF BA 0.4508",
@@ -9171,7 +9171,7 @@
           "project": "LLM 文本溯源与文体曲率分类器",
           "public_rank": "#9,011 / 11,557（实时榜一: 0.862）",
           "public_score": "0.407 (#60094733) / 本地 OOF BA 0.4508",
-          "notes": "无网环境 5 折 8 模型基线（`#60094733`）线上得分 `0.407`（`#9,011 / 11,557`，榜一 `0.862`）。2026-12-26 已启动 R1 双引擎 DR 与交叉验证冲榜，本地 e11b 探针在严格无泄漏 4 布局 OOF 下已达 `MEAN_4L = 0.78861`；正推进 C++17 曲率/DFT 特征与 Modal A100 四家族双簇阅读器 + Cavity 残差头方案，冲击 0.870+。"
+          "notes": "无网环境 5 折 8 模型基线（`#60094733`）线上已出分 `0.407`（`#9,011 / 11,557`，榜一 `0.862`）。2026-12-26 已完成 R1 双引擎 DR + 交叉验证与 Exp 1–5 严格嵌套 5 折无泄漏 4 布局融合，锁定 `MEAN_4L = 0.799812`（`+210.29 bps` vs SOTA v1，`18/p = 0.832095`，`win_prob = 1.0`），过 Kaggle Dual-T4 `FAST_COMMIT` v2（`7/7` 全绿）与 `cforge gate --strict-kb` 后已提交实盘 `#60513529`（`PENDING` 双 T4 隐藏集重跑中，今日配额剩 `4/5`）。"
         },
         "en": {
           "name": "Kaggle — Name That LLM",
@@ -9181,7 +9181,7 @@
           "project": "LLM Provenance & Stylometric Classifier",
           "public_rank": "#9,011 / 11,557 (LB #1: 0.862)",
           "public_score": "0.407 (#60094733) / OOF BA 0.4508",
-          "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model baseline (#60094733) scored 0.407 (#9,011 / 11,557; LB #1 0.862; local OOF BA 0.4508). Added to active Compete-Forge sprint on 2026-12-26 with R1 dual-engine DR + cross-verification: local e11b probe already reaches leakage-free MEAN_4L = 0.78861, launching C++17 curvature/DFT forensics + Modal A100 4-family bi-cluster readers + Cavity head toward >= 0.870. [Factory v2.1 sandbox: 147.0×–569.7× CPU]"
+          "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model baseline (#60094733) scored 0.407 (#9,011 / 11,557; LB #1 0.862; local OOF BA 0.4508). Completed R1 dual-engine DR + cross-verification and Exp 1–5 nested 5-fold leak-free 4-layout fusion on 2026-12-26 (locked MEAN_4L = 0.799812, +210.29 bps vs SOTA v1, A_18_even = 0.832095, win_prob = 1.0), passed Kaggle Dual-T4 FAST_COMMIT v2 (version=2, 1,048.2s 7/7 checks) and cforge gate --strict-kb, and submitted live run #60513529 (PENDING Dual-T4 rerun, 4/5 daily quota left). [Factory v2.1 sandbox: 147.0×–569.7× CPU]"
         }
       }
     },
