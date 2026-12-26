@@ -18,7 +18,7 @@
     },
     {
       "id": "MAZE-SYNC-PARITY",
-      "status": "pending",
+      "status": "verified",
       "source_docs": ["README.md"],
       "code_paths": [
         "scripts/sync_maze_state.py",
@@ -33,12 +33,13 @@
     },
     {
       "id": "BILINGUAL-ROADMAP-E2E",
-      "status": "pending",
+      "status": "verified",
       "source_docs": ["README.md"],
       "code_paths": [
         "data/competitions.json",
         "scripts/build_status_map.py",
         "docs/index.html",
+        "docs/kb/index.html",
         "docs/.nojekyll"
       ],
       "test_paths": [
