@@ -1,7 +1,7 @@
 # M6 & AI Engineering Factory — Competition & Project Status Map
 
 > **Interactive Live Dashboard**: https://jason-xhy.github.io/m6-competition-status-map/  
-> **Last Sync**: `2026-12-26T12:35:00+08:00` | **Total Tracked Items**: `28`
+> **Last Sync**: `2026-12-26T14:10:00+08:00` | **Total Tracked Items**: `28`
 
 ## Portfolio Snapshot
 
@@ -41,7 +41,7 @@ flowchart LR
 | **IEEE HOST 2027 — GhostGate** | `competition` | `Enrolled (Tasks Pending)` | 60% | — | >$5,000 (3 Tracks) | `2026-12-18 (Reg Locked) / 2027-03-09..27 (Contest)` | [Portal](https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate) |
 | **Tindie × PCBWay AI Hardware Creative Challenge 2026** | `competition` | `Registered` | 85% | — | $2,500 | `2027-01-31 PT` | [Repo](https://github.com/jason-xhy/m6-platform-overview) · [Portal](https://www.tindie.com/campaigns/ai-hardware-2026/) |
 | **FrontierOR Challenge (Agentic Operations Research)** | `competition` | `Submitted` | 99% | **#162 / 1,109 (Testing; LB #1: 1.041681)** · 1.034134 (8/8 passed, R24) | $21,000 | `2026-12-28 12:59 (Reg/Test) / 2027-01-04..02-01 (Stage 1)` | [Portal](https://frontieror-challenge.com/dashboard/submissions) |
-| **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** | `competition` | `Submitted` | 100% | — | $25,000 + GDC Trip | `2027-01-13 03:00` | [Repo](https://github.com/jason-xhy/cloud9-tactical-intel) · [Portal](https://cloud9.devpost.com/) |
+| **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** | `competition` | `Submitted` | 100% | — | $25,000 + GDC Trip | `2027-01-13 03:00` | [Repo](https://github.com/jason-xhy/cloud9-tactical-intel) · [Video](https://youtu.be/y3bFFo_KtdU) · [Portal](https://cloud9.devpost.com/) |
 | **Google Quantum AI — Verifiable Quantum Circuit Compilation** | `competition` | `Submitted` | 88% | **#5,119 / 5,679 (LB #1: 37.99796; local verified: 33.81753)** · 1.83875 (online) / 33.81753 (local build_v6) | $150,000 | `2027-01-14 (Entry) / 2027-01-21 (Final)` | [Portal](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions) |
 | **Kaggle — Name That LLM** | `competition` | `Submitted` | 90% | **#9,011 / 11,557 (LB #1: 0.862)** · 0.407 (#60094733) / OOF BA 0.4508 | $50,000 | `2027-01 (1 mo to go)` | [Portal](https://www.kaggle.com/competitions/name-that-llm) |
 | **Kaggle — Squares in Squares** | `competition` | `Registered` | 10% | **Unranked (0 subs / 3,611 teams; LB #1: 22.0205)** · — | $50,000 (Quarterly Milestones) | `2027-01-18 (3-mo) / 2027-04-19 (6-mo) / 2027-07-12 (Entry) / 2027-07-19 (Final)` | [Portal](https://www.kaggle.com/competitions/squares-in-squares) |

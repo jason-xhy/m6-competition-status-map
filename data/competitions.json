@@ -1,6 +1,6 @@
 {
   "schema": "m6-competition-status-map-v1",
-  "updated_at": "2026-12-26T12:35:00+08:00",
+  "updated_at": "2026-12-26T14:10:00+08:00",
   "owner": "jason-xhy",
   "dashboard_url": "https://jason-xhy.github.io/m6-competition-status-map/",
   "items": [
@@ -180,7 +180,8 @@
       "repo_url": "https://github.com/jason-xhy/cloud9-tactical-intel",
       "submission_url": "https://cloud9.devpost.com/",
       "demo_url": "",
-      "notes": "Devpost 正式提交已确认（项目名 `Cloud9 Tactical Intelligence & Draft Studio`，submission `#1354972`，`2026-12-19 11:43+08:00` 收到确认邮件，可在 `2027-01-13 03:00` GMT+8 前继续编辑）。⚠️ `2026-12-22` Devpost 主办方消息提醒：当前演示视频缺少项目实机运行录屏，建议在 `2027-01-13 03:00` 截止前补充实机录屏片段并更新提交页。公开仓库 `jason-xhy/cloud9-tactical-intel` 已推送顶层 MIT `LICENSE` 与 `v1.0.0` tag（commit `a0ea6e6`），含 `DEMO_SCRIPT_AND_DEVPOST.md`（commit `1a4de6e`），严格遵守 0-GRID 授权数据红线；JetBrains 官方参赛奖励兑换码已确认到账（`All Products Pack` + `AI Ultimate 2 months`）。 [Factory v2.1: 206.8×–1,688.7× CPU]",
+      "video_url": "https://youtu.be/y3bFFo_KtdU",
+      "notes": "Devpost 正式提交已确认（项目名 `Cloud9 Tactical Intelligence & Draft Studio`，submission `#1354972`，`2026-12-19 11:43+08:00` 收到确认邮件，可在 `2027-01-13 03:00` GMT+8 前继续编辑）。针对 `2026-12-23 05:25` 主办方 Katie Schultz 邮件建议，已于 `2026-12-23 09:45–10:16` 补录 118s 实机运行交互录屏（`cloud9_live_demo.mp4`），上传公开 YouTube `https://youtu.be/y3bFFo_KtdU` 并在 Devpost `#1354972` 表单替换原视频保存生效。公开仓库 `jason-xhy/cloud9-tactical-intel` 已推送顶层 MIT `LICENSE` 与 `v1.0.0` tag（commit `a0ea6e6`），含 `DEMO_SCRIPT_AND_DEVPOST.md`（commit `1a4de6e`），严格遵守 0-GRID 授权数据红线；JetBrains 官方参赛奖励兑换码已确认到账（`All Products Pack` + `AI Ultimate 2 months`）。 [Factory v2.1: 206.8×–1,688.7× CPU]",
       "factory_delivery_commit": "9fdc759"
     },
     {
@@ -215,7 +216,7 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/name-that-llm",
       "demo_url": "",
-      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model GPU Ensemble (`#60094733`) **Completed** at `public_score = 0.407` (**`#9,011 / 11,557`**, LB #1 `Xiaoh = 0.862`; verified local OOF BA `0.4508`). Next optimization cycle queued after FrontierOR / QuantumAI sprints. [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
+      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model GPU Ensemble (`#60094733`) **Completed** at `public_score = 0.407` (**`#9,011 / 11,557`**, LB #1 `Xiaoh = 0.862`; verified local OOF BA `0.4508`). `2026-12-26` 已纳入 Obsidian `Compete-Forge` 现役冲榜台账与财务双轨滞留监控，并拉起独立零历史会话启动 R1 双引擎 DR + GPU 冲榜（目标超越 `#1 0.862`）。 [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "#9,011 / 11,557 (LB #1: 0.862)",
       "public_score": "0.407 (#60094733) / OOF BA 0.4508",
