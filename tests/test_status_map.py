@@ -277,6 +277,21 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
             assert sol.get("data_tier") in {"recorded_runs_and_proofs", "recorded_ledger_and_maze_edges"}
             assert str(sol.get("source_ref") or "").strip()
 
+        se = rm.get("structured_evidence")
+        assert isinstance(se, dict), f"{iid}: missing roadmap.structured_evidence"
+        for dim in ("problem_analysis", "approach_route", "theoretical_bounds", "difficulties_bottlenecks"):
+            entries = se.get(dim)
+            assert isinstance(entries, list) and len(entries) >= 1, (
+                f"{iid}: structured_evidence missing {dim}"
+            )
+            for ev in entries:
+                cit = str(ev.get("citation") or "")
+                lnk = str(ev.get("derivation_or_empirical_link") or "")
+                assert not re.search(r"\.md#[A-Z0-9_]+", cit), f"{iid}: non-existent #NODE_ID citation {cit!r}"
+                assert not lnk.startswith(("Synced from ", "Mapped to route_tree axis")), (
+                    f"{iid}: boilerplate structured_evidence link {lnk!r}"
+                )
+
         # Plain-language math explainers
         explainers = rm.get("math_explainers")
         assert isinstance(explainers, list) and len(explainers) >= 4, f"{iid}: expected >= 4 math_explainers"
@@ -378,11 +393,26 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
             assert isinstance(node.get("decisions"), list) and len(node["decisions"]) >= 1, (
                 f"{iid}.{nid}: missing R1 decisions[]"
             )
+            for dec in node["decisions"]:
+                rat_zh = str((dec.get("rationale") or {}).get("zh") or "")
+                assert CJK_RE.search(rat_zh), f"{iid}.{nid}: rationale.zh missing Chinese prose: {rat_zh!r}"
             evs = node.get("evidence_entries")
             assert isinstance(evs, list) and len(evs) >= 4, f"{iid}.{nid}: missing 4-dim evidence_entries[]"
             assert {"problem_analysis", "approach_route", "theoretical_bounds", "difficulties_bottlenecks"}.issubset(
                 {str(ev.get("dimension") or "") for ev in evs}
             )
+            for ev in evs:
+                cit = str(ev.get("citation") or "")
+                lnk = str(ev.get("derivation_or_empirical_link") or "")
+                assert not re.search(r"\.md#[A-Z0-9_]+", cit), f"{iid}.{nid}: non-existent #NODE_ID citation {cit!r}"
+                assert not lnk.startswith(("Synced from ", "Mapped to route_tree axis")), (
+                    f"{iid}.{nid}: boilerplate evidence link {lnk!r}"
+                )
+                assert len(lnk.strip()) >= 20, f"{iid}.{nid}: terse derivation_or_empirical_link {lnk!r}"
+                if ev.get("basis") == "official_verifier_code":
+                    assert re.search(r"(\.py|\.so|\.json|verifier|kickmix|bench)", cit, re.IGNORECASE), (
+                        f"{iid}.{nid}: official_verifier_code without script/verifier citation {cit!r}"
+                    )
 
             edge_id = node.get("edge_id")
             if edge_id is not None:
@@ -429,6 +459,22 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
             for eid, live_e in live_edges.items():
                 assert edges_by_id[eid]["status"] == live_e["status"]
                 assert edges_by_id[eid]["feasibility_status"] == live_e.get("feasibility_status")
+
+        live_dec_file = DIRECTOR_ROOT / "competitions" / it["director_slug"] / "decisions.jsonl"
+        if live_dec_file.exists():
+            sot_ids = {
+                json.loads(ln)["decision_id"]
+                for ln in live_dec_file.read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            }
+            json_ids = {
+                dec["decision_id"]
+                for nd in nodes
+                for dec in nd.get("decisions") or []
+            }
+            assert json_ids == sot_ids, (
+                f"{iid}: decisions.jsonl SoT mismatch (missing={sorted(sot_ids - json_ids)}, orphan={sorted(json_ids - sot_ids)})"
+            )
 
 
 def test_3zone_route_tree_tradeoff_tools_u20x_and_clickable_kb_links():

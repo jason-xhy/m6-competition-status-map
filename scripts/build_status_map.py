@@ -2522,30 +2522,37 @@ def _render_math_section(
 
 
 def _render_zone1_evidence(item: dict[str, Any], lang: str) -> str:
-    """Render structured problem_analysis & theoretical_bounds evidence summary in Zone 1."""
+    """Render competition-level structured_evidence (or node summary fallback) in Zone 1."""
     tr = I18N[lang]["trace"]
     det_t = I18N[lang]["details"]
-    nodes = (item.get("roadmap") or {}).get("nodes") or []
-    picked: list[dict[str, Any]] = []
-    for nd in nodes:
-        for ev in nd.get("evidence_entries") or []:
-            if ev.get("dimension") in {"problem_analysis", "theoretical_bounds"}:
-                picked.append(ev)
-        if len(picked) >= 4:
-            break
+    rm = item.get("roadmap") or {}
+    se = rm.get("structured_evidence") or {}
+    picked: list[tuple[str, dict[str, Any]]] = []
+    for dim in ("problem_analysis", "approach_route", "theoretical_bounds", "difficulties_bottlenecks"):
+        entries = se.get(dim)
+        if isinstance(entries, list) and entries:
+            picked.append((dim, entries[0]))
+    if not picked:
+        for nd in rm.get("nodes") or []:
+            for ev in nd.get("evidence_entries") or []:
+                dim = str(ev.get("dimension") or "")
+                if dim in {"problem_analysis", "theoretical_bounds"}:
+                    picked.append((dim, ev))
+            if len(picked) >= 4:
+                break
     if not picked:
         return ""
     cards = "".join(
         f"""<div class="trace-ev-card">
           <div class="trace-ev-head">
-            <span class="trace-dim-lbl">{html.escape(det_t.get(str(ev.get("dimension") or ""), str(ev.get("dimension") or "")))}</span>
+            <span class="trace-dim-lbl">{html.escape(det_t.get(dim, dim))}</span>
             <span class="trace-basis-pill">{html.escape(str(ev.get("basis") or ""))}</span>
           </div>
           <p class="trace-ev-claim">{html.escape(str(ev.get("claim") or ""))}</p>
           <div class="trace-ev-meta"><strong>{html.escape(tr["citation"])}:</strong> <code>{html.escape(str(ev.get("citation") or ""))}</code></div>
           <div class="trace-ev-meta"><strong>{html.escape(tr["derivation"])}:</strong> {html.escape(str(ev.get("derivation_or_empirical_link") or ""))}</div>
         </div>"""
-        for ev in picked[:4]
+        for dim, ev in picked[:4]
     )
     return f"""<div class="z1-evidence-box">
       <div class="rm-sub-lbl">{html.escape(tr["zone1EvidenceTitle"])}</div>
@@ -4103,18 +4110,25 @@ def build_html(
     function renderZone1Evidence(it, lang) {{
       const tr = I18N[lang].trace;
       const detT = I18N[lang].details;
-      const nodes = (it.roadmap && it.roadmap.nodes) || [];
+      const rm = it.roadmap || {{}};
+      const se = rm.structured_evidence || {{}};
       const picked = [];
-      for (const nd of nodes) {{
-        for (const ev of (nd.evidence_entries || [])) {{
-          if (ev.dimension === "problem_analysis" || ev.dimension === "theoretical_bounds") picked.push(ev);
+      ["problem_analysis", "approach_route", "theoretical_bounds", "difficulties_bottlenecks"].forEach(dim => {{
+        const arr = se[dim];
+        if (Array.isArray(arr) && arr.length) picked.push([dim, arr[0]]);
+      }});
+      if (!picked.length) {{
+        for (const nd of (rm.nodes || [])) {{
+          for (const ev of (nd.evidence_entries || [])) {{
+            if (ev.dimension === "problem_analysis" || ev.dimension === "theoretical_bounds") picked.push([ev.dimension, ev]);
+          }}
+          if (picked.length >= 4) break;
         }}
-        if (picked.length >= 4) break;
       }}
       if (!picked.length) return "";
-      const cards = picked.slice(0, 4).map(ev => `<div class="trace-ev-card">
+      const cards = picked.slice(0, 4).map(([dim, ev]) => `<div class="trace-ev-card">
         <div class="trace-ev-head">
-          <span class="trace-dim-lbl">${{esc(detT[ev.dimension] || ev.dimension || "")}}</span>
+          <span class="trace-dim-lbl">${{esc(detT[dim] || dim || "")}}</span>
           <span class="trace-basis-pill">${{esc(ev.basis || "")}}</span>
         </div>
         <p class="trace-ev-claim">${{esc(ev.claim || "")}}</p>

@@ -39,6 +39,35 @@ EVIDENCE_BASES = {
     "literature_citation",
 }
 FORBIDDEN_AXIS_TOKENS_RE = re.compile(r"(?:^|[\s_/:-])(why|what)(?:$|[\s_/:-])", re.IGNORECASE)
+BOILERPLATE_LINK_PREFIXES = ("Synced from ", "Mapped to route_tree axis")
+NONEXISTENT_ANCHOR_RE = re.compile(r"\.md#[A-Z0-9_]+")
+VERIFIER_SCRIPT_HINT_RE = re.compile(r"(\.py|\.so|\.json|verifier|kickmix|bench)", re.IGNORECASE)
+
+
+def _validate_evidence_entry(ev: dict[str, Any], ctx: str) -> list[str]:
+    errs: list[str] = []
+    basis = str(ev.get("basis") or "")
+    claim = str(ev.get("claim") or "").strip()
+    citation = str(ev.get("citation") or "").strip()
+    link = str(ev.get("derivation_or_empirical_link") or "").strip()
+    if basis not in EVIDENCE_BASES:
+        errs.append(f"{ctx} invalid evidence basis {basis!r}")
+    if not claim:
+        errs.append(f"{ctx} missing claim")
+    if not citation:
+        errs.append(f"{ctx} missing citation")
+    elif NONEXISTENT_ANCHOR_RE.search(citation):
+        errs.append(f"{ctx} cites non-existent #NODE_ID anchor: {citation!r}")
+    if not link or len(link) < 20:
+        errs.append(f"{ctx} derivation_or_empirical_link missing or too terse")
+    for bp in BOILERPLATE_LINK_PREFIXES:
+        if link.startswith(bp):
+            errs.append(f"{ctx} derivation_or_empirical_link uses boilerplate {bp!r}: {link!r}")
+    if basis == "official_verifier_code" and not VERIFIER_SCRIPT_HINT_RE.search(citation):
+        errs.append(f"{ctx} official_verifier_code basis without verifier/script citation: {citation!r}")
+    if "maze_state.json" in citation and "|" not in citation and basis in {"official_rule", "mathematical_proof"}:
+        errs.append(f"{ctx} maze_state.json mislabeled as {basis!r}")
+    return errs
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 
@@ -446,20 +475,29 @@ def check_m2_traceability_and_tree(
             dims_seen: set[str] = set()
             for ev in evs:
                 dim = str(ev.get("dimension") or "")
-                basis = str(ev.get("basis") or "")
                 dims_seen.add(dim)
-                if basis not in EVIDENCE_BASES:
-                    errors.append(f"node {nid!r} invalid evidence basis {basis!r}")
-                for f in ("claim", "citation", "derivation_or_empirical_link"):
-                    if not str(ev.get(f) or "").strip():
-                        errors.append(f"node {nid!r} evidence {dim!r} missing {f}")
+                errors.extend(_validate_evidence_entry(ev, f"node {nid!r} evidence {dim!r}"))
             missing_dims = sorted(EVIDENCE_DIMENSIONS - dims_seen)
             if missing_dims:
                 errors.append(f"node {nid!r} evidence_entries missing dimensions {missing_dims!r}")
 
-    # Director decisions.jsonl parity check (if present)
+    # Competition-level roadmap.structured_evidence check
+    se = rm.get("structured_evidence")
+    if not isinstance(se, dict):
+        errors.append("missing roadmap.structured_evidence")
+    else:
+        for dim in sorted(EVIDENCE_DIMENSIONS):
+            entries = se.get(dim)
+            if not isinstance(entries, list) or not entries:
+                errors.append(f"roadmap.structured_evidence missing dimension {dim!r}")
+            else:
+                for idx, ev in enumerate(entries):
+                    errors.extend(_validate_evidence_entry(ev, f"structured_evidence.{dim}[{idx}]"))
+
+    # Director decisions.jsonl bidirectional SoT parity check
     dec_jsonl = comp_dir / "decisions.jsonl"
     if dec_jsonl.is_file():
+        sot_ids: set[str] = set()
         for raw in dec_jsonl.read_text(encoding="utf-8").splitlines():
             s = raw.strip()
             if not s:
@@ -470,8 +508,13 @@ def check_m2_traceability_and_tree(
                 errors.append(f"invalid JSON in {dec_jsonl}: {exc}")
                 continue
             did = str(rec.get("decision_id") or "")
-            if did and did not in all_dec_ids:
-                errors.append(f"decisions.jsonl record {did!r} not synced into competitions.json")
+            if did:
+                sot_ids.add(did)
+                if did not in all_dec_ids:
+                    errors.append(f"decisions.jsonl record {did!r} not synced into competitions.json")
+        orphan_ids = sorted(all_dec_ids - sot_ids)
+        if orphan_ids:
+            errors.append(f"orphan decisions in competitions.json absent from decisions.jsonl SoT: {orphan_ids!r}")
 
     # Trade-off model check
     tm = rm.get("tradeoff_model")

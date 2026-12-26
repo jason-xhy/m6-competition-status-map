@@ -604,7 +604,7 @@ def _normalize_decision_record(raw_rec: dict[str, Any]) -> dict[str, Any]:
 
 
 def sync_decisions(roadmap: dict[str, Any], comp_dir: pathlib.Path) -> None:
-    """Sync decisions.jsonl from compete-director into matching roadmap.nodes[].decisions[] non-destructively."""
+    """Sync decisions.jsonl from compete-director as SoT into roadmap.nodes[].decisions[] (zero orphans)."""
     decisions_file = comp_dir / "decisions.jsonl"
     if not decisions_file.is_file():
         return
@@ -632,30 +632,30 @@ def sync_decisions(roadmap: dict[str, Any], comp_dir: pathlib.Path) -> None:
             continue
         norm = _normalize_decision_record(raw_rec)
         rnode = str(norm.get("route_node_id") or "")
-        if rnode in by_node_id:
-            target_id = str(by_node_id[rnode]["id"])
-            live_by_target.setdefault(target_id, []).append(norm)
+        if rnode not in by_node_id:
+            raise ValueError(
+                f"{decisions_file}: decision {norm.get('decision_id')!r} references unknown route_node_id {rnode!r}"
+            )
+        target_id = str(by_node_id[rnode]["id"])
+        live_by_target.setdefault(target_id, []).append(norm)
 
     for nd in nodes:
         if not isinstance(nd, dict) or not nd.get("id"):
             continue
         nid = str(nd["id"])
-        live_list = live_by_target.get(nid)
-        if not live_list:
-            continue
+        live_list = live_by_target.get(nid, [])
         existing_list = nd.get("decisions") if isinstance(nd.get("decisions"), list) else []
-        merged: list[dict[str, Any]] = []
-        seen_ids: set[str] = set()
         existing_by_id = {
             str(d["decision_id"]): d
             for d in existing_list
             if isinstance(d, dict) and d.get("decision_id")
         }
+        synced_list: list[dict[str, Any]] = []
         for rec in live_list:
             did = str(rec.get("decision_id") or "")
             prev = existing_by_id.get(did)
             if prev:
-                # Preserve richer bilingual rationale if live record only had single-language text
+                # Preserve richer bilingual rationale only when live record lacks separate zh/en
                 prev_rat = prev.get("rationale")
                 cur_rat = rec.get("rationale") or {}
                 if (
@@ -665,17 +665,8 @@ def sync_decisions(roadmap: dict[str, Any], comp_dir: pathlib.Path) -> None:
                     and (cur_rat.get("zh") == cur_rat.get("en"))
                 ):
                     rec["rationale"] = copy.deepcopy(prev_rat)
-            if did:
-                seen_ids.add(did)
-            merged.append(rec)
-        for prev in existing_list:
-            if not isinstance(prev, dict):
-                continue
-            did = str(prev.get("decision_id") or "")
-            if did and did in seen_ids:
-                continue
-            merged.append(prev)
-        nd["decisions"] = merged
+            synced_list.append(rec)
+        nd["decisions"] = synced_list
 
 
 def sync_competitions_payload(
