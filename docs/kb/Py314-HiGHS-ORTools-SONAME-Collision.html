@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>反模式：官方 Docker py3.14 同进程混导 highspy 与 ortools 触发 libhighs.so.1 符号冲突崩溃 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fanti-patterns%2FPy314-HiGHS-ORTools-SONAME-Collision">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>反模式：官方 Docker py3.14 同进程混导 highspy 与 ortools 触发 libhighs.so.1 符号冲突崩溃</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (anti-patterns/Py314-HiGHS-ORTools-SONAME-Collision.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> anti-patterns</span><span class="kb-chip"><strong>Vault 路径:</strong> anti-patterns/Py314-HiGHS-ORTools-SONAME-Collision.md</span><span class="kb-chip"><strong>状态:</strong> falsified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-23</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>反模式：官方 Docker <code>py3.14</code> 同进程混导 <code>highspy</code> 与 <code>ortools</code> 触发 <code>libhighs.so.1</code> 符号冲突崩溃</h1>
+<div class="kb-callout kb-callout-danger"><div class="kb-callout-title">触发指纹与避坑铁律</div><div class=kb-callout-body>在 <code>public.ecr.aws/c1l9o3a2/sandbox-python-base:3.14</code> 容器内，<strong>严禁</strong>在同一个 Python 进程中同时 <code>import highspy</code> 与 <code>import ortools</code>！无论导入先后顺序，都会触发 <code>ImportError: undefined symbol</code> 崩溃导致该实例 0 分。</div></div>
+<h2>实证证伪证据（2026-12-23 <code>env_probe.py</code> 双边探测）</h2>
+<ol><li><strong><code>ortools</code> 先、<code>highspy</code> 后</strong>：<code>ImportError: /opt/env/lib/python3.14/site-packages/highspy/_core.cpython-314-x86_64-linux-gnu.so: undefined symbol: _ZN5Highs13releaseMemoryEv</code>（<code>ortools/.libs/libhighs.so.1</code> 抢占全局 SONAME）。</li><li><strong><code>highspy</code> 先、<code>ortools</code> 后</strong>：<code>ImportError: .../ortools/.libs/libortools.so.9: undefined symbol: _Z19setLocalOptionValue...</code>（<code>highspy/libhighs.so.1</code> 抢占全局 SONAME）。</li><li><strong>单库隔离验证</strong>：在独立子进程中分别探测时，<code>highspy==1.15.1</code>（<code>threads=1, parallel=&quot;off&quot;</code>）与 <code>ortools==9.15.6755</code>（CP-SAT）均 100% 通过冒烟测试。</li></ol>
+<h2>正确替代方案</h2>
+<ul><li>每个 <code>solve.py</code> 择一使用 <code>highspy</code> 或 <code>ortools</code>（如 DARP/VRP 可选 <code>pyvrp==0.14.1</code> + <code>highspy</code> 零冲突）；</li><li>若确需混合调用二者（如 OR-Tools Routing 构造路径池 + HiGHS Set Partitioning 精修），必须用 <code>subprocess</code> / <code>multiprocessing(spawn)</code> 进程隔离其中一个求解器；</li><li>已固化为 <code>agent/env_probe.py</code> <code>check_code_compliance()</code> 的 Red Line #7 静态 AST 门禁与 <code>agent/experience_lib.py</code> <code>AP-007</code>。</li></ul>
+    </article>
+  </main>
+</body>
+</html>

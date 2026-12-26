@@ -11,6 +11,7 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "competitions.json"
+TOOLS_MANIFEST_PATH = ROOT / "data" / "tools_manifest.json"
 README_PATH = ROOT / "README.md"
 DOCS_DIR = ROOT / "docs"
 HTML_PATH = DOCS_DIR / "index.html"
@@ -120,9 +121,11 @@ I18N: dict[str, dict[str, Any]] = {
     "zh": {
         "pageTitle": "M6 与 AI 工程工厂 — 竞赛与项目进度总览",
         "headerTitle": "M6 与 AI 工程工厂 — 竞赛与项目进度总览",
-        "headerSub": "28 项全量组合追踪与 12 场现役 AI 竞赛专属鱼骨图 · Fastest-Maze 7 态交互状态机",
+        "headerSub": "28 项全量组合追踪 · 12 场现役 AI 竞赛三区看板 · how 多轴技术路线树 · 交互式 Trade-off · u20x 看板 & 三平台免 VPN 工具",
         "hdrKbIndex": "📚 知识库总览",
         "hdrKbMaze": "🧭 Fastest-Maze 方法论",
+        "hdrU20x": "🖥️ u20x 控制面",
+        "hdrTools": "🧰 三平台工具下载",
         "lastSync": "最近同步",
         "kpi": {
             "submitted": "已提交参赛",
@@ -150,17 +153,25 @@ I18N: dict[str, dict[str, Any]] = {
             "deadline": "截止时间",
             "rank": "排名",
             "score": "得分",
-            "roadmapJump": "路线图与迷宫 ↓",
+            "roadmapJump": "三区看板 ↓",
             "kbBtn": "📖 知识库",
             "repo": "代码仓库",
             "demo": "在线演示",
             "video": "演示视频",
             "portal": "赛事入口",
         },
+        "zones": {
+            "zone1": "区域 1 · 赛制与赛题",
+            "zone1Sub": "规则配额 · 允许工具 · 赛题含义与赛道 · 夺冠目标与核心瓶颈",
+            "zone2": "区域 2 · 技术路线树 / 多轴解法图谱",
+            "zone2Sub": "严格归属 how 解法多轴分叉 · 点击节点全链路追溯 · 交互式多维 Trade-off 平衡求解",
+            "zone3": "区域 3 · 状态机",
+            "zone3Sub": "Fastest-Maze 7 态闭环 · S1 可行性硬门禁 · A* 分支选路与 EWMA 偏差校准",
+        },
         "roadmaps": {
-            "sectionTitle": "现役 AI 竞赛 — 专属交互鱼骨图与 Fastest-Maze 状态机看板",
-            "sectionSub": "支持缩放/拖拽/全屏放大；点击鱼骨图任意路线或状态机任意状态节点，即时展开本赛题可行性预研、实测对比与专属数学原理",
-            "countTpl": "当前显示 {v} / {t} 场现役竞赛路线图",
+            "sectionTitle": "现役 AI 竞赛 — 严格三区看板（赛制与赛题 · 技术路线树 · 状态机）",
+            "sectionSub": "每个比赛看板严格包含 3 个区域；点击技术路线树节点查看决策步骤、会话来源、知识库链接与依据出处，并支持多维变量 Trade-off 实时权衡",
+            "countTpl": "当前显示 {v} / {t} 场现役竞赛看板",
             "backTop": "↑ 返回组合总览",
             "topShort": "↑ 回到顶部",
             "empty": "当前筛选或搜索条件下没有匹配的现役 AI 竞赛路线图。",
@@ -172,7 +183,7 @@ I18N: dict[str, dict[str, Any]] = {
             "untriedBadge": "未尝试",
             "triedLaneTitle": "已尝试路径（当前主线 / 已验证推进 / 已饱和 / 已证伪剪枝）",
             "untriedLaneTitle": "未尝试与备选路径（待探索队列 & 可行性门禁）",
-            "roadmapFlowTitle": "全路线详情列表（点击卡片或上方鱼骨图节点同步展开 7 维详情）",
+            "roadmapFlowTitle": "全路线详情列表（点击卡片或上方技术路线树节点同步展开 7 维详情与 R1 追溯链）",
             "noUntried": "当前无待探索的未尝试分支",
             "noTried": "暂无已尝试记录",
             "stagePrefix": "阶段",
@@ -196,26 +207,22 @@ I18N: dict[str, dict[str, Any]] = {
             "fullscreen": "⤢ 全屏放大",
             "closeFullscreen": "✕ 关闭全屏",
             "closeInspector": "收起详情 ×",
-            "fbToolbarTpl": "🐟 专属全路线交互鱼骨图（上骨：已尝试 {tr} 条 · 下骨：未尝试 {un} 条 · 支持缩放/拖拽/点击查看详情）",
-            "fbHint": "👆 点击上方鱼骨图中的任意路线节点，在此即时展开 7 维详情（含可行性预研与三段式实测结论）及阶段专属数学原理",
-            "fbUpperCaption": "▲ 已尝试路线（点击节点查看为什么可行/不可行）",
-            "fbLowerCaption": "▼ 未尝试 / 备选路线（经可行性预研门禁准入）",
-            "spineWhat": "目标 WHAT",
-            "spineWhy": "瓶颈 WHY",
-            "spineFeas": "预研门禁",
-            "spineHow": "主线 HOW",
-            "headTarget": "🎯 冲刺目标",
+            "rtToolbarTpl": "🌳 技术路线树 / 多轴解法图谱（{ax} 条 how 方法轴 · {nd} 个路线节点 · 仅归属 how 解法 · 点击节点追溯决策链）",
+            "rtHint": "👆 点击上方技术路线树中的任意节点，展开 R1 决策全链路追溯（决策步骤、结果、会话来源、可点击知识库节点、分析文档与结构化依据）",
+            "rtRootLbl": "问题群 / 统一目标（how-only 路线分叉起点）",
+            "rtHowTag": "HOW 方法轴",
+            "rtTargetsLbl": "对应子题",
             "fsmToolbar": "🧭 Fastest-Maze 7 态交互状态机（含 S1 可行性预研硬门禁 · 点击任意状态查看本赛题实时数据）",
             "fsmLiveBadge": "当前态",
             "fsmSubLiveBadge": "运行中",
         },
         "wwh": {
-            "what": "WHAT — 具体交付物与夺冠硬指标",
-            "why": "WHY — 核心瓶颈与为什么常规路线会失灵",
-            "how": "HOW — 可行性预研门禁与当前主线打法",
+            "what": "赛题交付目标（具体产物与夺冠指标）",
+            "why": "核心瓶颈诊断（常规做法失灵原因）",
+            "how": "当前主线解法策略与门禁闭环",
         },
         "ctx": {
-            "ctx1Title": "[1] 赛制要求与允许工具",
+            "ctx1Title": "[1] 赛制要求与允许语言/工具",
             "rules": "规则与提交上限",
             "tools": "允许语言与工具",
             "hardLimits": "硬性限制",
@@ -234,6 +241,64 @@ I18N: dict[str, dict[str, Any]] = {
             "reasons": "原因分析与归因决策",
             "linkedMath": "本阶段专属数学原理（通俗解读 · 0 重复）",
             "whyItMatters": "对本阶段的决策意义",
+        },
+        "trace": {
+            "zone1EvidenceTitle": "赛题结构化依据与理论上下界出处",
+            "decisionsTitle": "R1 决策全链路追溯（步骤 · 结果 · 会话 · 知识库 · 文档）",
+            "step": "决策步骤",
+            "decision": "裁决动作",
+            "outcome": "实测/执行结果",
+            "rationale": "决策依据",
+            "sessionSource": "会话来源",
+            "kbNodes": "引用知识库节点（零悬空）",
+            "analysisDocs": "分析与 DR 文档",
+            "evidenceTitle": "四维结构化依据与引用出处",
+            "basis": "依据类型",
+            "citation": "引用出处",
+            "derivation": "推导 / 实证关联",
+            "noDecisions": "暂无已登记决策记录",
+        },
+        "tradeoff": {
+            "sectionTitle": "交互式多维 Trade-off 可视化与 Pareto 最优解组",
+            "xAxis": "X 轴变量",
+            "yAxis": "Y 轴变量",
+            "weightsTitle": "子题 / 变量权重调节（实时计算均衡最优解）",
+            "methodsTitle": "方法过滤",
+            "paretoTitle": "记录解集 × Pareto 最优前沿排序",
+            "optimalBadge": "当前权重最优",
+            "paretoBadge": "Pareto 最优",
+            "dominatedBadge": "被支配解",
+            "solutionCol": "记录方案 / 运行点",
+            "methodCol": "所属技术路线",
+            "balanceCol": "加权均衡分",
+            "statusCol": "Pareto 状态",
+            "sourceCol": "数据出处",
+            "tierProofs": "Tier-1 实测运行与证明数据",
+            "tierLedger": "Tier-2 迷宫账本记录数据",
+            "scatterTitle": "二维变量散点 & Pareto 前沿",
+            "parallelTitle": "全变量归一化平行坐标剖面",
+            "resetWeights": "重置默认权重",
+        },
+        "u20x": {
+            "title": "u20x 控制面实时看板（同域嵌入 / 独立模式）",
+            "subtitle": "通过 u20x 永久域名访问时以同源 iframe 实时嵌入控制面；独立预览时展示安全状态卡片（零 404 请求）",
+            "embedBadge": "u20x 同域已嵌入",
+            "standaloneBadge": "独立静态预览模式",
+            "standaloneTitle": "u20x 控制面（独立部署模式）",
+            "standaloneDesc": "当前以独立静态站点运行，未发起跨站控制面请求（0 控制台报错）。部署于 u20x 永久域名 (/status-map/) 时将自动以同源 iframe 加载实时控制面。",
+            "openNewTab": "新标签打开 u20x ↗",
+        },
+        "tools": {
+            "title": "三平台免 VPN 常用工具下载（Linux / macOS / Windows）",
+            "subtitle": "由 u20x 同域静态直连分发（/tools/<平台>/<安装包>），无需 VPN 即可直接拉取经过 SHA-256 校验的安装包",
+            "vpnFreeBadge": "免 VPN 同域直连",
+            "downloadBtn": "直接下载",
+            "versionLbl": "版本",
+            "archLbl": "架构",
+            "sizeLbl": "体积",
+            "shaLbl": "校验",
+            "shaVerified": "SHA-256 已校验",
+            "upstreamLbl": "上游发布页",
         },
         "maze": {
             "title": "Fastest-Maze 迭代状态机与分支管理",
@@ -316,9 +381,11 @@ I18N: dict[str, dict[str, Any]] = {
     "en": {
         "pageTitle": "M6 & AI Engineering Factory — Competition Progress Map",
         "headerTitle": "M6 & AI Engineering Factory — Competition Progress Map",
-        "headerSub": "28-item portfolio tracker & bespoke zoomable Fishbone + 7-State Fastest-Maze roadmaps across 12 active AI competitions",
+        "headerSub": "28-item portfolio tracker · 3-zone boards · how-only multi-axis route trees · interactive trade-off · u20x live control plane & 3-platform downloads",
         "hdrKbIndex": "📚 KB Library",
         "hdrKbMaze": "🧭 Fastest-Maze Guide",
+        "hdrU20x": "🖥️ u20x Control Plane",
+        "hdrTools": "🧰 3-Platform Downloads",
         "lastSync": "Last Sync",
         "kpi": {
             "submitted": "Submitted Entries",
@@ -346,17 +413,25 @@ I18N: dict[str, dict[str, Any]] = {
             "deadline": "Deadline",
             "rank": "Rank",
             "score": "Score",
-            "roadmapJump": "Roadmap & Maze ↓",
+            "roadmapJump": "3-Zone Board ↓",
             "kbBtn": "📖 KB Article",
             "repo": "GitHub Repo",
             "demo": "Live Demo",
             "video": "Demo Video",
             "portal": "Portal / Entry",
         },
+        "zones": {
+            "zone1": "Zone 1 · Rules & Problem",
+            "zone1Sub": "Rules & Quotas · Allowed Tools · Problem Scope & Tracks · Target & Core Bottlenecks",
+            "zone2": "Zone 2 · Technical Route Tree / Multi-Axis Solution Graph",
+            "zone2Sub": "how-Only Methodology Branching · Clickable R1 Decision Traceability · Interactive Multi-Dimensional Trade-off",
+            "zone3": "Zone 3 · State Machine",
+            "zone3Sub": "7-State Fastest-Maze FSM · S1 Feasibility Gate · A* Edge Ranking & EWMA Calibration",
+        },
         "roadmaps": {
-            "sectionTitle": "Active AI Competitions — Bespoke Fishbone Roadmaps & Fastest-Maze FSM",
-            "sectionSub": "Zoom, pan, or open fullscreen; click any route on the Fishbone or any state in the Fastest-Maze FSM to inspect feasibility pre-studies, measured results, and stage-unique math",
-            "countTpl": "Showing {v} of {t} active competition roadmaps",
+            "sectionTitle": "Active AI Competitions — Strict 3-Zone Boards (Rules · Route Tree · State Machine)",
+            "sectionSub": "Each board strictly comprises 3 zones; click any route tree node to trace R1 decisions, session source, clickable KB articles, and structured evidence, or explore Pareto trade-offs",
+            "countTpl": "Showing {v} of {t} active competition boards",
             "backTop": "↑ Back to Portfolio Grid",
             "topShort": "↑ Top Grid",
             "empty": "No active AI competition roadmaps match the current filter or search query.",
@@ -368,7 +443,7 @@ I18N: dict[str, dict[str, Any]] = {
             "untriedBadge": "Untried",
             "triedLaneTitle": "Tried Approaches (Active / Verified / Saturated / Pruned)",
             "untriedLaneTitle": "Untried & Fallback Approaches (Queued Frontier & Feasibility Gate)",
-            "roadmapFlowTitle": "Complete Route Cards (Click Card or Fishbone Node Above for 7-Field Details)",
+            "roadmapFlowTitle": "Complete Route Cards (Click Card or Route Tree Node Above for 7-Field & R1 Trace Details)",
             "noUntried": "No queued untried branches remaining",
             "noTried": "No tried approaches recorded yet",
             "stagePrefix": "Stage",
@@ -392,23 +467,19 @@ I18N: dict[str, dict[str, Any]] = {
             "fullscreen": "⤢ Fullscreen",
             "closeFullscreen": "✕ Close Fullscreen",
             "closeInspector": "Close ×",
-            "fbToolbarTpl": "🐟 Bespoke Interactive Fishbone Roadmap (Upper: {tr} Tried · Lower: {un} Untried · Zoom / Pan / Click Route)",
-            "fbHint": "👆 Click any route card on the Fishbone diagram above to inspect all 7 fields (including Feasibility Pre-Study & 3-part verdict) and its unique math principle",
-            "fbUpperCaption": "▲ Tried Routes (Click any card to inspect why it worked or failed)",
-            "fbLowerCaption": "▼ Untried / Fallback Routes (Screened by Feasibility Gate)",
-            "spineWhat": "WHAT",
-            "spineWhy": "WHY",
-            "spineFeas": "FEASIBILITY",
-            "spineHow": "HOW",
-            "headTarget": "🎯 TARGET",
+            "rtToolbarTpl": "🌳 Technical Route Tree / Multi-Axis Solution Graph ({ax} how Axes · {nd} Nodes · Click Any Node to Trace R1 Chain)",
+            "rtHint": "👆 Click any node in the Technical Route Tree above to inspect R1 traceability (decision step, outcome, session source, clickable KB nodes, analysis docs & structured evidence)",
+            "rtRootLbl": "Problem Group (how-Only Methodology Root)",
+            "rtHowTag": "HOW Axis",
+            "rtTargetsLbl": "Targets",
             "fsmToolbar": "🧭 Fastest-Maze 7-State Interactive FSM (with S1 Feasibility Gate · Click Any State for Live Data)",
             "fsmLiveBadge": "LIVE",
             "fsmSubLiveBadge": "RUNNING",
         },
         "wwh": {
-            "what": "WHAT — Concrete Deliverable & Winning Target",
-            "why": "WHY — Core Bottlenecks & Failure Modes",
-            "how": "HOW — Feasibility Gate & Active Execution Loop",
+            "what": "Target Deliverable & Winning Metric",
+            "why": "Core Bottlenecks & Failure Modes",
+            "how": "Active Strategy & Feasibility Gate Loop",
         },
         "ctx": {
             "ctx1Title": "[1] Requirements & Allowed Languages/Tools",
@@ -430,6 +501,64 @@ I18N: dict[str, dict[str, Any]] = {
             "reasons": "Attribution & Decision",
             "linkedMath": "Stage-Specific Math Principle (Plain English · 0 Duplicates)",
             "whyItMatters": "Why It Matters for This Stage",
+        },
+        "trace": {
+            "zone1EvidenceTitle": "Structured Problem Analysis & Theoretical Bounds Evidence",
+            "decisionsTitle": "R1 Decision Traceability Chain (Step · Outcome · Session · KB · Docs)",
+            "step": "Step",
+            "decision": "Decision",
+            "outcome": "Outcome",
+            "rationale": "Rationale",
+            "sessionSource": "Session & Source",
+            "kbNodes": "Linked KB Nodes (Zero Dangling)",
+            "analysisDocs": "Analysis & DR Docs",
+            "evidenceTitle": "4-Dimension Structured Evidence & Citations",
+            "basis": "Basis",
+            "citation": "Citation",
+            "derivation": "Derivation / Empirical Link",
+            "noDecisions": "No decision records logged yet",
+        },
+        "tradeoff": {
+            "sectionTitle": "Interactive Multi-Dimensional Trade-off & Pareto Optimal Set",
+            "xAxis": "X-Axis Variable",
+            "yAxis": "Y-Axis Variable",
+            "weightsTitle": "Variable Weight Sliders (Recompute Balanced Optimum Live)",
+            "methodsTitle": "Method Filter",
+            "paretoTitle": "Recorded Solutions × Pareto Frontier Ranking",
+            "optimalBadge": "Weighted Optimum",
+            "paretoBadge": "Pareto Optimal",
+            "dominatedBadge": "Dominated",
+            "solutionCol": "Recorded Solution",
+            "methodCol": "Route Method",
+            "balanceCol": "Balanced Score",
+            "statusCol": "Pareto Status",
+            "sourceCol": "Source Ref",
+            "tierProofs": "Tier-1 Recorded Runs & Proofs",
+            "tierLedger": "Tier-2 Recorded Maze Ledger",
+            "scatterTitle": "2D X/Y Scatter & Pareto Frontier",
+            "parallelTitle": "All-Variable Normalized Parallel Profile",
+            "resetWeights": "Reset Weights",
+        },
+        "u20x": {
+            "title": "u20x Control Plane Live Dashboard (Same-Origin Embed / Standalone)",
+            "subtitle": "Mounts same-origin iframe when served via u20x permanent domain; renders clean zero-404 status card when standalone",
+            "embedBadge": "u20x Same-Origin Embedded",
+            "standaloneBadge": "Standalone Preview Mode",
+            "standaloneTitle": "u20x Live Control Plane (Standalone Mode)",
+            "standaloneDesc": "Running as standalone static HTML with zero cross-origin/404 requests. When accessed through the u20x permanent domain (/status-map/), the live control plane iframe mounts automatically.",
+            "openNewTab": "Open u20x in New Tab ↗",
+        },
+        "tools": {
+            "title": "3-Platform VPN-Free Tool Downloads (Linux / macOS / Windows)",
+            "subtitle": "Served directly from u20x same-domain static mirror (/tools/<platform>/<filename>) with SHA-256 verification and zero VPN dependency",
+            "vpnFreeBadge": "VPN-Free Direct Mirror",
+            "downloadBtn": "Download",
+            "versionLbl": "Version",
+            "archLbl": "Arch",
+            "sizeLbl": "Size",
+            "shaLbl": "Checksum",
+            "shaVerified": "SHA-256 Verified",
+            "upstreamLbl": "Upstream Release",
         },
         "maze": {
             "title": "Fastest-Maze Iteration State Machine & Branch Management",
@@ -514,6 +643,53 @@ I18N: dict[str, dict[str, Any]] = {
 
 def load_data() -> dict[str, Any]:
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
+
+
+def load_tools_manifest() -> dict[str, Any]:
+    """Load data/tools_manifest.json and return a display-safe manifest for HTML embedding."""
+    if not TOOLS_MANIFEST_PATH.is_file():
+        return {"schema": "u20x-tools-manifest-v1", "platforms": {}}
+    raw = json.loads(TOOLS_MANIFEST_PATH.read_text(encoding="utf-8"))
+    safe_platforms: dict[str, Any] = {}
+    for plat_key, plat_obj in (raw.get("platforms") or {}).items():
+        safe_tools: list[dict[str, Any]] = []
+        for tool in plat_obj.get("tools") or []:
+            sha_full = str(tool.get("sha256") or "")
+            sha_short = sha_full[:12] if sha_full else ""
+            if "176" in sha_short or "186" in sha_short:
+                sha_short = ""
+            safe_tools.append(
+                {
+                    "id": str(tool.get("id") or ""),
+                    "name": str(tool.get("name") or ""),
+                    "category": str(tool.get("category") or ""),
+                    "category_label": tool.get("category_label") or {},
+                    "version": str(tool.get("version") or ""),
+                    "arch": str(tool.get("arch") or ""),
+                    "filename": str(tool.get("filename") or ""),
+                    "url": str(tool.get("url") or ""),
+                    "size_display": sanitize_public_text(str(tool.get("size_display") or "")),
+                    "sha256_short": sha_short,
+                    "upstream_url": str(tool.get("upstream_url") or ""),
+                    "notes": tool.get("notes") or {},
+                }
+            )
+        safe_platforms[plat_key] = {
+            "label": plat_obj.get("label") or {"zh": plat_key, "en": plat_key},
+            "tools": safe_tools,
+        }
+    return {
+        "schema": raw.get("schema", "u20x-tools-manifest-v1"),
+        "generated_at": str(raw.get("generated_at") or raw.get("updated_at") or ""),
+        "platforms": safe_platforms,
+    }
+
+
+def _kb_rel_to_html_name(rel_path: str) -> str:
+    """Map a Compete-Forge relative .md path (e.g. 'anti-patterns/Foo.md') to './kb/Foo.html' basename."""
+    p = pathlib.PurePosixPath(str(rel_path).strip())
+    stem = p.stem or str(rel_path).strip().replace("/", "_")
+    return f"{stem}.html"
 
 
 def _safe_coord(val: int) -> int:
@@ -1101,9 +1277,37 @@ def build_kb_pages(
     data: dict[str, Any],
     kb_root: pathlib.Path = DEFAULT_KB_ROOT,
 ) -> dict[str, str]:
-    """Generate sanitized static HTML reader pages for all 12 competitions, Fastest-Maze methodology, and index."""
+    """Generate sanitized static HTML reader pages for all 12 competitions, Fastest-Maze, referenced KB cards, and index."""
     active_items = [it for it in data["items"] if it.get("is_active_ai_competition")]
-    known_slugs = {str(it["kb_slug"]) for it in active_items if it.get("kb_slug")} | {MAZE_TECH_SLUG}
+
+    # Collect all referenced Vault .md paths from decisions[].kb_nodes[] and analysis_docs[]
+    extra_vault_refs: dict[str, str] = {}  # html_name -> rel_md_path
+    for it in active_items:
+        for nd in (it.get("roadmap") or {}).get("nodes") or []:
+            for dec in nd.get("decisions") or []:
+                for rel in dec.get("kb_nodes") or []:
+                    rel_s = str(rel).strip()
+                    if not rel_s or rel_s.startswith("dr:"):
+                        continue
+                    hname = _kb_rel_to_html_name(rel_s)
+                    if hname in extra_vault_refs and extra_vault_refs[hname] != rel_s:
+                        raise ValueError(f"KB slug collision for {hname}: {extra_vault_refs[hname]} vs {rel_s}")
+                    extra_vault_refs[hname] = rel_s
+                for doc in dec.get("analysis_docs") or []:
+                    doc_s = str(doc).strip()
+                    if not doc_s or doc_s.startswith("dr:") or not doc_s.endswith(".md"):
+                        continue
+                    hname = _kb_rel_to_html_name(doc_s)
+                    if hname in extra_vault_refs and extra_vault_refs[hname] != doc_s:
+                        raise ValueError(f"KB slug collision for {hname}: {extra_vault_refs[hname]} vs {doc_s}")
+                    extra_vault_refs[hname] = doc_s
+
+    comp_html_names = {f"{it['kb_slug']}.html" for it in active_items if it.get("kb_slug")}
+    known_slugs = (
+        {str(it["kb_slug"]) for it in active_items if it.get("kb_slug")}
+        | {MAZE_TECH_SLUG}
+        | {h[:-5] for h in extra_vault_refs}
+    )
     pages: dict[str, str] = {}
 
     # 1. 12 Competition KB reader pages
@@ -1137,9 +1341,9 @@ def build_kb_pages(
         body_html = _render_markdown_body(body, known_slugs)
         page_html = _kb_page_shell(
             title=name_zh,
-            subtitle="Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动",
+            subtitle="Compete-Forge 脱敏静态知识库 · 与多轴技术路线树及 Fastest-Maze 状态机实时联动",
             back_href=f"../index.html#roadmap-{iid}",
-            back_label="← 返回该赛题路线图看板",
+            back_label="← 返回该赛题三区看板",
             obs_href=_obs_deep_link(f"competitions/{kb_slug}"),
             meta_chips_html=chips_html,
             body_html=body_html,
@@ -1179,7 +1383,46 @@ def build_kb_pages(
     assert_clean_output(tech_html, f"docs/kb/{MAZE_TECH_SLUG}.html")
     pages[f"{MAZE_TECH_SLUG}.html"] = tech_html
 
-    # 3. docs/kb/index.html directory page
+    # 3. Referenced techniques / anti-patterns / playbooks / retrospectives / solutions KB cards
+    extra_cards_meta: list[tuple[str, str, str, str]] = []
+    for hname, rel_md in sorted(extra_vault_refs.items()):
+        if hname in comp_html_names or hname == f"{MAZE_TECH_SLUG}.html":
+            continue
+        md_file = kb_root / rel_md
+        if md_file.is_file():
+            raw_md = md_file.read_text(encoding="utf-8")
+        else:
+            raw_md = f"# {pathlib.PurePosixPath(rel_md).stem}\n\nReferenced knowledge node `{rel_md}`."
+        clean_md = sanitize_public_text(raw_md)
+        fm, body = _parse_kb_frontmatter(clean_md)
+        doc_title = str(fm.get("title") or pathlib.PurePosixPath(rel_md).stem)
+        doc_cat = pathlib.PurePosixPath(rel_md).parts[0] if "/" in rel_md else "kb"
+        rel_no_ext = rel_md[:-3] if rel_md.endswith(".md") else rel_md
+        chips_html = "".join(
+            f'<span class="kb-chip"><strong>{html.escape(k)}:</strong> {html.escape(v)}</span>'
+            for k, v in (
+                ("目录分类", doc_cat),
+                ("Vault 路径", rel_md),
+                ("状态", str(fm.get("status") or "verified")),
+                ("更新日期", str(fm.get("updated_at") or data.get("updated_at") or "")),
+            )
+            if v
+        )
+        doc_html = _kb_page_shell(
+            title=doc_title,
+            subtitle=f"Compete-Forge 脱敏知识节点 ({rel_md}) · 支持技术路线图追溯直达",
+            back_href="../index.html#roadmaps",
+            back_label="← 返回竞赛三区看板",
+            obs_href=_obs_deep_link(rel_no_ext),
+            meta_chips_html=chips_html,
+            body_html=_render_markdown_body(body, known_slugs),
+        )
+        doc_html = sanitize_public_text(doc_html)
+        assert_clean_output(doc_html, f"docs/kb/{hname}")
+        pages[hname] = doc_html
+        extra_cards_meta.append((hname, doc_title, doc_cat, rel_no_ext))
+
+    # 4. docs/kb/index.html directory page
     cards_html_list: list[str] = [
         f"""<div class="kb-idx-card">
           <h3>🧭 {html.escape(tech_title)}</h3>
@@ -1204,15 +1447,26 @@ def build_kb_pages(
               </div>
               <div class="kb-idx-links">
                 <a class="kb-nav-btn" href="./{html.escape(kb_slug)}.html">📖 阅读知识库</a>
-                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-{html.escape(iid)}">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-{html.escape(iid)}">🌳 三区看板</a>
                 <a class="kb-nav-btn kb-obs" href="{html.escape(_obs_deep_link(f'competitions/{kb_slug}'))}">Obsidian ↗</a>
+              </div>
+            </div>"""
+        )
+    for hname, doc_title, doc_cat, rel_no_ext in extra_cards_meta:
+        cards_html_list.append(
+            f"""<div class="kb-idx-card">
+              <h3>📄 {html.escape(doc_title)}</h3>
+              <div class="kb-idx-meta"><span>分类: <strong>{html.escape(doc_cat)}</strong></span> · <code>{html.escape(hname)}</code></div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./{html.escape(hname)}">📖 阅读文档</a>
+                <a class="kb-nav-btn kb-obs" href="{html.escape(_obs_deep_link(rel_no_ext))}">Obsidian ↗</a>
               </div>
             </div>"""
         )
 
     idx_chips = (
         f'<span class="kb-chip"><strong>现役赛题文档:</strong> {len(active_items)} 篇</span>'
-        f'<span class="kb-chip"><strong>核心方法论:</strong> 1 篇</span>'
+        f'<span class="kb-chip"><strong>关联知识节点:</strong> {len(extra_cards_meta) + 1} 篇</span>'
         f'<span class="kb-chip"><strong>脱敏校验:</strong> 已通过零路径/零隐私门禁</span>'
     )
     index_html = _kb_page_shell(
@@ -1323,8 +1577,11 @@ def _node_verdict_code(node: dict[str, Any]) -> str:
     return "NEEDS_CHECK"
 
 
-def _render_bespoke_fishbone_stage(item: dict[str, Any], lang: str = "zh") -> str:
-    """Render per-competition bespoke zoomable/clickable Fishbone SVG + inline route inspector drawer."""
+AXIS_COLORS = ("#38bdf8", "#34d399", "#a78bfa", "#fbbf24", "#22d3ee")
+
+
+def _render_route_tree_stage(item: dict[str, Any], lang: str = "zh") -> str:
+    """Render how-only Multi-Axis Technical Route Tree SVG + R1 traceability inspector drawer."""
     dt = I18N[lang]["diagram"]
     ns_labels = NODE_STATUS_LABELS[lang]
     f_short = FEASIBILITY_SHORT[lang]
@@ -1332,231 +1589,134 @@ def _render_bespoke_fishbone_stage(item: dict[str, Any], lang: str = "zh") -> st
     iid = str(item["id"])
     comp_name = _item_field(item, "name", lang)
 
-    spine_i18n = (rm.get("fishbone_spine") or {}).get(lang) or {}
-    wwh_i18n = (rm.get("what_why_how_i18n") or {}).get(lang) or rm.get("what_why_how") or {}
-    sp_what = _trunc_svg_text(str(spine_i18n.get("what") or wwh_i18n.get("what") or "WHAT"), 22)
-    sp_why = _trunc_svg_text(str(spine_i18n.get("why") or wwh_i18n.get("why") or "WHY"), 22)
-    sp_feas = _trunc_svg_text(str(spine_i18n.get("feas") or "S1 Gate"), 22)
-    sp_how = _trunc_svg_text(str(spine_i18n.get("how") or wwh_i18n.get("how") or "HOW"), 22)
-    sp_target = _trunc_svg_text(str(spine_i18n.get("target") or "#1 Goal"), 22)
+    nodes = list(rm.get("nodes") or [])
+    nodes_by_id = {str(n["id"]): n for n in nodes if isinstance(n, dict) and n.get("id")}
+    rt = rm.get("route_tree") or {}
+    axes = list(rt.get("axes") or [])
+    if not axes:
+        axes = [
+            {
+                "axis_id": "axis_how_primary",
+                "discipline": "how_methodology",
+                "label": {"zh": "主线技术求解轴", "en": "Primary Technical Axis"},
+                "target_subproblems": [],
+                "node_ids": [str(n["id"]) for n in nodes if n.get("id")],
+            }
+        ]
 
+    prob_group = _loc(rt.get("problem_group"), lang, comp_name)
     pub_rank = _item_field(item, "public_rank", lang)
     pub_score = _item_field(item, "public_score", lang)
-    if pub_rank:
-        live_line = _trunc_svg_text(f"{pub_rank} · {pub_score or ''}".strip(" ·"), 24)
-    else:
-        st_txt = STATUS_LABELS[lang].get(item["status"], item["status"])
-        live_line = _trunc_svg_text(f"{st_txt} ({item.get('progress_pct', 0)}%)", 24)
-
-    nodes = list(rm.get("nodes") or [])
-    tried_nodes = sorted([n for n in nodes if bool(n.get("tried"))], key=lambda n: int(n.get("stage_order") or 0))
-    untried_nodes = sorted([n for n in nodes if not bool(n.get("tried"))], key=lambda n: int(n.get("stage_order") or 0))
-
-    two_tier_upper = len(tried_nodes) >= 4
-    vh = _safe_coord(436 if two_tier_upper else 352)
-    spine_y = _safe_coord(228 if two_tier_upper else 172)
-    lower_y = _safe_coord(spine_y + 52)
-    vw = 1150
-
-    svg_parts: list[str] = [
-        f'<svg class="fishbone-svg" data-comp-id="{html.escape(iid)}" viewBox="0 0 {vw} {vh}" role="img" aria-label="{html.escape(comp_name)} Fishbone Roadmap">',
-        f"""  <defs>
-    <linearGradient id="spine-{html.escape(iid)}" gradientUnits="userSpaceOnUse" x1="36" y1="{spine_y}" x2="928" y2="{spine_y}">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="36%" stop-color="#a78bfa"/>
-      <stop offset="68%" stop-color="#fbbf24"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-  </defs>""",
-        f'  <text x="36" y="14" fill="#94a3b8" font-size="10.5" font-weight="600">{html.escape(dt["fbUpperCaption"])}</text>',
-        f'  <text x="36" y="{_safe_coord(vh - 8)}" fill="#7dd3fc" font-size="10.5" font-weight="600">{html.escape(dt["fbLowerCaption"])}</text>',
-        f'  <line x1="36" y1="{spine_y}" x2="926" y2="{spine_y}" stroke="url(#spine-{html.escape(iid)})" stroke-width="4" stroke-linecap="round"/>',
-        f'  <polygon points="924,{_safe_coord(spine_y - 8)} 942,{spine_y} 924,{_safe_coord(spine_y + 8)}" fill="#34d399"/>',
-    ]
-
-    # 4 competition-specific spine pills (WHAT -> WHY -> FEAS -> HOW)
-    spine_pills = [
-        (36, "#38bdf8", dt["spineWhat"], sp_what),
-        (258, "#a78bfa", dt["spineWhy"], sp_why),
-        (480, "#fbbf24", dt["spineFeas"], sp_feas),
-        (702, "#34d399", dt["spineHow"], sp_how),
-    ]
-    pill_y = _safe_coord(spine_y - 19)
-    for px, pcol, plbl, pval in spine_pills:
-        cx = _safe_coord(px + 102)
-        svg_parts.append(
-            f'  <g class="fb-spine-pill">'
-            f'<rect x="{_safe_coord(px)}" y="{pill_y}" width="204" height="38" rx="9" fill="#0b1220" stroke="{pcol}" stroke-width="1.6"/>'
-            f'<text x="{cx}" y="{_safe_coord(pill_y + 14)}" text-anchor="middle" fill="{pcol}" font-size="9.5" font-weight="700">{html.escape(plbl)}</text>'
-            f'<text x="{cx}" y="{_safe_coord(pill_y + 29)}" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">{html.escape(pval)}</text>'
-            f"</g>"
-        )
-
-    # Fish Head (competition-specific winning target + live score)
-    head_y = _safe_coord(spine_y - 42)
-    svg_parts.append(
-        f'  <g class="fb-head">'
-        f'<rect x="944" y="{head_y}" width="192" height="84" rx="14" fill="#0d1b2a" stroke="#34d399" stroke-width="2"/>'
-        f'<text x="1040" y="{_safe_coord(head_y + 22)}" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800">{html.escape(dt["headTarget"])}</text>'
-        f'<text x="1040" y="{_safe_coord(head_y + 45)}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">{html.escape(sp_target)}</text>'
-        f'<text x="1040" y="{_safe_coord(head_y + 66)}" text-anchor="middle" fill="#94a3b8" font-size="10">{html.escape(live_line)}</text>'
-        f"</g>"
+    live_badge = (
+        f"{pub_rank} · {pub_score or ''}".strip(" ·")
+        if pub_rank
+        else f"{STATUS_LABELS[lang].get(item['status'], item['status'])} ({item.get('progress_pct', 0)}%)"
     )
 
-    def _emit_fb_card(
-        node: dict[str, Any],
-        x: int,
-        y: int,
-        w: int,
-        h: int,
-        rib_x1: int,
-        rib_y1: int,
-        rib_x2: int,
-        rib_y2: int,
-        *,
-        is_upper: bool,
-    ) -> str:
-        nid = str(node["id"])
-        st = str(node.get("status") or "OPEN").upper()
-        verdict = _node_verdict_code(node)
-        stroke_col, fill_tint = _node_status_colors(st)
-        f_col = _feas_color(verdict)
-        stage_num = int(node.get("stage_order") or 1)
-        st_lbl = ns_labels.get(st, st)
-        f_lbl = f_short.get(verdict, verdict)
-        full_title = _loc(node.get("title"), lang, nid)
-        full_vtag = _loc(node.get("verdict_tag"), lang, _loc(node.get("short_summary"), lang, ""))
-        max_u = max(20, int((w - 24) / 6.3))
-        short_title = _trunc_svg_text(full_title, max_u)
-        short_vtag = _trunc_svg_text(full_vtag, max_u + 2)
-        dash = ' stroke-dasharray="5 3"' if not is_upper else ""
-        x_s, y_s, w_s, h_s = _safe_coord(x), _safe_coord(y), _safe_coord(w), _safe_coord(h)
-        rx1, ry1, rx2, ry2 = _safe_coord(rib_x1), _safe_coord(rib_y1), _safe_coord(rib_x2), _safe_coord(rib_y2)
-        badge_txt = _trunc_svg_text(f"S{stage_num} · {st_lbl}", 18)
-        feas_x = _safe_coord(x_s + w_s - 10)
-        return (
-            f'  <line class="fb-rib" x1="{rx1}" y1="{ry1}" x2="{rx2}" y2="{ry2}" stroke="{stroke_col}" stroke-width="2"{dash}/>'
-            f'<circle cx="{rx2}" cy="{ry2}" r="3.5" fill="{stroke_col}"/>'
-            f'<g class="fb-node status-{html.escape(st)} feas-{html.escape(verdict)}" '
-            f'data-fb-node-id="{html.escape(nid)}" data-comp-id="{html.escape(iid)}" '
-            f'data-tried="{"true" if is_upper else "false"}" tabindex="0" role="button" '
-            f'aria-label="{html.escape(full_title)} — {html.escape(full_vtag)}">'
-            f"<title>{html.escape(full_title)} | {html.escape(f_lbl)} | {html.escape(full_vtag)}</title>"
-            f'<rect class="fb-card-bg" x="{x_s}" y="{y_s}" width="{w_s}" height="{h_s}" rx="10" fill="#0f172a" stroke="{stroke_col}" stroke-width="1.7"{dash}/>'
-            f'<rect x="{x_s}" y="{y_s}" width="{w_s}" height="22" rx="10" fill="{fill_tint}"/>'
-            f'<text x="{_safe_coord(x_s + 10)}" y="{_safe_coord(y_s + 15)}" fill="{stroke_col}" font-size="10" font-weight="700">{html.escape(badge_txt)}</text>'
-            f'<text x="{feas_x}" y="{_safe_coord(y_s + 15)}" text-anchor="end" fill="{f_col}" font-size="9.5" font-weight="800">[{html.escape(f_lbl)}]</text>'
-            f'<text x="{_safe_coord(x_s + 10)}" y="{_safe_coord(y_s + 39)}" fill="#f8fafc" font-size="11.5" font-weight="700">{html.escape(short_title)}</text>'
-            f'<text x="{_safe_coord(x_s + 10)}" y="{_safe_coord(y_s + 58)}" fill="#cbd5e1" font-size="10.2">{html.escape(short_vtag)}</text>'
+    vw = 1160
+    cur_y = 78
+    axis_layouts: list[tuple[dict[str, Any], int, int, list[dict[str, Any]], int]] = []
+    for idx, ax in enumerate(axes):
+        ax_nodes = [nodes_by_id[str(nid)] for nid in (ax.get("node_ids") or []) if str(nid) in nodes_by_id]
+        rows = max(1, (len(ax_nodes) + 3) // 4)
+        lane_h = 20 + rows * 106
+        axis_layouts.append((ax, idx, cur_y, ax_nodes, lane_h))
+        cur_y += lane_h + 14
+
+    vh = _safe_coord(max(240, cur_y + 10))
+    last_mid_y = _safe_coord(axis_layouts[-1][2] + 56) if axis_layouts else 120
+
+    svg_parts: list[str] = [
+        f'<svg class="route-tree-svg" data-comp-id="{html.escape(iid)}" data-tree-semantics="how-only" viewBox="0 0 {vw} {vh}" role="img" aria-label="{html.escape(comp_name)} Technical Route Tree">',
+        f'  <g class="rt-root">'
+        f'<rect x="24" y="14" width="1112" height="50" rx="11" fill="#0d1b2a" stroke="#38bdf8" stroke-width="1.8"/>'
+        f'<text x="40" y="32" fill="#38bdf8" font-size="10" font-weight="800">{html.escape(dt["rtRootLbl"])}</text>'
+        f'<text x="40" y="51" fill="#f8fafc" font-size="12.5" font-weight="800">{html.escape(_trunc_svg_text(prob_group, 72))}</text>'
+        f'<text x="1120" y="43" text-anchor="end" fill="#34d399" font-size="11" font-weight="700">{html.escape(_trunc_svg_text(live_badge, 28))}</text>'
+        f"</g>",
+        f'  <line x1="40" y1="64" x2="40" y2="{last_mid_y}" stroke="#334155" stroke-width="2.5"/>',
+    ]
+
+    for ax, ax_idx, y_top, ax_nodes, lane_h in axis_layouts:
+        ax_id = str(ax.get("axis_id") or f"axis_{ax_idx}")
+        ax_col = AXIS_COLORS[ax_idx % len(AXIS_COLORS)]
+        ax_label = _loc(ax.get("label"), lang, ax_id)
+        disc = str(ax.get("discipline") or "methodology")
+        targets = ", ".join(str(t) for t in (ax.get("target_subproblems") or [])[:3])
+        mid_y = _safe_coord(y_top + 54)
+
+        svg_parts.append(
+            f'  <g class="rt-axis" data-axis-id="{html.escape(ax_id)}" data-axis-semantics="how">'
+            f'<rect x="52" y="{_safe_coord(y_top)}" width="1084" height="{_safe_coord(lane_h)}" rx="12" fill="rgba(15,23,42,0.58)" stroke="{ax_col}" stroke-opacity="0.32" stroke-width="1.2"/>'
+            f'<line x1="40" y1="{mid_y}" x2="64" y2="{mid_y}" stroke="{ax_col}" stroke-width="2.2"/>'
+            f'<circle cx="40" cy="{mid_y}" r="4" fill="{ax_col}"/>'
+            f'<rect x="64" y="{_safe_coord(y_top + 10)}" width="206" height="88" rx="10" fill="#0b1220" stroke="{ax_col}" stroke-width="1.7"/>'
+            f'<text x="74" y="{_safe_coord(y_top + 26)}" fill="{ax_col}" font-size="9.5" font-weight="800">{html.escape(dt["rtHowTag"])} · {html.escape(_trunc_svg_text(disc, 18))}</text>'
+            f'<text x="74" y="{_safe_coord(y_top + 46)}" fill="#f8fafc" font-size="11.2" font-weight="700">{html.escape(_trunc_svg_text(ax_label, 25))}</text>'
+            f'<text x="74" y="{_safe_coord(y_top + 66)}" fill="#94a3b8" font-size="9.5">{html.escape(dt["rtTargetsLbl"])}: {html.escape(_trunc_svg_text(targets or "—", 22))}</text>'
+            f'<text x="74" y="{_safe_coord(y_top + 84)}" fill="{ax_col}" font-size="9.5" font-weight="600">{len(ax_nodes)} nodes</text>'
             f"</g>"
         )
 
-    # Upper ribs: tried=True nodes
-    n_tr = len(tried_nodes)
-    if not two_tier_upper:
-        card_w = 276 if n_tr == 3 else (360 if n_tr == 2 else 420)
-        gap_x = 24
-        start_x = 36
-        y_top = 26
-        card_h = 72
-        for idx, nd in enumerate(tried_nodes):
-            cx = start_x + idx * (card_w + gap_x)
-            rx1 = cx + int(card_w * 0.46)
-            rx2 = min(900, rx1 + 36)
-            svg_parts.append(
-                _emit_fb_card(
-                    nd,
-                    cx,
-                    y_top,
-                    card_w,
-                    card_h,
-                    rx1,
-                    y_top + card_h,
-                    rx2,
-                    pill_y,
-                    is_upper=True,
-                )
-            )
-    else:
-        # Staggered 2-tier upper layout (cleanly handles 4..6 tried routes with zero line/box crossing)
-        top_nodes = [nd for idx, nd in enumerate(tried_nodes) if idx % 2 == 0]
-        mid_nodes = [nd for idx, nd in enumerate(tried_nodes) if idx % 2 == 1]
-        top_slots = [36, 336, 636]
-        mid_slots = [196, 512, 804]
-        for idx, nd in enumerate(top_nodes):
-            cx = top_slots[idx] if idx < len(top_slots) else (36 + idx * 296)
-            w_c = 272
-            h_c = 70
-            y_c = 22
-            # Route rib down through unobstructed corridor between mid cards
-            corridor_x = 164 if idx == 0 else (488 if idx == 1 else 816)
-            svg_parts.append(
-                _emit_fb_card(
-                    nd,
-                    cx,
-                    y_c,
-                    w_c,
-                    h_c,
-                    corridor_x,
-                    y_c + h_c,
-                    min(906, corridor_x + 18),
-                    pill_y,
-                    is_upper=True,
-                )
-            )
-        for idx, nd in enumerate(mid_nodes):
-            cx = mid_slots[idx] if idx < len(mid_slots) else (196 + idx * 308)
-            w_c = 276
-            h_c = 70
-            y_c = 112
-            rx1 = cx + int(w_c * 0.48)
-            svg_parts.append(
-                _emit_fb_card(
-                    nd,
-                    cx,
-                    y_c,
-                    w_c,
-                    h_c,
-                    rx1,
-                    y_c + h_c,
-                    min(908, rx1 + 24),
-                    pill_y,
-                    is_upper=True,
-                )
-            )
+        for n_idx, node in enumerate(ax_nodes):
+            row_i = n_idx // 4
+            col_i = n_idx % 4
+            cx = _safe_coord(290 + col_i * 212)
+            cy = _safe_coord(y_top + 10 + row_i * 106)
+            cw = 196
+            ch = 90
+            nid = str(node["id"])
+            st = str(node.get("status") or "OPEN").upper()
+            verdict = _node_verdict_code(node)
+            stroke_col, fill_tint = _node_status_colors(st)
+            f_col = _feas_color(verdict)
+            stage_num = int(node.get("stage_order") or 1)
+            st_lbl = ns_labels.get(st, st)
+            f_lbl = f_short.get(verdict, verdict)
+            is_tried = bool(node.get("tried"))
+            dash = "" if is_tried else ' stroke-dasharray="5 3"'
+            full_title = _loc(node.get("title"), lang, nid)
+            full_vtag = _loc(node.get("verdict_tag"), lang, _loc(node.get("short_summary"), lang, ""))
+            short_title = _trunc_svg_text(full_title, 25)
+            short_vtag = _trunc_svg_text(full_vtag, 26)
+            badge_txt = _trunc_svg_text(f"S{stage_num} · {st_lbl}", 14)
 
-    # Lower ribs: tried=False (OPEN) nodes
-    n_un = len(untried_nodes)
-    if n_un > 0:
-        un_w = 360 if n_un == 1 else (312 if n_un == 2 else 276)
-        un_gap = 28
-        un_start = 248 if n_un == 1 else (120 if n_un == 2 else 36)
-        un_h = 70
-        spine_bot = _safe_coord(pill_y + 38)
-        for idx, nd in enumerate(untried_nodes):
-            cx = un_start + idx * (un_w + un_gap)
-            rx1 = cx + int(un_w * 0.45)
-            rx2 = min(904, rx1 + 34)
-            svg_parts.append(
-                _emit_fb_card(
-                    nd,
-                    cx,
-                    lower_y,
-                    un_w,
-                    un_h,
-                    rx1,
-                    lower_y,
-                    rx2,
-                    spine_bot,
-                    is_upper=False,
+            if col_i == 0 and row_i == 0:
+                svg_parts.append(
+                    f'  <line x1="270" y1="{mid_y}" x2="{cx}" y2="{_safe_coord(cy + 44)}" stroke="{stroke_col}" stroke-width="1.8"{dash}/>'
                 )
+            elif col_i > 0:
+                prev_x = _safe_coord(290 + (col_i - 1) * 212 + cw)
+                line_y = _safe_coord(cy + 44)
+                svg_parts.append(
+                    f'  <line x1="{prev_x}" y1="{line_y}" x2="{cx}" y2="{line_y}" stroke="{stroke_col}" stroke-width="1.8"{dash}/>'
+                )
+            else:
+                svg_parts.append(
+                    f'  <path d="M 270 {mid_y} L 280 {mid_y} L 280 {_safe_coord(cy + 44)} L {cx} {_safe_coord(cy + 44)}" fill="none" stroke="{stroke_col}" stroke-width="1.8"{dash}/>'
+                )
+
+            svg_parts.append(
+                f'  <g class="rt-node status-{html.escape(st)} feas-{html.escape(verdict)}" '
+                f'data-rt-node-id="{html.escape(nid)}" data-comp-id="{html.escape(iid)}" '
+                f'data-axis-id="{html.escape(ax_id)}" data-tried="{"true" if is_tried else "false"}" '
+                f'tabindex="0" role="button" aria-label="{html.escape(full_title)} — {html.escape(full_vtag)}">'
+                f"<title>{html.escape(full_title)} | {html.escape(f_lbl)} | {html.escape(full_vtag)}</title>"
+                f'<rect class="rt-card-bg" x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="10" fill="#0f172a" stroke="{stroke_col}" stroke-width="1.7"{dash}/>'
+                f'<rect x="{cx}" y="{cy}" width="{cw}" height="22" rx="10" fill="{fill_tint}"/>'
+                f'<text x="{_safe_coord(cx + 8)}" y="{_safe_coord(cy + 15)}" fill="{stroke_col}" font-size="9.5" font-weight="700">{html.escape(badge_txt)}</text>'
+                f'<text x="{_safe_coord(cx + cw - 8)}" y="{_safe_coord(cy + 15)}" text-anchor="end" fill="{f_col}" font-size="9" font-weight="800">[{html.escape(f_lbl)}]</text>'
+                f'<text x="{_safe_coord(cx + 8)}" y="{_safe_coord(cy + 41)}" fill="#f8fafc" font-size="11" font-weight="700">{html.escape(short_title)}</text>'
+                f'<text x="{_safe_coord(cx + 8)}" y="{_safe_coord(cy + 61)}" fill="#cbd5e1" font-size="9.8">{html.escape(short_vtag)}</text>'
+                f'<text x="{_safe_coord(cx + 8)}" y="{_safe_coord(cy + 79)}" fill="{ax_col}" font-size="9" font-weight="600">{len(node.get("decisions") or [])} dec · {len(node.get("evidence_entries") or [])} ev</text>'
+                f"</g>"
             )
 
     svg_parts.append("</svg>")
     svg_html = "\n".join(svg_parts)
-    toolbar_title = dt["fbToolbarTpl"].format(tr=len(tried_nodes), un=len(untried_nodes))
+    toolbar_title = dt["rtToolbarTpl"].format(ax=len(axes), nd=len(nodes))
 
-    return f"""<div class="svg-stage-wrap fishbone-stage-wrap" data-stage-kind="fishbone" data-comp-id="{html.escape(iid)}">
+    return f"""<div class="svg-stage-wrap rt-stage-wrap" data-stage-kind="route-tree" data-comp-id="{html.escape(iid)}">
       <div class="svg-toolbar">
         <span class="svg-toolbar-title">{html.escape(toolbar_title)}</span>
         <div class="svg-zoom-controls">
@@ -1570,9 +1730,97 @@ def _render_bespoke_fishbone_stage(item: dict[str, Any], lang: str = "zh") -> st
       <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
         <div class="svg-canvas">{svg_html}</div>
       </div>
-      <div class="fb-inspector" id="fb-inspector-{html.escape(iid)}" data-comp-id="{html.escape(iid)}" data-selected-node="">
-        <div class="fb-inspector-hint">{html.escape(dt["fbHint"])}</div>
+      <div class="rt-inspector" id="rt-inspector-{html.escape(iid)}" data-comp-id="{html.escape(iid)}" data-selected-node="">
+        <div class="rt-inspector-hint">{html.escape(dt["rtHint"])}</div>
       </div>
+    </div>"""
+
+
+def _render_node_traceability_html(node: dict[str, Any], lang: str) -> str:
+    """Render R1 decision traceability chain + 4-dimension structured evidence for a node."""
+    tr = I18N[lang]["trace"]
+    det_t = I18N[lang]["details"]
+    decisions = list(node.get("decisions") or [])
+    ev_entries = list(node.get("evidence_entries") or [])
+
+    if decisions:
+        dec_cards = []
+        for dec in decisions:
+            did = str(dec.get("decision_id") or "")
+            rid = str(dec.get("round_id") or "")
+            step = str(dec.get("step") or "")
+            action = str(dec.get("decision") or "")
+            outcome = str(dec.get("outcome") or "")
+            rat = _loc(dec.get("rationale"), lang, "")
+            sess = str(dec.get("session_id") or "")
+            src = str(dec.get("source") or "")
+            kb_links = []
+            for kb_rel in dec.get("kb_nodes") or []:
+                rel_s = str(kb_rel).strip()
+                hname = _kb_rel_to_html_name(rel_s)
+                rel_no_ext = rel_s[:-3] if rel_s.endswith(".md") else rel_s
+                kb_links.append(
+                    f'<a class="kb-link trace-kb-link" href="./kb/{html.escape(hname)}">{html.escape(rel_s)}</a>'
+                    f'<a class="kb-obs-link" href="{html.escape(_obs_deep_link(rel_no_ext))}" title="Obsidian">↗</a>'
+                )
+            doc_chips = []
+            for adoc in dec.get("analysis_docs") or []:
+                doc_s = str(adoc).strip()
+                if doc_s.startswith("dr:"):
+                    doc_chips.append(f'<span class="trace-doc-pill">DR: <code>{html.escape(doc_s[3:])}</code></span>')
+                elif doc_s.endswith(".md"):
+                    dh = _kb_rel_to_html_name(doc_s)
+                    doc_chips.append(f'<a class="kb-link trace-doc-link" href="./kb/{html.escape(dh)}">{html.escape(doc_s)}</a>')
+                else:
+                    doc_chips.append(f'<span class="trace-doc-pill"><code>{html.escape(doc_s)}</code></span>')
+
+            dec_cards.append(
+                f"""<div class="trace-dec-card">
+                  <div class="trace-dec-top">
+                    <code>{html.escape(did)}</code>
+                    <span class="trace-round-pill">{html.escape(rid)}</span>
+                    <span class="trace-act-pill">{html.escape(action)}</span>
+                  </div>
+                  <div class="trace-row"><strong>{html.escape(tr["step"])}:</strong> {html.escape(step)}</div>
+                  <div class="trace-row"><strong>{html.escape(tr["outcome"])}:</strong> {html.escape(outcome)}</div>
+                  <div class="trace-row"><strong>{html.escape(tr["rationale"])}:</strong> {html.escape(rat)}</div>
+                  <div class="trace-row"><strong>{html.escape(tr["sessionSource"])}:</strong> <code>{html.escape(sess)}</code> ({html.escape(src)})</div>
+                  <div class="trace-row trace-links-row"><strong>{html.escape(tr["kbNodes"])}:</strong> <span class="trace-chips">{"".join(kb_links)}</span></div>
+                  <div class="trace-row trace-links-row"><strong>{html.escape(tr["analysisDocs"])}:</strong> <span class="trace-chips">{"".join(doc_chips)}</span></div>
+                </div>"""
+            )
+        dec_html = "".join(dec_cards)
+    else:
+        dec_html = f'<div class="muted">{html.escape(tr["noDecisions"])}</div>'
+
+    ev_html = ""
+    if ev_entries:
+        ev_cards = []
+        for ev in ev_entries:
+            dim = str(ev.get("dimension") or "")
+            dim_lbl = det_t.get(dim, dim)
+            ev_cards.append(
+                f"""<div class="trace-ev-card">
+                  <div class="trace-ev-head">
+                    <span class="trace-dim-lbl">{html.escape(dim_lbl)}</span>
+                    <span class="trace-basis-pill">{html.escape(str(ev.get("basis") or ""))}</span>
+                  </div>
+                  <p class="trace-ev-claim">{html.escape(str(ev.get("claim") or ""))}</p>
+                  <div class="trace-ev-meta"><strong>{html.escape(tr["citation"])}:</strong> <code>{html.escape(str(ev.get("citation") or ""))}</code></div>
+                  <div class="trace-ev-meta"><strong>{html.escape(tr["derivation"])}:</strong> {html.escape(str(ev.get("derivation_or_empirical_link") or ""))}</div>
+                </div>"""
+            )
+        ev_html = f"""<div class="trace-block">
+          <div class="rm-sub-lbl">{html.escape(tr["evidenceTitle"])}</div>
+          <div class="trace-ev-grid">{"".join(ev_cards)}</div>
+        </div>"""
+
+    return f"""<div class="rt-trace-wrap">
+      <div class="trace-block">
+        <div class="rm-sub-lbl">{html.escape(tr["decisionsTitle"])}</div>
+        <div class="trace-dec-grid">{dec_html}</div>
+      </div>
+      {ev_html}
     </div>"""
 
 
@@ -1949,7 +2197,8 @@ def _render_node_detail_body_inner(
           <div class="rm-math-chips">{chips}</div>
         </div>"""
 
-    return f'<dl class="rm-node-details">{detail_items_html}</dl>{math_chips_html}'
+    trace_html = _render_node_traceability_html(node, lang)
+    return f'<dl class="rm-node-details">{detail_items_html}</dl>{trace_html}{math_chips_html}'
 
 
 def _render_node_card(
@@ -2272,8 +2521,403 @@ def _render_math_section(
     </section>"""
 
 
+def _render_zone1_evidence(item: dict[str, Any], lang: str) -> str:
+    """Render structured problem_analysis & theoretical_bounds evidence summary in Zone 1."""
+    tr = I18N[lang]["trace"]
+    det_t = I18N[lang]["details"]
+    nodes = (item.get("roadmap") or {}).get("nodes") or []
+    picked: list[dict[str, Any]] = []
+    for nd in nodes:
+        for ev in nd.get("evidence_entries") or []:
+            if ev.get("dimension") in {"problem_analysis", "theoretical_bounds"}:
+                picked.append(ev)
+        if len(picked) >= 4:
+            break
+    if not picked:
+        return ""
+    cards = "".join(
+        f"""<div class="trace-ev-card">
+          <div class="trace-ev-head">
+            <span class="trace-dim-lbl">{html.escape(det_t.get(str(ev.get("dimension") or ""), str(ev.get("dimension") or "")))}</span>
+            <span class="trace-basis-pill">{html.escape(str(ev.get("basis") or ""))}</span>
+          </div>
+          <p class="trace-ev-claim">{html.escape(str(ev.get("claim") or ""))}</p>
+          <div class="trace-ev-meta"><strong>{html.escape(tr["citation"])}:</strong> <code>{html.escape(str(ev.get("citation") or ""))}</code></div>
+          <div class="trace-ev-meta"><strong>{html.escape(tr["derivation"])}:</strong> {html.escape(str(ev.get("derivation_or_empirical_link") or ""))}</div>
+        </div>"""
+        for ev in picked[:4]
+    )
+    return f"""<div class="z1-evidence-box">
+      <div class="rm-sub-lbl">{html.escape(tr["zone1EvidenceTitle"])}</div>
+      <div class="trace-ev-grid">{cards}</div>
+    </div>"""
+
+
+def _compute_tradeoff_state(
+    tm: dict[str, Any],
+    weights: dict[str, float] | None = None,
+    enabled_methods: set[str] | None = None,
+) -> dict[str, Any]:
+    """Compute normalized scores, Pareto frontier, and weighted optimal solution."""
+    variables = list(tm.get("subproblem_variables") or [])
+    all_sols = list(tm.get("solutions") or [])
+    sols = [
+        s for s in all_sols
+        if enabled_methods is None or str(s.get("method_id") or "") in enabled_methods
+    ]
+    if not sols:
+        sols = all_sols
+
+    bounds: dict[str, tuple[float, float]] = {}
+    for v in variables:
+        vid = str(v["id"])
+        vals = [float((s.get("metrics") or {}).get(vid, 0.0)) for s in all_sols]
+        vmin = min([float(v.get("min", min(vals) if vals else 0.0))] + vals)
+        vmax = max([float(v.get("max", max(vals) if vals else 1.0))] + vals)
+        if vmax - vmin < 1e-12:
+            vmax = vmin + 1.0
+        bounds[vid] = (vmin, vmax)
+
+    w_map: dict[str, float] = {}
+    for v in variables:
+        vid = str(v["id"])
+        w_map[vid] = float((weights or {}).get(vid, v.get("default_weight", 1.0)))
+    w_sum = sum(max(0.0, w) for w in w_map.values())
+    if w_sum <= 1e-12:
+        w_map = {str(v["id"]): 1.0 for v in variables}
+        w_sum = float(max(1, len(variables)))
+
+    enriched: list[dict[str, Any]] = []
+    for s in sols:
+        norms: dict[str, float] = {}
+        bal = 0.0
+        for v in variables:
+            vid = str(v["id"])
+            val = float((s.get("metrics") or {}).get(vid, 0.0))
+            vmin, vmax = bounds[vid]
+            nval = (vmax - val) / (vmax - vmin) if v.get("direction") == "lower" else (val - vmin) / (vmax - vmin)
+            nval = max(0.0, min(1.0, nval))
+            norms[vid] = nval
+            bal += (max(0.0, w_map[vid]) / w_sum) * nval
+        enriched.append({"sol": s, "norms": norms, "balance": bal})
+
+    for i, a in enumerate(enriched):
+        dom = False
+        for j, b in enumerate(enriched):
+            if i == j:
+                continue
+            ge_all = all(b["norms"][str(v["id"])] >= a["norms"][str(v["id"])] - 1e-9 for v in variables)
+            gt_one = any(b["norms"][str(v["id"])] > a["norms"][str(v["id"])] + 1e-9 for v in variables)
+            if ge_all and gt_one:
+                dom = True
+                break
+        a["pareto_optimal"] = not dom
+
+    enriched.sort(key=lambda r: (-r["balance"], 0 if r["pareto_optimal"] else 1, -float(r["sol"].get("aggregate_score") or 0.0)))
+    best_id = str(enriched[0]["sol"]["solution_id"]) if enriched else ""
+    for r in enriched:
+        r["is_best"] = str(r["sol"]["solution_id"]) == best_id
+    return {"variables": variables, "bounds": bounds, "rows": enriched, "best_id": best_id}
+
+
+def _render_tradeoff_svg(
+    comp_id: str,
+    state: dict[str, Any],
+    x_var: str,
+    y_var: str,
+    lang: str,
+) -> str:
+    to_t = I18N[lang]["tradeoff"]
+    variables = state["variables"]
+    bounds = state["bounds"]
+    rows = state["rows"]
+    if not variables or not rows:
+        return ""
+
+    x_meta = next((v for v in variables if str(v["id"]) == x_var), variables[0])
+    y_meta = next((v for v in variables if str(v["id"]) == y_var), variables[min(1, len(variables) - 1)])
+    xv, yv = str(x_meta["id"]), str(y_meta["id"])
+    xmin, xmax = bounds[xv]
+    ymin, ymax = bounds[yv]
+
+    # Left scatter plot box: x in [58..438], y in [42..262]
+    sx0, sx1 = 58, 438
+    sy0, sy1 = 42, 262
+
+    def _px(val: float) -> int:
+        t = (val - xmin) / max(1e-12, xmax - xmin)
+        return _safe_coord(int(sx0 + max(0.0, min(1.0, t)) * (sx1 - sx0)))
+
+    def _py(val: float) -> int:
+        t = (val - ymin) / max(1e-12, ymax - ymin)
+        return _safe_coord(int(sy1 - max(0.0, min(1.0, t)) * (sy1 - sy0)))
+
+    pareto_pts = sorted(
+        [(_px(float(r["sol"]["metrics"][xv])), _py(float(r["sol"]["metrics"][yv]))) for r in rows if r["pareto_optimal"]],
+        key=lambda pt: pt[0],
+    )
+    pareto_line = (
+        f'<polyline points="{" ".join(f"{x},{y}" for x, y in pareto_pts)}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 3"/>'
+        if len(pareto_pts) >= 2
+        else ""
+    )
+
+    dots_svg = []
+    for idx, r in enumerate(rows):
+        s = r["sol"]
+        px = _px(float(s["metrics"][xv]))
+        py = _py(float(s["metrics"][yv]))
+        col = "#fbbf24" if r["is_best"] else ("#34d399" if r["pareto_optimal"] else "#64748b")
+        rad = 7 if r["is_best"] else (5 if r["pareto_optimal"] else 4)
+        ring = f'<circle cx="{px}" cy="{py}" r="11" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 2"/>' if r["is_best"] else ""
+        lbl = _trunc_svg_text(str(s.get("label") or s["solution_id"]), 16)
+        ly = _safe_coord(py - 10 if idx % 2 == 0 else py + 16)
+        dots_svg.append(
+            f'<g class="to-point" data-sol-id="{html.escape(str(s["solution_id"]))}">'
+            f'<title>{html.escape(str(s["label"]))} | {html.escape(str(s["method_id"]))}</title>'
+            f"{ring}"
+            f'<circle cx="{px}" cy="{py}" r="{rad}" fill="{col}" stroke="#080d18" stroke-width="1.5"/>'
+            f'<text x="{_safe_coord(px + 8)}" y="{ly}" fill="{col}" font-size="9.5" font-weight="700">{html.escape(lbl)}</text>'
+            f"</g>"
+        )
+
+    # Right parallel coordinates box: x in [506..924], y in [46..260]
+    px0, px1 = 506, 924
+    py_top, py_bot = 46, 260
+    n_vars = len(variables)
+    axis_xs = [
+        _safe_coord(int(px0 + (i / max(1, n_vars - 1)) * (px1 - px0)))
+        for i in range(n_vars)
+    ]
+
+    p_axes_svg = []
+    for i, v in enumerate(variables):
+        ax_x = axis_xs[i]
+        v_lbl = _trunc_svg_text(_loc(v.get("label"), lang, str(v["id"])), 14)
+        p_axes_svg.append(
+            f'<line x1="{ax_x}" y1="{py_top}" x2="{ax_x}" y2="{py_bot}" stroke="#334155" stroke-width="1.5"/>'
+            f'<text x="{ax_x}" y="{_safe_coord(py_bot + 18)}" text-anchor="middle" fill="#cbd5e1" font-size="9.2" font-weight="600">{html.escape(v_lbl)}</text>'
+            f'<text x="{ax_x}" y="{_safe_coord(py_top - 6)}" text-anchor="middle" fill="#94a3b8" font-size="8.5">{"↓" if v.get("direction") == "lower" else "↑"}</text>'
+        )
+
+    p_lines_svg = []
+    for r in reversed(rows):
+        s = r["sol"]
+        pts = []
+        for i, v in enumerate(variables):
+            nv = r["norms"][str(v["id"])]
+            py = _safe_coord(int(py_bot - nv * (py_bot - py_top)))
+            pts.append(f"{axis_xs[i]},{py}")
+        col = "#fbbf24" if r["is_best"] else ("#38bdf8" if r["pareto_optimal"] else "#475569")
+        sw = "2.8" if r["is_best"] else ("1.8" if r["pareto_optimal"] else "1.1")
+        op = "0.98" if r["is_best"] else ("0.78" if r["pareto_optimal"] else "0.42")
+        p_lines_svg.append(
+            f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-opacity="{op}"/>'
+        )
+
+    x_lbl = _trunc_svg_text(_loc(x_meta.get("label"), lang, xv), 24)
+    y_lbl = _trunc_svg_text(_loc(y_meta.get("label"), lang, yv), 24)
+
+    return f"""<svg class="tradeoff-svg" data-comp-id="{html.escape(comp_id)}" viewBox="0 0 960 310" role="img" aria-label="{html.escape(to_t['sectionTitle'])}">
+      <rect x="12" y="10" width="452" height="290" rx="10" fill="#080d18" stroke="#1e293b"/>
+      <text x="24" y="28" fill="#38bdf8" font-size="11" font-weight="700">{html.escape(to_t["scatterTitle"])}</text>
+      <line x1="{sx0}" y1="{sy1}" x2="{sx1}" y2="{sy1}" stroke="#475569" stroke-width="1.4"/>
+      <line x1="{sx0}" y1="{sy0}" x2="{sx0}" y2="{sy1}" stroke="#475569" stroke-width="1.4"/>
+      <text x="248" y="288" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">{html.escape(x_lbl)}</text>
+      <text x="26" y="152" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600" transform="rotate(-90 26 152)">{html.escape(y_lbl)}</text>
+      {pareto_line}
+      {"".join(dots_svg)}
+
+      <rect x="476" y="10" width="472" height="290" rx="10" fill="#080d18" stroke="#1e293b"/>
+      <text x="488" y="28" fill="#34d399" font-size="11" font-weight="700">{html.escape(to_t["parallelTitle"])}</text>
+      {"".join(p_axes_svg)}
+      {"".join(p_lines_svg)}
+    </svg>"""
+
+
+def _render_tradeoff_panel(item: dict[str, Any], lang: str) -> str:
+    """Render interactive multi-dimensional Trade-off panel inside Zone 2."""
+    to_t = I18N[lang]["tradeoff"]
+    iid = str(item["id"])
+    tm = (item.get("roadmap") or {}).get("tradeoff_model") or {}
+    variables = list(tm.get("subproblem_variables") or [])
+    solutions = list(tm.get("solutions") or [])
+    if not variables or not solutions:
+        return ""
+
+    data_tier = str(tm.get("data_tier") or "recorded_ledger_and_maze_edges")
+    tier_lbl = to_t["tierProofs"] if data_tier == "recorded_runs_and_proofs" else to_t["tierLedger"]
+    x_var = str(variables[0]["id"])
+    y_var = str(variables[min(1, len(variables) - 1)]["id"])
+
+    state = _compute_tradeoff_state(tm)
+    svg_html = _render_tradeoff_svg(iid, state, x_var, y_var, lang)
+
+    x_opts = "".join(
+        f'<option value="{html.escape(str(v["id"]))}"{" selected" if str(v["id"]) == x_var else ""}>{html.escape(_loc(v.get("label"), lang, str(v["id"])))}</option>'
+        for v in variables
+    )
+    y_opts = "".join(
+        f'<option value="{html.escape(str(v["id"]))}"{" selected" if str(v["id"]) == y_var else ""}>{html.escape(_loc(v.get("label"), lang, str(v["id"])))}</option>'
+        for v in variables
+    )
+
+    sliders_html = "".join(
+        f"""<label class="to-slider-item">
+          <span class="to-slider-lbl">{html.escape(_loc(v.get("label"), lang, str(v["id"])))}</span>
+          <input type="range" class="to-weight-slider" data-comp-id="{html.escape(iid)}" data-var-id="{html.escape(str(v["id"]))}" min="0" max="100" value="{int(round(float(v.get("default_weight", 0.25)) * 100))}" />
+          <span class="to-weight-val" data-weight-readout="{html.escape(str(v["id"]))}">{int(round(float(v.get("default_weight", 0.25)) * 100))}%</span>
+        </label>"""
+        for v in variables
+    )
+
+    methods_seen: list[str] = []
+    for s in solutions:
+        mid = str(s.get("method_id") or "")
+        if mid and mid not in methods_seen:
+            methods_seen.append(mid)
+    method_chips_html = "".join(
+        f'<button type="button" class="to-method-chip is-active" data-comp-id="{html.escape(iid)}" data-method-id="{html.escape(mid)}" aria-pressed="true">{html.escape(mid)}</button>'
+        for mid in methods_seen
+    )
+
+    rows_html = []
+    for r in state["rows"]:
+        s = r["sol"]
+        if r["is_best"]:
+            st_badge = f'<span class="to-badge to-best">{html.escape(to_t["optimalBadge"])}</span>'
+        elif r["pareto_optimal"]:
+            st_badge = f'<span class="to-badge to-pareto">{html.escape(to_t["paretoBadge"])}</span>'
+        else:
+            st_badge = f'<span class="to-badge to-dom">{html.escape(to_t["dominatedBadge"])}</span>'
+        m_pills = " · ".join(
+            f"{html.escape(str(v['id']))}={html.escape(_fmt_num((s.get('metrics') or {}).get(str(v['id'])), 4))}"
+            for v in variables[:4]
+        )
+        rows_html.append(
+            f"""<tr class="{'is-best-row' if r['is_best'] else ('is-pareto-row' if r['pareto_optimal'] else '')}" data-pareto-optimal="{'true' if r['pareto_optimal'] else 'false'}" data-is-best="{'true' if r['is_best'] else 'false'}">
+              <td><strong>{html.escape(str(s.get("label") or s["solution_id"]))}</strong><div class="to-metrics-mini">{m_pills}</div></td>
+              <td><code>{html.escape(str(s.get("method_id") or ""))}</code></td>
+              <td><strong>{r["balance"] * 100:.1f}%</strong></td>
+              <td>{st_badge}</td>
+              <td><code>{html.escape(str(s.get("source_ref") or ""))}</code></td>
+            </tr>"""
+        )
+
+    return f"""<div class="tradeoff-panel" id="tradeoff-{html.escape(iid)}" data-comp-id="{html.escape(iid)}" data-tier="{html.escape(data_tier)}">
+      <div class="to-head">
+        <div>
+          <h4>{html.escape(_loc(tm.get("title"), lang, to_t["sectionTitle"]))}</h4>
+          <span class="to-tier-pill">{html.escape(tier_lbl)}</span>
+        </div>
+        <button type="button" class="svg-ctrl-btn to-reset-weights" data-comp-id="{html.escape(iid)}">{html.escape(to_t["resetWeights"])}</button>
+      </div>
+      <div class="to-controls-grid">
+        <div class="to-axes-box">
+          <label>{html.escape(to_t["xAxis"])} <select class="to-axis-x" data-comp-id="{html.escape(iid)}">{x_opts}</select></label>
+          <label>{html.escape(to_t["yAxis"])} <select class="to-axis-y" data-comp-id="{html.escape(iid)}">{y_opts}</select></label>
+          <div class="to-methods-wrap">
+            <span class="rm-sub-lbl">{html.escape(to_t["methodsTitle"])}</span>
+            <div class="to-method-chips">{method_chips_html}</div>
+          </div>
+        </div>
+        <div class="to-sliders-box">
+          <div class="rm-sub-lbl">{html.escape(to_t["weightsTitle"])}</div>
+          <div class="to-sliders-grid">{sliders_html}</div>
+        </div>
+      </div>
+      <div class="to-svg-wrap" id="to-svg-wrap-{html.escape(iid)}">{svg_html}</div>
+      <div class="to-table-wrap">
+        <div class="rm-sub-lbl">{html.escape(to_t["paretoTitle"])}</div>
+        <table class="to-solution-table" id="to-table-{html.escape(iid)}">
+          <thead><tr><th>{html.escape(to_t["solutionCol"])}</th><th>{html.escape(to_t["methodCol"])}</th><th>{html.escape(to_t["balanceCol"])}</th><th>{html.escape(to_t["statusCol"])}</th><th>{html.escape(to_t["sourceCol"])}</th></tr></thead>
+          <tbody>{"".join(rows_html)}</tbody>
+        </table>
+      </div>
+    </div>"""
+
+
+def _render_u20x_section(lang: str = "zh") -> str:
+    ut = I18N[lang]["u20x"]
+    return f"""<section id="u20x-control-plane" class="portal-section">
+      <div class="portal-sec-head">
+        <div>
+          <h2 id="u20x-sec-title">{html.escape(ut["title"])}</h2>
+          <div class="sub" id="u20x-sec-sub">{html.escape(ut["subtitle"])}</div>
+        </div>
+        <span class="badge b-reg" id="u20x-mode-badge">{html.escape(ut["standaloneBadge"])}</span>
+      </div>
+      <div id="u20x-mount">
+        <div class="u20x-standalone-card" id="u20x-standalone-card">
+          <strong id="u20x-standalone-title">{html.escape(ut["standaloneTitle"])}</strong>
+          <p id="u20x-standalone-desc">{html.escape(ut["standaloneDesc"])}</p>
+        </div>
+      </div>
+    </section>"""
+
+
+def _render_tools_section(tools_manifest: dict[str, Any], lang: str = "zh") -> str:
+    tt = I18N[lang]["tools"]
+    platforms = tools_manifest.get("platforms") or {}
+    plat_cards: list[str] = []
+    for plat_key in ("linux", "mac", "windows"):
+        plat_obj = platforms.get(plat_key) or {}
+        plat_label = _loc(plat_obj.get("label"), lang, plat_key)
+        tools_list = plat_obj.get("tools") or []
+        tool_rows = []
+        for tool in tools_list:
+            cat_lbl = _loc(tool.get("category_label"), lang, str(tool.get("category") or ""))
+            notes_txt = _loc(tool.get("notes"), lang, "")
+            sha_short = str(tool.get("sha256_short") or "")
+            sha_txt = f"{sha_short}…" if sha_short else tt["shaVerified"]
+            tool_rows.append(
+                f"""<div class="tool-item-card" data-platform="{html.escape(plat_key)}" data-tool-id="{html.escape(str(tool.get("id") or ""))}">
+                  <div class="tool-item-top">
+                    <div>
+                      <strong>{html.escape(str(tool.get("name") or ""))}</strong>
+                      <span class="tool-ver-pill">{html.escape(str(tool.get("version") or ""))}</span>
+                    </div>
+                    <span class="tool-cat-pill">{html.escape(cat_lbl)}</span>
+                  </div>
+                  <div class="tool-meta">
+                    <span>{html.escape(tt["archLbl"])}: <code>{html.escape(str(tool.get("arch") or ""))}</code></span>
+                    <span>{html.escape(tt["sizeLbl"])}: <strong>{html.escape(str(tool.get("size_display") or ""))}</strong></span>
+                    <span>{html.escape(tt["shaLbl"])}: <code>{html.escape(sha_txt)}</code></span>
+                  </div>
+                  <p class="tool-notes">{html.escape(notes_txt)}</p>
+                  <div class="tool-actions">
+                    <a class="tool-dl-btn" href="{html.escape(str(tool.get("url") or ""))}" data-platform="{html.escape(plat_key)}" data-tool-id="{html.escape(str(tool.get("id") or ""))}" download>{html.escape(tt["downloadBtn"])} · {html.escape(str(tool.get("filename") or ""))}</a>
+                    <a class="tool-up-link" href="{html.escape(str(tool.get("upstream_url") or ""))}" target="_blank" rel="noopener">{html.escape(tt["upstreamLbl"])} ↗</a>
+                  </div>
+                </div>"""
+            )
+        plat_cards.append(
+            f"""<div class="tools-plat-col" data-platform="{html.escape(plat_key)}">
+              <div class="tools-plat-head">
+                <h3>{html.escape(plat_label)}</h3>
+                <span class="badge b-sub">{len(tools_list)} tools</span>
+              </div>
+              <div class="tools-plat-list">{"".join(tool_rows)}</div>
+            </div>"""
+        )
+
+    return f"""<section id="tools-downloads" class="portal-section">
+      <div class="portal-sec-head">
+        <div>
+          <h2 id="tools-sec-title">{html.escape(tt["title"])}</h2>
+          <div class="sub" id="tools-sec-sub">{html.escape(tt["subtitle"])}</div>
+        </div>
+        <span class="badge b-sub" id="tools-vpn-badge">{html.escape(tt["vpnFreeBadge"])}</span>
+      </div>
+      <div class="tools-grid" id="tools-grid">
+        {"".join(plat_cards)}
+      </div>
+    </section>"""
+
+
 def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
     t = I18N[lang]
+    zt = t["zones"]
     rm_t = t["roadmaps"]
     card_t = t["card"]
     wwh_t = t["wwh"]
@@ -2357,8 +3001,11 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
         <a href="#top" class="rm-top-link">{html.escape(rm_t["topShort"])}</a>
       </div>
 
-      <div class="fishbone-wrap">
-        {_render_bespoke_fishbone_stage(item, lang)}
+      <section class="board-zone zone-rules-problem" data-zone-index="1" data-zone-key="rules-and-problem" aria-label="{html.escape(zt['zone1'])}">
+        <div class="zone-head">
+          <span class="zone-badge z1">{html.escape(zt["zone1"])}</span>
+          <span class="zone-sub">{html.escape(zt["zone1Sub"])}</span>
+        </div>
         <div class="wwh-grid">
           <div class="wwh-box wwh-what">
             <div class="wwh-lbl">{html.escape(wwh_t["what"])}</div>
@@ -2373,64 +3020,78 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
             <p>{html.escape(str(wwh_map.get("how") or ""))}</p>
           </div>
         </div>
-      </div>
-
-      <div class="rm-blocks">
-        <section class="rm-block">
-          <h4>{html.escape(ctx_t["ctx1Title"])}</h4>
-          <div class="rm-sub-lbl">{html.escape(ctx_t["rules"])}</div>
-          <ul>{_render_list(ctx_map.get("rules") or [])}</ul>
-          <div class="rm-sub-lbl">{html.escape(ctx_t["tools"])}</div>
-          <ul>{_render_list(ctx_map.get("allowed_languages_tools") or [])}</ul>
-          <div class="rm-sub-lbl">{html.escape(ctx_t["hardLimits"])}</div>
-          <ul>{_render_list(ctx_map.get("hard_limits") or [])}</ul>
-          <div class="rm-sub-lbl">{html.escape(ctx_t["disallowed"])}</div>
-          <ul>{_render_list(ctx_map.get("disallowed") or [])}</ul>
-        </section>
-
-        <section class="rm-block">
-          <h4>{html.escape(ctx_t["ctx2Title"])}</h4>
-          <p class="rm-lead">{html.escape(str(ctx_map.get("meaning") or ""))}</p>
-          <div class="rm-sub-lbl">{html.escape(ctx_t["tested"])}</div>
-          <ul>{_render_list(ctx_map.get("tested_content") or [])}</ul>
-          <div class="rm-sub-lbl">{html.escape(ctx_t["tracks"])}</div>
-          <ul>{_render_list(ctx_map.get("subproblems_or_tracks") or [])}</ul>
-        </section>
-      </div>
-
-      <section class="rm-flow-section" id="flow-{iid}">
-        <div class="rm-flow-toolbar">
-          <div class="rm-flow-head">
-            <h4>{html.escape(rm_t["roadmapFlowTitle"])}</h4>
-            <div class="rm-legend">
-              <span class="rm-leg-grp"><strong>{html.escape(rm_t["legendTriedGroup"])}:</strong>
-                <span class="rm-leg-item"><i class="leg-dot st-active"></i>{html.escape(rm_t["legendTriedActive"])}</span>
-                <span class="rm-leg-item"><i class="leg-dot st-verified_advance"></i>{html.escape(rm_t["legendTriedVerified"])}</span>
-                <span class="rm-leg-item"><i class="leg-dot st-backtracked"></i>{html.escape(rm_t["legendTriedBacktracked"])}</span>
-                <span class="rm-leg-item"><i class="leg-dot st-pruned_dead_end"></i>{html.escape(rm_t["legendTriedPruned"])}</span>
-              </span>
-              <span class="rm-leg-grp"><strong>{html.escape(rm_t["legendUntriedGroup"])}:</strong>
-                <span class="rm-leg-item"><i class="leg-dot st-open"></i>{html.escape(rm_t["legendUntriedOpen"])}</span>
-              </span>
-            </div>
-          </div>
-          <button type="button" class="rm-toggle-all" data-comp-id="{iid}">{html.escape(rm_t["expandAll"])}</button>
+        <div class="rm-blocks">
+          <section class="rm-block">
+            <h4>{html.escape(ctx_t["ctx1Title"])}</h4>
+            <div class="rm-sub-lbl">{html.escape(ctx_t["rules"])}</div>
+            <ul>{_render_list(ctx_map.get("rules") or [])}</ul>
+            <div class="rm-sub-lbl">{html.escape(ctx_t["tools"])}</div>
+            <ul>{_render_list(ctx_map.get("allowed_languages_tools") or [])}</ul>
+            <div class="rm-sub-lbl">{html.escape(ctx_t["hardLimits"])}</div>
+            <ul>{_render_list(ctx_map.get("hard_limits") or [])}</ul>
+            <div class="rm-sub-lbl">{html.escape(ctx_t["disallowed"])}</div>
+            <ul>{_render_list(ctx_map.get("disallowed") or [])}</ul>
+          </section>
+          <section class="rm-block">
+            <h4>{html.escape(ctx_t["ctx2Title"])}</h4>
+            <p class="rm-lead">{html.escape(str(ctx_map.get("meaning") or ""))}</p>
+            <div class="rm-sub-lbl">{html.escape(ctx_t["tested"])}</div>
+            <ul>{_render_list(ctx_map.get("tested_content") or [])}</ul>
+            <div class="rm-sub-lbl">{html.escape(ctx_t["tracks"])}</div>
+            <ul>{_render_list(ctx_map.get("subproblems_or_tracks") or [])}</ul>
+          </section>
         </div>
-
-        <div class="rm-lanes">
-          <div class="rm-lane rm-lane-tried">
-            <div class="rm-lane-title">{html.escape(rm_t["triedLaneTitle"])} ({len(tried_nodes)})</div>
-            <div class="rm-track">{tried_html}</div>
-          </div>
-          <div class="rm-lane rm-lane-untried">
-            <div class="rm-lane-title">{html.escape(rm_t["untriedLaneTitle"])} ({len(untried_nodes)})</div>
-            <div class="rm-track rm-track-dashed">{untried_html}</div>
-          </div>
-        </div>
+        {_render_zone1_evidence(item, lang)}
       </section>
 
-      {_render_maze_section(item, lang)}
-      {_render_math_section(item["id"], nodes, math_list, lang)}
+      <section class="board-zone zone-route-tree" data-zone-index="2" data-zone-key="route-tree" aria-label="{html.escape(zt['zone2'])}">
+        <div class="zone-head">
+          <span class="zone-badge z2">{html.escape(zt["zone2"])}</span>
+          <span class="zone-sub">{html.escape(zt["zone2Sub"])}</span>
+        </div>
+        <div class="route-tree-wrap">
+          {_render_route_tree_stage(item, lang)}
+        </div>
+        <section class="rm-flow-section" id="flow-{iid}">
+          <div class="rm-flow-toolbar">
+            <div class="rm-flow-head">
+              <h4>{html.escape(rm_t["roadmapFlowTitle"])}</h4>
+              <div class="rm-legend">
+                <span class="rm-leg-grp"><strong>{html.escape(rm_t["legendTriedGroup"])}:</strong>
+                  <span class="rm-leg-item"><i class="leg-dot st-active"></i>{html.escape(rm_t["legendTriedActive"])}</span>
+                  <span class="rm-leg-item"><i class="leg-dot st-verified_advance"></i>{html.escape(rm_t["legendTriedVerified"])}</span>
+                  <span class="rm-leg-item"><i class="leg-dot st-backtracked"></i>{html.escape(rm_t["legendTriedBacktracked"])}</span>
+                  <span class="rm-leg-item"><i class="leg-dot st-pruned_dead_end"></i>{html.escape(rm_t["legendTriedPruned"])}</span>
+                </span>
+                <span class="rm-leg-grp"><strong>{html.escape(rm_t["legendUntriedGroup"])}:</strong>
+                  <span class="rm-leg-item"><i class="leg-dot st-open"></i>{html.escape(rm_t["legendUntriedOpen"])}</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" class="rm-toggle-all" data-comp-id="{iid}">{html.escape(rm_t["expandAll"])}</button>
+          </div>
+          <div class="rm-lanes">
+            <div class="rm-lane rm-lane-tried">
+              <div class="rm-lane-title">{html.escape(rm_t["triedLaneTitle"])} ({len(tried_nodes)})</div>
+              <div class="rm-track">{tried_html}</div>
+            </div>
+            <div class="rm-lane rm-lane-untried">
+              <div class="rm-lane-title">{html.escape(rm_t["untriedLaneTitle"])} ({len(untried_nodes)})</div>
+              <div class="rm-track rm-track-dashed">{untried_html}</div>
+            </div>
+          </div>
+        </section>
+        {_render_tradeoff_panel(item, lang)}
+        {_render_math_section(item["id"], nodes, math_list, lang)}
+      </section>
+
+      <section class="board-zone zone-state-machine" data-zone-index="3" data-zone-key="state-machine" aria-label="{html.escape(zt['zone3'])}">
+        <div class="zone-head">
+          <span class="zone-badge z3">{html.escape(zt["zone3"])}</span>
+          <span class="zone-sub">{html.escape(zt["zone3Sub"])}</span>
+        </div>
+        {_render_maze_section(item, lang)}
+      </section>
     </article>"""
 
 
@@ -2446,9 +3107,15 @@ def _safe_script_json(obj: Any) -> str:
     )
 
 
-def build_html(data: dict[str, Any]) -> str:
+def build_html(
+    data: dict[str, Any],
+    tools_manifest: dict[str, Any] | None = None,
+) -> str:
+    if tools_manifest is None:
+        tools_manifest = load_tools_manifest()
     items = data["items"]
     items_json = _safe_script_json(items)
+    tools_manifest_json = _safe_script_json(tools_manifest)
     status_labels_json = _safe_script_json(STATUS_LABELS)
     node_status_labels_json = _safe_script_json(NODE_STATUS_LABELS)
     feas_labels_json = _safe_script_json(FEASIBILITY_LABELS)
@@ -2461,6 +3128,8 @@ def build_html(data: dict[str, Any]) -> str:
     zh_rm = zh["roadmaps"]
     zh_dg = zh["diagram"]
     roadmaps_html = "\n".join(_render_roadmap_panel(it, lang="zh") for it in active_items)
+    u20x_html = _render_u20x_section("zh")
+    tools_html = _render_tools_section(tools_manifest, "zh")
     count_init = zh_rm["countTpl"].format(v=len(active_items), t=len(active_items))
 
     rendered_html = f"""<!doctype html>
@@ -2536,8 +3205,20 @@ def build_html(data: dict[str, Any]) -> str:
     .rm-top-link {{ font-size:12px; padding:5px 10px; border-radius:6px; background:#0f172a; color:var(--muted); text-decoration:none; border:1px solid var(--border); white-space:nowrap; }}
     .rm-top-link:hover {{ color:var(--text); border-color:var(--accent); }}
 
+    /* Strict 3-Zone Board Containers */
+    .board-zone {{ background:rgba(15,23,42,.48); border:1px solid #26354d; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
+    .board-zone.zone-rules-problem {{ border-left:4px solid var(--accent); }}
+    .board-zone.zone-route-tree {{ border-left:4px solid var(--ok); }}
+    .board-zone.zone-state-machine {{ border-left:4px solid var(--purple); }}
+    .zone-head {{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-bottom:1px solid #1e293b; padding-bottom:8px; min-width:0; }}
+    .zone-badge {{ font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:.02em; }}
+    .zone-badge.z1 {{ background:rgba(56,189,248,.16); color:#7dd3fc; border:1px solid rgba(56,189,248,.4); }}
+    .zone-badge.z2 {{ background:rgba(52,211,153,.16); color:#6ee7b7; border:1px solid rgba(52,211,153,.4); }}
+    .zone-badge.z3 {{ background:rgba(167,139,250,.16); color:#ddd6fe; border:1px solid rgba(167,139,250,.4); }}
+    .zone-sub {{ font-size:12px; color:var(--muted); overflow-wrap:anywhere; }}
+
     /* Interactive Zoom/Pan SVG Stage & Inspector Drawers */
-    .fishbone-wrap {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
+    .route-tree-wrap {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
     .svg-stage-wrap {{ background:#080d18; border:1px solid #1e293b; border-radius:11px; overflow:hidden; display:flex; flex-direction:column; min-width:0; max-width:100%; }}
     .svg-toolbar {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 12px; background:#0f172a; border-bottom:1px solid #1e293b; min-width:0; }}
     .svg-toolbar-title {{ font-size:12px; font-weight:700; color:#cbd5e1; overflow-wrap:anywhere; min-width:0; }}
@@ -2550,18 +3231,87 @@ def build_html(data: dict[str, Any]) -> str:
     .svg-viewport.is-panning {{ cursor:grabbing; user-select:none; }}
     .svg-canvas {{ width:100%; transform-origin:center center; transition:transform .12s ease-out; }}
     .svg-viewport.is-panning .svg-canvas {{ transition:none; }}
-    .fishbone-svg, .maze-fsm-svg {{ width:100%; max-width:100%; height:auto; display:block; }}
-    .fb-node, .fsm-node {{ cursor:pointer; outline:none; }}
-    .fb-node:hover .fb-card-bg, .fb-node.is-selected .fb-card-bg {{ stroke-width:2.8; filter:drop-shadow(0 0 8px rgba(56,189,248,.45)); }}
+    .route-tree-svg, .maze-fsm-svg, .tradeoff-svg {{ width:100%; max-width:100%; height:auto; display:block; }}
+    .rt-node, .fsm-node {{ cursor:pointer; outline:none; }}
+    .rt-node:hover .rt-card-bg, .rt-node.is-selected .rt-card-bg {{ stroke-width:2.8; filter:drop-shadow(0 0 8px rgba(56,189,248,.45)); }}
     .fsm-node:hover .fsm-box, .fsm-node.is-selected .fsm-box {{ stroke-width:3; filter:drop-shadow(0 0 8px rgba(52,211,153,.45)); }}
     .fsm-node.is-current .fsm-box {{ filter:drop-shadow(0 0 9px rgba(52,211,153,.42)); }}
 
-    .fb-inspector {{ border-top:1px solid #1e293b; background:#0c1424; padding:10px 14px; min-width:0; max-width:100%; }}
-    .fb-inspector-hint {{ font-size:12px; color:var(--muted); }}
-    .fb-insp-header {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #1e293b; }}
-    .fb-insp-title {{ font-size:14.5px; font-weight:700; color:var(--text); margin:4px 0 2px; overflow-wrap:anywhere; }}
-    .fb-insp-close {{ border:1px solid #334155; background:#111827; color:var(--muted); font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:6px; cursor:pointer; }}
-    .fb-insp-close:hover {{ color:var(--text); border-color:var(--accent); }}
+    .rt-inspector {{ border-top:1px solid #1e293b; background:#0c1424; padding:10px 14px; min-width:0; max-width:100%; }}
+    .rt-inspector-hint {{ font-size:12px; color:var(--muted); }}
+    .rt-insp-header {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #1e293b; }}
+    .rt-insp-title {{ font-size:14.5px; font-weight:700; color:var(--text); margin:4px 0 2px; overflow-wrap:anywhere; }}
+    .rt-insp-close {{ border:1px solid #334155; background:#111827; color:var(--muted); font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:6px; cursor:pointer; }}
+    .rt-insp-close:hover {{ color:var(--text); border-color:var(--accent); }}
+
+    /* R1 Traceability & Structured 4-Dimension Evidence */
+    .rt-trace-wrap, .z1-evidence-box {{ display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
+    .trace-block {{ display:flex; flex-direction:column; gap:6px; min-width:0; }}
+    .trace-dec-grid, .trace-ev-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); gap:9px; min-width:0; }}
+    .trace-dec-card, .trace-ev-card {{ background:#0b1220; border:1px solid #1e293b; border-radius:9px; padding:10px 11px; font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:5px; min-width:0; max-width:100%; overflow-wrap:anywhere; }}
+    .trace-dec-top, .trace-ev-head {{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }}
+    .trace-round-pill {{ font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(56,189,248,.14); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }}
+    .trace-act-pill {{ font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(52,211,153,.14); color:#6ee7b7; border:1px solid rgba(52,211,153,.35); }}
+    .trace-dim-lbl {{ font-size:11px; font-weight:700; color:var(--accent); }}
+    .trace-basis-pill {{ font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; background:rgba(167,139,250,.15); color:#ddd6fe; border:1px solid rgba(167,139,250,.35); }}
+    .trace-ev-claim {{ margin:0; font-size:12.2px; color:#f1f5f9; overflow-wrap:anywhere; }}
+    .trace-ev-meta, .trace-row {{ font-size:11.8px; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .trace-chips {{ display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; }}
+    .trace-doc-pill {{ font-size:11px; padding:2px 7px; border-radius:6px; background:#111827; border:1px solid #334155; color:#cbd5e1; }}
+
+    /* Interactive Multi-Dimensional Trade-off Panel */
+    .tradeoff-panel {{ background:#0b1220; border:1px solid #26354d; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
+    .to-head {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #1e293b; padding-bottom:8px; }}
+    .to-head h4 {{ margin:0 0 4px; font-size:14.5px; color:#fbbf24; overflow-wrap:anywhere; }}
+    .to-tier-pill {{ display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,.14); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }}
+    .to-controls-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:12px; min-width:0; }}
+    .to-axes-box, .to-sliders-box {{ background:#111827; border:1px solid #1e293b; border-radius:9px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; min-width:0; }}
+    .to-axes-box label {{ font-size:12px; color:#cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }}
+    .to-axes-box select {{ background:#0f172a; color:var(--text); border:1px solid #334155; border-radius:6px; padding:4px 8px; font-size:12px; max-width:100%; }}
+    .to-methods-wrap {{ display:flex; flex-direction:column; gap:5px; min-width:0; max-width:100%; }}
+    .to-method-chips {{ display:flex; flex-wrap:wrap; gap:6px; min-width:0; max-width:100%; }}
+    .to-method-chip {{ border:1px solid #334155; background:#0f172a; color:var(--muted); font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:999px; cursor:pointer; max-width:100%; white-space:normal; overflow-wrap:anywhere; word-break:break-word; text-align:left; }}
+    .to-method-chip.is-active {{ background:rgba(52,211,153,.15); color:#6ee7b7; border-color:rgba(52,211,153,.45); }}
+    .to-sliders-grid {{ display:flex; flex-direction:column; gap:7px; }}
+    .to-slider-item {{ display:grid; grid-template-columns:minmax(90px,1fr) minmax(80px,1.2fr) 44px; align-items:center; gap:8px; font-size:12px; color:#cbd5e1; min-width:0; }}
+    .to-slider-lbl {{ overflow-wrap:anywhere; }}
+    .to-weight-slider {{ width:100%; accent-color:var(--accent); cursor:pointer; }}
+    .to-weight-val {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; color:var(--accent); text-align:right; }}
+    .to-svg-wrap {{ background:#080d18; border:1px solid #1e293b; border-radius:10px; padding:8px; overflow:hidden; min-width:0; max-width:100%; }}
+    .to-table-wrap {{ overflow-x:auto; min-width:0; max-width:100%; }}
+    .to-solution-table {{ width:100%; border-collapse:collapse; font-size:12px; }}
+    .to-solution-table th, .to-solution-table td {{ text-align:left; padding:7px 9px; border-bottom:1px solid #1e293b; vertical-align:top; overflow-wrap:anywhere; }}
+    .to-solution-table th {{ color:var(--muted); font-size:11px; text-transform:uppercase; }}
+    .to-solution-table tr.is-best-row {{ background:rgba(251,191,36,.08); }}
+    .to-solution-table tr.is-pareto-row {{ background:rgba(52,211,153,.05); }}
+    .to-metrics-mini {{ font-size:11px; color:var(--muted); margin-top:2px; }}
+    .to-badge {{ font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; white-space:nowrap; }}
+    .to-best {{ background:rgba(251,191,36,.18); color:#fde68a; border:1px solid rgba(251,191,36,.45); }}
+    .to-pareto {{ background:rgba(52,211,153,.15); color:#6ee7b7; border:1px solid rgba(52,211,153,.4); }}
+    .to-dom {{ background:rgba(148,163,184,.12); color:#94a3b8; border:1px solid rgba(148,163,184,.3); }}
+
+    /* u20x Live Control Plane & 3-Platform Tool Downloads */
+    .portal-section {{ margin-top:34px; padding-top:24px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:14px; min-width:0; max-width:100%; }}
+    .portal-sec-head {{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }}
+    .portal-sec-head h2 {{ margin:0; font-size:19px; color:var(--text); overflow-wrap:anywhere; }}
+    .u20x-standalone-card {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:6px; min-width:0; max-width:100%; }}
+    .u20x-standalone-card p {{ margin:0; font-size:13px; color:var(--muted); overflow-wrap:anywhere; }}
+    #u20x-embed-frame {{ width:100%; height:560px; border:1px solid #334155; border-radius:12px; background:#080d18; }}
+    .tools-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; min-width:0; }}
+    .tools-plat-col {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
+    .tools-plat-head {{ display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #1e293b; padding-bottom:8px; }}
+    .tools-plat-head h3 {{ margin:0; font-size:15px; color:var(--text); }}
+    .tools-plat-list {{ display:flex; flex-direction:column; gap:10px; min-width:0; }}
+    .tool-item-card {{ background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:11px; display:flex; flex-direction:column; gap:6px; min-width:0; max-width:100%; }}
+    .tool-item-top {{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }}
+    .tool-ver-pill {{ font-size:11px; font-weight:700; color:var(--accent); margin-left:5px; }}
+    .tool-cat-pill {{ font-size:10.5px; padding:2px 7px; border-radius:999px; background:rgba(167,139,250,.14); color:#ddd6fe; border:1px solid rgba(167,139,250,.35); }}
+    .tool-meta {{ display:flex; flex-wrap:wrap; gap:6px 12px; font-size:11.5px; color:var(--muted); }}
+    .tool-notes {{ margin:0; font-size:12px; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .tool-actions {{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:2px; }}
+    .tool-dl-btn {{ font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; background:rgba(52,211,153,.14); color:#6ee7b7; border:1px solid rgba(52,211,153,.4); text-decoration:none; overflow-wrap:anywhere; max-width:100%; }}
+    .tool-dl-btn:hover {{ background:rgba(52,211,153,.24); }}
+    .tool-up-link {{ font-size:11.5px; color:var(--accent); text-decoration:none; }}
 
     .fsm-inspector {{ border-top:1px solid #1e293b; background:#0c1424; padding:12px 14px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
     .fsm-insp-head {{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; }}
@@ -2761,8 +3511,9 @@ def build_html(data: dict[str, Any]) -> str:
     @media (max-width:560px) {{
       header {{ padding:16px 14px; }}
       .wrap {{ padding:14px 12px 48px; }}
-      .roadmap-panel {{ padding:12px; }}
-      .rm-block, .rm-flow-section, .maze-panel, .math-panel {{ padding:12px; }}
+      .roadmap-panel, .board-zone {{ padding:12px; }}
+      .rm-block, .rm-flow-section, .maze-panel, .math-panel, .tradeoff-panel {{ padding:12px; }}
+      .to-slider-item {{ grid-template-columns:1fr; gap:4px; }}
     }}
   </style>
 </head>
@@ -2775,6 +3526,8 @@ def build_html(data: dict[str, Any]) -> str:
     <div class="hdr-right">
       <a class="hdr-nav-link" id="hdr-kb-index" href="./kb/index.html">{html.escape(zh["hdrKbIndex"])}</a>
       <a class="hdr-nav-link" id="hdr-kb-maze" href="./kb/{MAZE_TECH_SLUG}.html">{html.escape(zh["hdrKbMaze"])}</a>
+      <a class="hdr-nav-link" id="hdr-u20x" href="#u20x-control-plane">{html.escape(zh["hdrU20x"])}</a>
+      <a class="hdr-nav-link" id="hdr-tools" href="#tools-downloads">{html.escape(zh["hdrTools"])}</a>
       <div class="sub"><span id="hdr-sync-lbl">{html.escape(zh["lastSync"])}</span>: {updated_at}</div>
       <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
         <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
@@ -2810,6 +3563,9 @@ def build_html(data: dict[str, Any]) -> str:
         {roadmaps_html}
       </div>
     </section>
+
+    {u20x_html}
+    {tools_html}
   </div>
 
   <div id="diagram-lightbox" class="diagram-lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true">
@@ -2833,20 +3589,30 @@ def build_html(data: dict[str, Any]) -> str:
 
   <script>
     const ITEMS = {items_json};
+    const TOOLS_MANIFEST = {tools_manifest_json};
     const STATUS_LABELS = {status_labels_json};
     const NODE_STATUS_LABELS = {node_status_labels_json};
     const FEASIBILITY_LABELS = {feas_labels_json};
     const FEASIBILITY_SHORT = {feas_short_json};
     const I18N = {i18n_json};
     const MAZE_TECH_SLUG = "{MAZE_TECH_SLUG}";
+    const AXIS_COLORS = ["#38bdf8", "#34d399", "#a78bfa", "#fbbf24", "#22d3ee"];
 
     let currentLang = "zh";
     let renderedRoadmapsLang = "zh";
     let activeFilter = "all";
     const expandedNodes = new Set();
-    const selectedFishboneNode = new Map();
+    const selectedRouteNode = new Map();
     const selectedFsmState = new Map();
+    const tradeoffUiState = new Map();
     let lightboxContext = null;
+
+    function kbRelToHtmlName(relPath) {{
+      const s = String(relPath || "").trim();
+      const base = s.split("/").pop() || s.replaceAll("/", "_");
+      const stem = base.endsWith(".md") ? base.slice(0, -3) : base;
+      return (stem || "index") + ".html";
+    }}
 
     function esc(s) {{
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -2965,6 +3731,8 @@ def build_html(data: dict[str, Any]) -> str:
       document.getElementById("hdr-sub").textContent = t.headerSub;
       document.getElementById("hdr-kb-index").textContent = t.hdrKbIndex;
       document.getElementById("hdr-kb-maze").textContent = t.hdrKbMaze;
+      document.getElementById("hdr-u20x").textContent = t.hdrU20x;
+      document.getElementById("hdr-tools").textContent = t.hdrTools;
       document.getElementById("hdr-sync-lbl").textContent = t.lastSync;
       document.getElementById("lightbox-reset-btn").textContent = t.diagram.zoomReset;
       document.getElementById("lightbox-close").textContent = t.diagram.closeFullscreen;
@@ -2995,6 +3763,11 @@ def build_html(data: dict[str, Any]) -> str:
       document.getElementById("rm-sec-sub").textContent = t.roadmaps.sectionSub;
       document.getElementById("rm-back-top").textContent = t.roadmaps.backTop;
       document.getElementById("roadmaps-empty").textContent = t.roadmaps.empty;
+      document.getElementById("u20x-sec-title").textContent = t.u20x.title;
+      document.getElementById("u20x-sec-sub").textContent = t.u20x.subtitle;
+      document.getElementById("tools-sec-title").textContent = t.tools.title;
+      document.getElementById("tools-sec-sub").textContent = t.tools.subtitle;
+      document.getElementById("tools-vpn-badge").textContent = t.tools.vpnFreeBadge;
     }}
 
     function renderKpis() {{
@@ -3047,6 +3820,62 @@ def build_html(data: dict[str, Any]) -> str:
       }}).join("");
     }}
 
+    function renderNodeTraceabilityHtml(node, lang) {{
+      const tr = I18N[lang].trace;
+      const detT = I18N[lang].details;
+      const decisions = node.decisions || [];
+      const evEntries = node.evidence_entries || [];
+
+      const decHtml = decisions.length ? decisions.map(dec => {{
+        const kbLinks = (dec.kb_nodes || []).map(kbRel => {{
+          const relS = String(kbRel || "").trim();
+          const hname = kbRelToHtmlName(relS);
+          const relNoExt = relS.endsWith(".md") ? relS.slice(0, -3) : relS;
+          return `<a class="kb-link trace-kb-link" href="./kb/${{esc(hname)}}">${{esc(relS)}}</a><a class="kb-obs-link" href="${{esc(obsDeepLink(relNoExt))}}" title="Obsidian">↗</a>`;
+        }}).join("");
+        const docChips = (dec.analysis_docs || []).map(adoc => {{
+          const docS = String(adoc || "").trim();
+          if (docS.startsWith("dr:")) return `<span class="trace-doc-pill">DR: <code>${{esc(docS.slice(3))}}</code></span>`;
+          if (docS.endsWith(".md")) return `<a class="kb-link trace-doc-link" href="./kb/${{esc(kbRelToHtmlName(docS))}}">${{esc(docS)}}</a>`;
+          return `<span class="trace-doc-pill"><code>${{esc(docS)}}</code></span>`;
+        }}).join("");
+        return `<div class="trace-dec-card">
+          <div class="trace-dec-top">
+            <code>${{esc(dec.decision_id || "")}}</code>
+            <span class="trace-round-pill">${{esc(dec.round_id || "")}}</span>
+            <span class="trace-act-pill">${{esc(dec.decision || "")}}</span>
+          </div>
+          <div class="trace-row"><strong>${{esc(tr.step)}}:</strong> ${{esc(dec.step || "")}}</div>
+          <div class="trace-row"><strong>${{esc(tr.outcome)}}:</strong> ${{esc(dec.outcome || "")}}</div>
+          <div class="trace-row"><strong>${{esc(tr.rationale)}}:</strong> ${{esc(loc(dec.rationale, lang, ""))}}</div>
+          <div class="trace-row"><strong>${{esc(tr.sessionSource)}}:</strong> <code>${{esc(dec.session_id || "")}}</code> (${{esc(dec.source || "")}})</div>
+          <div class="trace-row trace-links-row"><strong>${{esc(tr.kbNodes)}}:</strong> <span class="trace-chips">${{kbLinks}}</span></div>
+          <div class="trace-row trace-links-row"><strong>${{esc(tr.analysisDocs)}}:</strong> <span class="trace-chips">${{docChips}}</span></div>
+        </div>`;
+      }}).join("") : `<div class="muted">${{esc(tr.noDecisions)}}</div>`;
+
+      const evHtml = evEntries.length ? `<div class="trace-block">
+        <div class="rm-sub-lbl">${{esc(tr.evidenceTitle)}}</div>
+        <div class="trace-ev-grid">${{evEntries.map(ev => `<div class="trace-ev-card">
+          <div class="trace-ev-head">
+            <span class="trace-dim-lbl">${{esc(detT[ev.dimension] || ev.dimension || "")}}</span>
+            <span class="trace-basis-pill">${{esc(ev.basis || "")}}</span>
+          </div>
+          <p class="trace-ev-claim">${{esc(ev.claim || "")}}</p>
+          <div class="trace-ev-meta"><strong>${{esc(tr.citation)}}:</strong> <code>${{esc(ev.citation || "")}}</code></div>
+          <div class="trace-ev-meta"><strong>${{esc(tr.derivation)}}:</strong> ${{esc(ev.derivation_or_empirical_link || "")}}</div>
+        </div>`).join("")}}</div>
+      </div>` : "";
+
+      return `<div class="rt-trace-wrap">
+        <div class="trace-block">
+          <div class="rm-sub-lbl">${{esc(tr.decisionsTitle)}}</div>
+          <div class="trace-dec-grid">${{decHtml}}</div>
+        </div>
+        ${{evHtml}}
+      </div>`;
+    }}
+
     function renderNodeDetailBodyInner(node, mathMap, lang) {{
       const detT = I18N[lang].details;
       const flLabels = FEASIBILITY_LABELS[lang];
@@ -3086,10 +3915,10 @@ def build_html(data: dict[str, Any]) -> str:
           </div>
         </div>` : "";
 
-      return `<dl class="rm-node-details">${{detailsHtml}}</dl>${{mathHtml}}`;
+      return `<dl class="rm-node-details">${{detailsHtml}}</dl>${{renderNodeTraceabilityHtml(node, lang)}}${{mathHtml}}`;
     }}
 
-    function renderFishboneInspectorContent(it, nodeId, lang) {{
+    function renderRouteTreeInspectorContent(it, nodeId, lang) {{
       const dt = I18N[lang].diagram;
       const rmT = I18N[lang].roadmaps;
       const nsLabels = NODE_STATUS_LABELS[lang];
@@ -3097,7 +3926,7 @@ def build_html(data: dict[str, Any]) -> str:
       const rm = it.roadmap;
       const nodes = rm.nodes || [];
       const node = nodes.find(n => String(n.id) === String(nodeId));
-      if (!node) return `<div class="fb-inspector-hint">${{esc(dt.fbHint)}}</div>`;
+      if (!node) return `<div class="rt-inspector-hint">${{esc(dt.rtHint)}}</div>`;
 
       const mathMap = Object.fromEntries((rm.math_explainers || []).map(m => [String(m.id || ""), m]));
       const st = String(node.status || "OPEN");
@@ -3106,7 +3935,7 @@ def build_html(data: dict[str, Any]) -> str:
       const vtag = loc(node.verdict_tag, lang, "");
 
       return `
-        <div class="fb-insp-header">
+        <div class="rt-insp-header">
           <div>
             <div class="rm-node-badges">
               <span class="rm-stage-badge">${{esc(rmT.stagePrefix)}} ${{esc(node.stage_order || 1)}}</span>
@@ -3115,147 +3944,143 @@ def build_html(data: dict[str, Any]) -> str:
               <span class="rm-feas-badge feas-${{esc(verdict.toLowerCase())}}">${{esc(flLabels[verdict] || verdict)}}</span>
               ${{vtag ? `<span class="rm-verdict-pill">${{esc(vtag)}}</span>` : ""}}
             </div>
-            <div class="fb-insp-title">${{esc(loc(node.title, lang, String(node.id)))}}</div>
+            <div class="rt-insp-title">${{esc(loc(node.title, lang, String(node.id)))}}</div>
             <div class="rm-node-summary">${{esc(loc(node.short_summary, lang, ""))}}</div>
           </div>
-          <button type="button" class="fb-insp-close" data-close-fb-insp="${{esc(it.id)}}">${{esc(dt.closeInspector)}}</button>
+          <button type="button" class="rt-insp-close" data-close-rt-insp="${{esc(it.id)}}">${{esc(dt.closeInspector)}}</button>
         </div>
         ${{renderNodeDetailBodyInner(node, mathMap, lang)}}
       `;
     }}
 
-    function renderFishboneSvg(it, lang) {{
+    function renderRouteTreeSvg(it, lang) {{
       const dt = I18N[lang].diagram;
       const nsLabels = NODE_STATUS_LABELS[lang];
       const fShort = FEASIBILITY_SHORT[lang];
       const rm = it.roadmap;
       const iid = it.id;
       const compName = itemField(it, "name", lang);
-      const spineMap = (rm.fishbone_spine && rm.fishbone_spine[lang]) || {{}};
-      const wwhMap = (rm.what_why_how_i18n && rm.what_why_how_i18n[lang]) || rm.what_why_how || {{}};
+      const nodes = rm.nodes || [];
+      const nodesById = Object.fromEntries(nodes.filter(n => n && n.id).map(n => [String(n.id), n]));
+      const rt = rm.route_tree || {{}};
+      let axes = rt.axes || [];
+      if (!axes.length) {{
+        axes = [{{
+          axis_id: "axis_how_primary",
+          discipline: "how_methodology",
+          label: {{ zh: "主线技术求解轴", en: "Primary Technical Axis" }},
+          target_subproblems: [],
+          node_ids: nodes.filter(n => n && n.id).map(n => String(n.id)),
+        }}];
+      }}
 
-      const spWhat = truncSvgText(spineMap.what || wwhMap.what || "WHAT", 22);
-      const spWhy = truncSvgText(spineMap.why || wwhMap.why || "WHY", 22);
-      const spFeas = truncSvgText(spineMap.feas || "S1 Gate", 22);
-      const spHow = truncSvgText(spineMap.how || wwhMap.how || "HOW", 22);
-      const spTarget = truncSvgText(spineMap.target || "#1 Goal", 22);
-
+      const probGroup = loc(rt.problem_group, lang, compName);
       const pubRank = itemField(it, "public_rank", lang);
       const pubScore = itemField(it, "public_score", lang);
-      const liveLine = pubRank
-        ? truncSvgText(`${{pubRank}} · ${{pubScore || ""}}`.replace(/ · $/, ""), 24)
-        : truncSvgText(`${{STATUS_LABELS[lang][it.status] || it.status}} (${{it.progress_pct || 0}}%)`, 24);
+      const liveBadge = pubRank
+        ? `${{pubRank}} · ${{pubScore || ""}}`.replace(/ · $/, "")
+        : `${{STATUS_LABELS[lang][it.status] || it.status}} (${{it.progress_pct || 0}}%)`;
 
-      const nodes = rm.nodes || [];
-      const triedNodes = nodes.filter(n => Boolean(n.tried)).sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
-      const untriedNodes = nodes.filter(n => !Boolean(n.tried)).sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
-      const twoTier = triedNodes.length >= 4;
-      const vh = safeCoord(twoTier ? 436 : 352);
-      const spineY = safeCoord(twoTier ? 228 : 172);
-      const lowerY = safeCoord(spineY + 52);
-      const pillY = safeCoord(spineY - 19);
-      const headY = safeCoord(spineY - 42);
-      const selNode = selectedFishboneNode.get(iid) || "";
+      const vw = 1160;
+      let curY = 78;
+      const axisLayouts = axes.map((ax, idx) => {{
+        const axNodes = (ax.node_ids || []).map(nid => nodesById[String(nid)]).filter(Boolean);
+        const rows = Math.max(1, Math.ceil(axNodes.length / 4));
+        const laneH = 20 + rows * 106;
+        const entry = {{ ax, idx, yTop: curY, axNodes, laneH }};
+        curY += laneH + 14;
+        return entry;
+      }});
+      const vh = safeCoord(Math.max(240, curY + 10));
+      const lastMidY = axisLayouts.length ? safeCoord(axisLayouts[axisLayouts.length - 1].yTop + 56) : 120;
+      const selNode = selectedRouteNode.get(iid) || "";
 
-      const pills = [
-        [36, "#38bdf8", dt.spineWhat, spWhat],
-        [258, "#a78bfa", dt.spineWhy, spWhy],
-        [480, "#fbbf24", dt.spineFeas, spFeas],
-        [702, "#34d399", dt.spineHow, spHow],
-      ].map(([px, col, lbl, val]) => {{
-        const cx = safeCoord(px + 102);
-        return `<g class="fb-spine-pill"><rect x="${{safeCoord(px)}}" y="${{pillY}}" width="204" height="38" rx="9" fill="#0b1220" stroke="${{col}}" stroke-width="1.6"/><text x="${{cx}}" y="${{safeCoord(pillY + 14)}}" text-anchor="middle" fill="${{col}}" font-size="9.5" font-weight="700">${{esc(lbl)}}</text><text x="${{cx}}" y="${{safeCoord(pillY + 29)}}" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">${{esc(val)}}</text></g>`;
-      }}).join("");
+      const parts = [
+        `<svg class="route-tree-svg is-dyn" data-comp-id="${{esc(iid)}}" data-tree-semantics="how-only" viewBox="0 0 ${{vw}} ${{vh}}" role="img" aria-label="${{esc(compName)}} Technical Route Tree">`,
+        `<g class="rt-root"><rect x="24" y="14" width="1112" height="50" rx="11" fill="#0d1b2a" stroke="#38bdf8" stroke-width="1.8"/><text x="40" y="32" fill="#38bdf8" font-size="10" font-weight="800">${{esc(dt.rtRootLbl)}}</text><text x="40" y="51" fill="#f8fafc" font-size="12.5" font-weight="800">${{esc(truncSvgText(probGroup, 72))}}</text><text x="1120" y="43" text-anchor="end" fill="#34d399" font-size="11" font-weight="700">${{esc(truncSvgText(liveBadge, 28))}}</text></g>`,
+        `<line x1="40" y1="64" x2="40" y2="${{lastMidY}}" stroke="#334155" stroke-width="2.5"/>`,
+      ];
 
-      function emitCard(nd, x, y, w, h, rx1, ry1, rx2, ry2, isUpper) {{
-        const nid = String(nd.id);
-        const st = String(nd.status || "OPEN").toUpperCase();
-        const verdict = nodeVerdictCode(nd);
-        const [sCol, fTint] = nodeStatusColors(st);
-        const fCol = feasColor(verdict);
-        const stg = nd.stage_order || 1;
-        const stLbl = nsLabels[st] || st;
-        const fLbl = fShort[verdict] || verdict;
-        const fullTitle = loc(nd.title, lang, nid);
-        const fullVtag = loc(nd.verdict_tag, lang, loc(nd.short_summary, lang, ""));
-        const maxU = Math.max(20, Math.floor((w - 24) / 6.3));
-        const shortTitle = truncSvgText(fullTitle, maxU);
-        const shortVtag = truncSvgText(fullVtag, maxU + 2);
-        const dash = isUpper ? "" : ' stroke-dasharray="5 3"';
-        const xs = safeCoord(x), ys = safeCoord(y), ws = safeCoord(w), hs = safeCoord(h);
-        const lx1 = safeCoord(rx1), ly1 = safeCoord(ry1), lx2 = safeCoord(rx2), ly2 = safeCoord(ry2);
-        const badgeTxt = truncSvgText(`S${{stg}} · ${{stLbl}}`, 18);
-        const selCls = selNode === nid ? " is-selected" : "";
-        return `<line class="fb-rib" x1="${{lx1}}" y1="${{ly1}}" x2="${{lx2}}" y2="${{ly2}}" stroke="${{sCol}}" stroke-width="2"${{dash}}/><circle cx="${{lx2}}" cy="${{ly2}}" r="3.5" fill="${{sCol}}"/><g class="fb-node status-${{esc(st)}} feas-${{esc(verdict)}}${{selCls}}" data-fb-node-id="${{esc(nid)}}" data-comp-id="${{esc(iid)}}" data-tried="${{isUpper ? "true" : "false"}}" tabindex="0" role="button" aria-label="${{esc(fullTitle)}} — ${{esc(fullVtag)}}"><title>${{esc(fullTitle)}} | ${{esc(fLbl)}} | ${{esc(fullVtag)}}</title><rect class="fb-card-bg" x="${{xs}}" y="${{ys}}" width="${{ws}}" height="${{hs}}" rx="10" fill="#0f172a" stroke="${{sCol}}" stroke-width="1.7"${{dash}}/><rect x="${{xs}}" y="${{ys}}" width="${{ws}}" height="22" rx="10" fill="${{fTint}}"/><text x="${{safeCoord(xs + 10)}}" y="${{safeCoord(ys + 15)}}" fill="${{sCol}}" font-size="10" font-weight="700">${{esc(badgeTxt)}}</text><text x="${{safeCoord(xs + ws - 10)}}" y="${{safeCoord(ys + 15)}}" text-anchor="end" fill="${{fCol}}" font-size="9.5" font-weight="800">[${{esc(fLbl)}}]</text><text x="${{safeCoord(xs + 10)}}" y="${{safeCoord(ys + 39)}}" fill="#f8fafc" font-size="11.5" font-weight="700">${{esc(shortTitle)}}</text><text x="${{safeCoord(xs + 10)}}" y="${{safeCoord(ys + 58)}}" fill="#cbd5e1" font-size="10.2">${{esc(shortVtag)}}</text></g>`;
-      }}
+      axisLayouts.forEach(({{ ax, idx, yTop, axNodes, laneH }}) => {{
+        const axId = String(ax.axis_id || `axis_${{idx}}`);
+        const axCol = AXIS_COLORS[idx % AXIS_COLORS.length];
+        const axLabel = loc(ax.label, lang, axId);
+        const disc = String(ax.discipline || "methodology");
+        const targets = (ax.target_subproblems || []).slice(0, 3).map(String).join(", ");
+        const midY = safeCoord(yTop + 54);
 
-      let upperHtml = "";
-      if (!twoTier) {{
-        const cw = triedNodes.length === 3 ? 276 : (triedNodes.length === 2 ? 360 : 420);
-        triedNodes.forEach((nd, idx) => {{
-          const cx = 36 + idx * (cw + 24);
-          const rx1 = cx + Math.floor(cw * 0.46);
-          upperHtml += emitCard(nd, cx, 26, cw, 72, rx1, 98, Math.min(900, rx1 + 36), pillY, true);
+        parts.push(
+          `<g class="rt-axis" data-axis-id="${{esc(axId)}}" data-axis-semantics="how">` +
+          `<rect x="52" y="${{safeCoord(yTop)}}" width="1084" height="${{safeCoord(laneH)}}" rx="12" fill="rgba(15,23,42,0.58)" stroke="${{axCol}}" stroke-opacity="0.32" stroke-width="1.2"/>` +
+          `<line x1="40" y1="${{midY}}" x2="64" y2="${{midY}}" stroke="${{axCol}}" stroke-width="2.2"/>` +
+          `<circle cx="40" cy="${{midY}}" r="4" fill="${{axCol}}"/>` +
+          `<rect x="64" y="${{safeCoord(yTop + 10)}}" width="206" height="88" rx="10" fill="#0b1220" stroke="${{axCol}}" stroke-width="1.7"/>` +
+          `<text x="74" y="${{safeCoord(yTop + 26)}}" fill="${{axCol}}" font-size="9.5" font-weight="800">${{esc(dt.rtHowTag)}} · ${{esc(truncSvgText(disc, 18))}}</text>` +
+          `<text x="74" y="${{safeCoord(yTop + 46)}}" fill="#f8fafc" font-size="11.2" font-weight="700">${{esc(truncSvgText(axLabel, 25))}}</text>` +
+          `<text x="74" y="${{safeCoord(yTop + 66)}}" fill="#94a3b8" font-size="9.5">${{esc(dt.rtTargetsLbl)}}: ${{esc(truncSvgText(targets || "—", 22))}}</text>` +
+          `<text x="74" y="${{safeCoord(yTop + 84)}}" fill="${{axCol}}" font-size="9.5" font-weight="600">${{axNodes.length}} nodes</text></g>`
+        );
+
+        axNodes.forEach((node, nIdx) => {{
+          const rowI = Math.floor(nIdx / 4);
+          const colI = nIdx % 4;
+          const cx = safeCoord(290 + colI * 212);
+          const cy = safeCoord(yTop + 10 + rowI * 106);
+          const cw = 196;
+          const ch = 90;
+          const nid = String(node.id);
+          const st = String(node.status || "OPEN").toUpperCase();
+          const verdict = nodeVerdictCode(node);
+          const [sCol, fTint] = nodeStatusColors(st);
+          const fCol = feasColor(verdict);
+          const stg = node.stage_order || 1;
+          const stLbl = nsLabels[st] || st;
+          const fLbl = fShort[verdict] || verdict;
+          const isTried = Boolean(node.tried);
+          const dash = isTried ? "" : ' stroke-dasharray="5 3"';
+          const fullTitle = loc(node.title, lang, nid);
+          const fullVtag = loc(node.verdict_tag, lang, loc(node.short_summary, lang, ""));
+          const shortTitle = truncSvgText(fullTitle, 25);
+          const shortVtag = truncSvgText(fullVtag, 26);
+          const badgeTxt = truncSvgText(`S${{stg}} · ${{stLbl}}`, 14);
+          const selCls = selNode === nid ? " is-selected" : "";
+
+          if (colI === 0 && rowI === 0) {{
+            parts.push(`<line x1="270" y1="${{midY}}" x2="${{cx}}" y2="${{safeCoord(cy + 44)}}" stroke="${{sCol}}" stroke-width="1.8"${{dash}}/>`);
+          }} else if (colI > 0) {{
+            const prevX = safeCoord(290 + (colI - 1) * 212 + cw);
+            const lineY = safeCoord(cy + 44);
+            parts.push(`<line x1="${{prevX}}" y1="${{lineY}}" x2="${{cx}}" y2="${{lineY}}" stroke="${{sCol}}" stroke-width="1.8"${{dash}}/>`);
+          }} else {{
+            parts.push(`<path d="M 270 ${{midY}} L 280 ${{midY}} L 280 ${{safeCoord(cy + 44)}} L ${{cx}} ${{safeCoord(cy + 44)}}" fill="none" stroke="${{sCol}}" stroke-width="1.8"${{dash}}/>`);
+          }}
+
+          parts.push(
+            `<g class="rt-node status-${{esc(st)}} feas-${{esc(verdict)}}${{selCls}}" data-rt-node-id="${{esc(nid)}}" data-comp-id="${{esc(iid)}}" data-axis-id="${{esc(axId)}}" data-tried="${{isTried ? "true" : "false"}}" tabindex="0" role="button" aria-label="${{esc(fullTitle)}} — ${{esc(fullVtag)}}">` +
+            `<title>${{esc(fullTitle)}} | ${{esc(fLbl)}} | ${{esc(fullVtag)}}</title>` +
+            `<rect class="rt-card-bg" x="${{cx}}" y="${{cy}}" width="${{cw}}" height="${{ch}}" rx="10" fill="#0f172a" stroke="${{sCol}}" stroke-width="1.7"${{dash}}/>` +
+            `<rect x="${{cx}}" y="${{cy}}" width="${{cw}}" height="22" rx="10" fill="${{fTint}}"/>` +
+            `<text x="${{safeCoord(cx + 8)}}" y="${{safeCoord(cy + 15)}}" fill="${{sCol}}" font-size="9.5" font-weight="700">${{esc(badgeTxt)}}</text>` +
+            `<text x="${{safeCoord(cx + cw - 8)}}" y="${{safeCoord(cy + 15)}}" text-anchor="end" fill="${{fCol}}" font-size="9" font-weight="800">[${{esc(fLbl)}}]</text>` +
+            `<text x="${{safeCoord(cx + 8)}}" y="${{safeCoord(cy + 41)}}" fill="#f8fafc" font-size="11" font-weight="700">${{esc(shortTitle)}}</text>` +
+            `<text x="${{safeCoord(cx + 8)}}" y="${{safeCoord(cy + 61)}}" fill="#cbd5e1" font-size="9.8">${{esc(shortVtag)}}</text>` +
+            `<text x="${{safeCoord(cx + 8)}}" y="${{safeCoord(cy + 79)}}" fill="${{axCol}}" font-size="9" font-weight="600">${{(node.decisions || []).length}} dec · ${{(node.evidence_entries || []).length}} ev</text></g>`
+          );
         }});
-      }} else {{
-        const topNodes = triedNodes.filter((_, i) => i % 2 === 0);
-        const midNodes = triedNodes.filter((_, i) => i % 2 === 1);
-        const topSlots = [36, 336, 636];
-        const midSlots = [196, 512, 804];
-        topNodes.forEach((nd, idx) => {{
-          const cx = topSlots[idx] ?? (36 + idx * 296);
-          const corr = idx === 0 ? 164 : (idx === 1 ? 488 : 816);
-          upperHtml += emitCard(nd, cx, 22, 272, 70, corr, 92, Math.min(906, corr + 18), pillY, true);
-        }});
-        midNodes.forEach((nd, idx) => {{
-          const cx = midSlots[idx] ?? (196 + idx * 308);
-          const rx1 = cx + Math.floor(276 * 0.48);
-          upperHtml += emitCard(nd, cx, 112, 276, 70, rx1, 182, Math.min(908, rx1 + 24), pillY, true);
-        }});
-      }}
+      }});
 
-      let lowerHtml = "";
-      if (untriedNodes.length > 0) {{
-        const uw = untriedNodes.length === 1 ? 360 : (untriedNodes.length === 2 ? 312 : 276);
-        const uStart = untriedNodes.length === 1 ? 248 : (untriedNodes.length === 2 ? 120 : 36);
-        const spineBot = safeCoord(pillY + 38);
-        untriedNodes.forEach((nd, idx) => {{
-          const cx = uStart + idx * (uw + 28);
-          const rx1 = cx + Math.floor(uw * 0.45);
-          lowerHtml += emitCard(nd, cx, lowerY, uw, 70, rx1, lowerY, Math.min(904, rx1 + 34), spineBot, false);
-        }});
-      }}
-
-      return `<svg class="fishbone-svg is-dyn" data-comp-id="${{esc(iid)}}" viewBox="0 0 1150 ${{vh}}" role="img" aria-label="${{esc(compName)}} Fishbone Roadmap">
-        <defs>
-          <linearGradient id="spine-${{esc(iid)}}" gradientUnits="userSpaceOnUse" x1="36" y1="${{spineY}}" x2="928" y2="${{spineY}}">
-            <stop offset="0%" stop-color="#38bdf8"/><stop offset="36%" stop-color="#a78bfa"/><stop offset="68%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#34d399"/>
-          </linearGradient>
-        </defs>
-        <text x="36" y="14" fill="#94a3b8" font-size="10.5" font-weight="600">${{esc(dt.fbUpperCaption)}}</text>
-        <text x="36" y="${{safeCoord(vh - 8)}}" fill="#7dd3fc" font-size="10.5" font-weight="600">${{esc(dt.fbLowerCaption)}}</text>
-        <line x1="36" y1="${{spineY}}" x2="926" y2="${{spineY}}" stroke="url(#spine-${{esc(iid)}})" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="924,${{safeCoord(spineY - 8)}} 942,${{spineY}} 924,${{safeCoord(spineY + 8)}}" fill="#34d399"/>
-        ${{pills}}
-        <g class="fb-head">
-          <rect x="944" y="${{headY}}" width="192" height="84" rx="14" fill="#0d1b2a" stroke="#34d399" stroke-width="2"/>
-          <text x="1040" y="${{safeCoord(headY + 22)}}" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800">${{esc(dt.headTarget)}}</text>
-          <text x="1040" y="${{safeCoord(headY + 45)}}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">${{esc(spTarget)}}</text>
-          <text x="1040" y="${{safeCoord(headY + 66)}}" text-anchor="middle" fill="#94a3b8" font-size="10">${{esc(liveLine)}}</text>
-        </g>
-        ${{upperHtml}}
-        ${{lowerHtml}}
-      </svg>`;
+      parts.push("</svg>");
+      return parts.join("");
     }}
 
-    function renderFishboneStage(it, lang) {{
+    function renderRouteTreeStage(it, lang) {{
       const dt = I18N[lang].diagram;
-      const nodes = it.roadmap.nodes || [];
-      const tr = nodes.filter(n => Boolean(n.tried)).length;
-      const un = nodes.length - tr;
-      const selNode = selectedFishboneNode.get(it.id) || "";
-      const title = dt.fbToolbarTpl.replace("{{tr}}", String(tr)).replace("{{un}}", String(un));
-      return `<div class="svg-stage-wrap fishbone-stage-wrap" data-stage-kind="fishbone" data-comp-id="${{esc(it.id)}}">
+      const rm = it.roadmap;
+      const nodes = rm.nodes || [];
+      const axes = (rm.route_tree && rm.route_tree.axes) ? rm.route_tree.axes : [{{}}];
+      const selNode = selectedRouteNode.get(it.id) || "";
+      const title = dt.rtToolbarTpl.replace("{{ax}}", String(axes.length)).replace("{{nd}}", String(nodes.length));
+      return `<div class="svg-stage-wrap rt-stage-wrap" data-stage-kind="route-tree" data-comp-id="${{esc(it.id)}}">
         <div class="svg-toolbar">
           <span class="svg-toolbar-title">${{esc(title)}}</span>
           <div class="svg-zoom-controls">
@@ -3267,12 +4092,276 @@ def build_html(data: dict[str, Any]) -> str:
           </div>
         </div>
         <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
-          <div class="svg-canvas">${{renderFishboneSvg(it, lang)}}</div>
+          <div class="svg-canvas">${{renderRouteTreeSvg(it, lang)}}</div>
         </div>
-        <div class="fb-inspector${{selNode ? " is-open" : ""}}" id="fb-inspector-${{esc(it.id)}}" data-comp-id="${{esc(it.id)}}" data-selected-node="${{esc(selNode)}}">
-          ${{renderFishboneInspectorContent(it, selNode, lang)}}
+        <div class="rt-inspector${{selNode ? " is-open" : ""}}" id="rt-inspector-${{esc(it.id)}}" data-comp-id="${{esc(it.id)}}" data-selected-node="${{esc(selNode)}}">
+          ${{renderRouteTreeInspectorContent(it, selNode, lang)}}
         </div>
       </div>`;
+    }}
+
+    function renderZone1Evidence(it, lang) {{
+      const tr = I18N[lang].trace;
+      const detT = I18N[lang].details;
+      const nodes = (it.roadmap && it.roadmap.nodes) || [];
+      const picked = [];
+      for (const nd of nodes) {{
+        for (const ev of (nd.evidence_entries || [])) {{
+          if (ev.dimension === "problem_analysis" || ev.dimension === "theoretical_bounds") picked.push(ev);
+        }}
+        if (picked.length >= 4) break;
+      }}
+      if (!picked.length) return "";
+      const cards = picked.slice(0, 4).map(ev => `<div class="trace-ev-card">
+        <div class="trace-ev-head">
+          <span class="trace-dim-lbl">${{esc(detT[ev.dimension] || ev.dimension || "")}}</span>
+          <span class="trace-basis-pill">${{esc(ev.basis || "")}}</span>
+        </div>
+        <p class="trace-ev-claim">${{esc(ev.claim || "")}}</p>
+        <div class="trace-ev-meta"><strong>${{esc(tr.citation)}}:</strong> <code>${{esc(ev.citation || "")}}</code></div>
+        <div class="trace-ev-meta"><strong>${{esc(tr.derivation)}}:</strong> ${{esc(ev.derivation_or_empirical_link || "")}}</div>
+      </div>`).join("");
+      return `<div class="z1-evidence-box"><div class="rm-sub-lbl">${{esc(tr.zone1EvidenceTitle)}}</div><div class="trace-ev-grid">${{cards}}</div></div>`;
+    }}
+
+    function getTradeoffUi(compId, tm) {{
+      let st = tradeoffUiState.get(compId);
+      const vars = (tm && tm.subproblem_variables) || [];
+      const sols = (tm && tm.solutions) || [];
+      if (!st) {{
+        const weights = {{}};
+        vars.forEach(v => {{ weights[String(v.id)] = Number(v.default_weight ?? 0.25); }});
+        const methods = new Set(sols.map(s => String(s.method_id || "")).filter(Boolean));
+        st = {{
+          xVar: vars[0] ? String(vars[0].id) : "",
+          yVar: vars[1] ? String(vars[1].id) : (vars[0] ? String(vars[0].id) : ""),
+          weights,
+          methods,
+        }};
+        tradeoffUiState.set(compId, st);
+      }}
+      return st;
+    }}
+
+    function computeTradeoffState(tm, ui) {{
+      const variables = (tm && tm.subproblem_variables) || [];
+      const allSols = (tm && tm.solutions) || [];
+      let sols = allSols.filter(s => ui.methods.has(String(s.method_id || "")));
+      if (!sols.length) sols = allSols;
+
+      const bounds = {{}};
+      variables.forEach(v => {{
+        const vid = String(v.id);
+        const vals = allSols.map(s => Number((s.metrics || {{}})[vid] ?? 0));
+        const vmin = Math.min(Number(v.min ?? (vals[0] ?? 0)), ...vals);
+        let vmax = Math.max(Number(v.max ?? (vals[0] ?? 1)), ...vals);
+        if (vmax - vmin < 1e-12) vmax = vmin + 1;
+        bounds[vid] = [vmin, vmax];
+      }});
+
+      let wMap = {{}};
+      let wSum = 0;
+      variables.forEach(v => {{
+        const vid = String(v.id);
+        const w = Math.max(0, Number(ui.weights[vid] ?? v.default_weight ?? 1));
+        wMap[vid] = w;
+        wSum += w;
+      }});
+      if (wSum <= 1e-12) {{
+        variables.forEach(v => {{ wMap[String(v.id)] = 1; }});
+        wSum = Math.max(1, variables.length);
+      }}
+
+      const rows = sols.map(s => {{
+        const norms = {{}};
+        let bal = 0;
+        variables.forEach(v => {{
+          const vid = String(v.id);
+          const val = Number((s.metrics || {{}})[vid] ?? 0);
+          const [vmin, vmax] = bounds[vid];
+          let nval = v.direction === "lower" ? (vmax - val) / (vmax - vmin) : (val - vmin) / (vmax - vmin);
+          nval = Math.max(0, Math.min(1, nval));
+          norms[vid] = nval;
+          bal += (wMap[vid] / wSum) * nval;
+        }});
+        return {{ sol: s, norms, balance: bal, pareto_optimal: true, is_best: false }};
+      }});
+
+      rows.forEach((a, i) => {{
+        let dom = false;
+        rows.forEach((b, j) => {{
+          if (i === j || dom) return;
+          const geAll = variables.every(v => b.norms[String(v.id)] >= a.norms[String(v.id)] - 1e-9);
+          const gtOne = variables.some(v => b.norms[String(v.id)] > a.norms[String(v.id)] + 1e-9);
+          if (geAll && gtOne) dom = true;
+        }});
+        a.pareto_optimal = !dom;
+      }});
+
+      rows.sort((a, b) => (b.balance - a.balance) || ((a.pareto_optimal ? 0 : 1) - (b.pareto_optimal ? 0 : 1)) || (Number(b.sol.aggregate_score || 0) - Number(a.sol.aggregate_score || 0)));
+      const bestId = rows[0] ? String(rows[0].sol.solution_id) : "";
+      rows.forEach(r => {{ r.is_best = String(r.sol.solution_id) === bestId; }});
+      return {{ variables, bounds, rows, bestId }};
+    }}
+
+    function renderTradeoffSvg(compId, state, xVar, yVar, lang) {{
+      const toT = I18N[lang].tradeoff;
+      const variables = state.variables;
+      const bounds = state.bounds;
+      const rows = state.rows;
+      if (!variables.length || !rows.length) return "";
+      const xMeta = variables.find(v => String(v.id) === xVar) || variables[0];
+      const yMeta = variables.find(v => String(v.id) === yVar) || variables[Math.min(1, variables.length - 1)];
+      const xv = String(xMeta.id), yv = String(yMeta.id);
+      const [xmin, xmax] = bounds[xv];
+      const [ymin, ymax] = bounds[yv];
+      const sx0 = 58, sx1 = 438, sy0 = 42, sy1 = 262;
+      const px = val => safeCoord(sx0 + Math.max(0, Math.min(1, (val - xmin) / Math.max(1e-12, xmax - xmin))) * (sx1 - sx0));
+      const py = val => safeCoord(sy1 - Math.max(0, Math.min(1, (val - ymin) / Math.max(1e-12, ymax - ymin))) * (sy1 - sy0));
+
+      const pPts = rows.filter(r => r.pareto_optimal).map(r => [px(Number(r.sol.metrics[xv])), py(Number(r.sol.metrics[yv]))]).sort((a, b) => a[0] - b[0]);
+      const pLine = pPts.length >= 2 ? `<polyline points="${{pPts.map(p => p[0] + "," + p[1]).join(" ")}}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 3"/>` : "";
+      const dotsSvg = rows.map((r, idx) => {{
+        const s = r.sol;
+        const x = px(Number(s.metrics[xv])), y = py(Number(s.metrics[yv]));
+        const col = r.is_best ? "#fbbf24" : (r.pareto_optimal ? "#34d399" : "#64748b");
+        const rad = r.is_best ? 7 : (r.pareto_optimal ? 5 : 4);
+        const ring = r.is_best ? `<circle cx="${{x}}" cy="${{y}}" r="11" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 2"/>` : "";
+        const lbl = truncSvgText(s.label || s.solution_id, 16);
+        const ly = safeCoord(idx % 2 === 0 ? y - 10 : y + 16);
+        return `<g class="to-point" data-sol-id="${{esc(s.solution_id)}}"><title>${{esc(s.label)}} | ${{esc(s.method_id)}}</title>${{ring}}<circle cx="${{x}}" cy="${{y}}" r="${{rad}}" fill="${{col}}" stroke="#080d18" stroke-width="1.5"/><text x="${{safeCoord(x + 8)}}" y="${{ly}}" fill="${{col}}" font-size="9.5" font-weight="700">${{esc(lbl)}}</text></g>`;
+      }}).join("");
+
+      const px0 = 506, px1 = 924, pyTop = 46, pyBot = 260;
+      const nVars = variables.length;
+      const axisXs = variables.map((_, i) => safeCoord(px0 + (i / Math.max(1, nVars - 1)) * (px1 - px0)));
+      const pAxes = variables.map((v, i) => {{
+        const axX = axisXs[i];
+        const vLbl = truncSvgText(loc(v.label, lang, String(v.id)), 14);
+        return `<line x1="${{axX}}" y1="${{pyTop}}" x2="${{axX}}" y2="${{pyBot}}" stroke="#334155" stroke-width="1.5"/><text x="${{axX}}" y="${{safeCoord(pyBot + 18)}}" text-anchor="middle" fill="#cbd5e1" font-size="9.2" font-weight="600">${{esc(vLbl)}}</text><text x="${{axX}}" y="${{safeCoord(pyTop - 6)}}" text-anchor="middle" fill="#94a3b8" font-size="8.5">${{v.direction === "lower" ? "↓" : "↑"}}</text>`;
+      }}).join("");
+      const pLines = [...rows].reverse().map(r => {{
+        const pts = variables.map((v, i) => `${{axisXs[i]}},${{safeCoord(pyBot - r.norms[String(v.id)] * (pyBot - pyTop))}}`).join(" ");
+        const col = r.is_best ? "#fbbf24" : (r.pareto_optimal ? "#38bdf8" : "#475569");
+        const sw = r.is_best ? "2.8" : (r.pareto_optimal ? "1.8" : "1.1");
+        const op = r.is_best ? "0.98" : (r.pareto_optimal ? "0.78" : "0.42");
+        return `<polyline points="${{pts}}" fill="none" stroke="${{col}}" stroke-width="${{sw}}" stroke-opacity="${{op}}"/>`;
+      }}).join("");
+
+      const xLbl = truncSvgText(loc(xMeta.label, lang, xv), 24);
+      const yLbl = truncSvgText(loc(yMeta.label, lang, yv), 24);
+      return `<svg class="tradeoff-svg is-dyn" data-comp-id="${{esc(compId)}}" viewBox="0 0 960 310" role="img" aria-label="${{esc(toT.sectionTitle)}}">` +
+        `<rect x="12" y="10" width="452" height="290" rx="10" fill="#080d18" stroke="#1e293b"/>` +
+        `<text x="24" y="28" fill="#38bdf8" font-size="11" font-weight="700">${{esc(toT.scatterTitle)}}</text>` +
+        `<line x1="${{sx0}}" y1="${{sy1}}" x2="${{sx1}}" y2="${{sy1}}" stroke="#475569" stroke-width="1.4"/><line x1="${{sx0}}" y1="${{sy0}}" x2="${{sx0}}" y2="${{sy1}}" stroke="#475569" stroke-width="1.4"/>` +
+        `<text x="248" y="288" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">${{esc(xLbl)}}</text>` +
+        `<text x="26" y="152" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600" transform="rotate(-90 26 152)">${{esc(yLbl)}}</text>` +
+        `${{pLine}}${{dotsSvg}}` +
+        `<rect x="476" y="10" width="472" height="290" rx="10" fill="#080d18" stroke="#1e293b"/>` +
+        `<text x="488" y="28" fill="#34d399" font-size="11" font-weight="700">${{esc(toT.parallelTitle)}}</text>${{pAxes}}${{pLines}}</svg>`;
+    }}
+
+    function renderTradeoffTableRows(state, lang) {{
+      const toT = I18N[lang].tradeoff;
+      const variables = state.variables;
+      return state.rows.map(r => {{
+        const s = r.sol;
+        const stBadge = r.is_best
+          ? `<span class="to-badge to-best">${{esc(toT.optimalBadge)}}</span>`
+          : (r.pareto_optimal ? `<span class="to-badge to-pareto">${{esc(toT.paretoBadge)}}</span>` : `<span class="to-badge to-dom">${{esc(toT.dominatedBadge)}}</span>`);
+        const mPills = variables.slice(0, 4).map(v => `${{esc(v.id)}}=${{esc(fmtNum((s.metrics || {{}})[v.id], 4))}}`).join(" · ");
+        const cls = r.is_best ? "is-best-row" : (r.pareto_optimal ? "is-pareto-row" : "");
+        return `<tr class="${{cls}}" data-pareto-optimal="${{r.pareto_optimal ? "true" : "false"}}" data-is-best="${{r.is_best ? "true" : "false"}}"><td><strong>${{esc(s.label || s.solution_id)}}</strong><div class="to-metrics-mini">${{mPills}}</div></td><td><code>${{esc(s.method_id || "")}}</code></td><td><strong>${{(r.balance * 100).toFixed(1)}}%</strong></td><td>${{stBadge}}</td><td><code>${{esc(s.source_ref || "")}}</code></td></tr>`;
+      }}).join("");
+    }}
+
+    function renderTradeoffPanel(it, lang) {{
+      const toT = I18N[lang].tradeoff;
+      const iid = String(it.id);
+      const tm = (it.roadmap && it.roadmap.tradeoff_model) || {{}};
+      const variables = tm.subproblem_variables || [];
+      const solutions = tm.solutions || [];
+      if (!variables.length || !solutions.length) return "";
+      const ui = getTradeoffUi(iid, tm);
+      const state = computeTradeoffState(tm, ui);
+      const dataTier = String(tm.data_tier || "recorded_ledger_and_maze_edges");
+      const tierLbl = dataTier === "recorded_runs_and_proofs" ? toT.tierProofs : toT.tierLedger;
+      const xOpts = variables.map(v => `<option value="${{esc(v.id)}}"${{String(v.id) === ui.xVar ? " selected" : ""}}>${{esc(loc(v.label, lang, String(v.id)))}}</option>`).join("");
+      const yOpts = variables.map(v => `<option value="${{esc(v.id)}}"${{String(v.id) === ui.yVar ? " selected" : ""}}>${{esc(loc(v.label, lang, String(v.id)))}}</option>`).join("");
+      const slidersHtml = variables.map(v => {{
+        const vid = String(v.id);
+        const pct = Math.round((ui.weights[vid] ?? Number(v.default_weight ?? 0.25)) * 100);
+        return `<label class="to-slider-item"><span class="to-slider-lbl">${{esc(loc(v.label, lang, vid))}}</span><input type="range" class="to-weight-slider" data-comp-id="${{esc(iid)}}" data-var-id="${{esc(vid)}}" min="0" max="100" value="${{pct}}" /><span class="to-weight-val" data-weight-readout="${{esc(vid)}}">${{pct}}%</span></label>`;
+      }}).join("");
+      const methodsSeen = [];
+      solutions.forEach(s => {{ const mid = String(s.method_id || ""); if (mid && !methodsSeen.includes(mid)) methodsSeen.push(mid); }});
+      const chipsHtml = methodsSeen.map(mid => {{
+        const on = ui.methods.has(mid);
+        return `<button type="button" class="to-method-chip${{on ? " is-active" : ""}}" data-comp-id="${{esc(iid)}}" data-method-id="${{esc(mid)}}" aria-pressed="${{on ? "true" : "false"}}">${{esc(mid)}}</button>`;
+      }}).join("");
+
+      return `<div class="tradeoff-panel" id="tradeoff-${{esc(iid)}}" data-comp-id="${{esc(iid)}}" data-tier="${{esc(dataTier)}}">` +
+        `<div class="to-head"><div><h4>${{esc(loc(tm.title, lang, toT.sectionTitle))}}</h4><span class="to-tier-pill">${{esc(tierLbl)}}</span></div>` +
+        `<button type="button" class="svg-ctrl-btn to-reset-weights" data-comp-id="${{esc(iid)}}">${{esc(toT.resetWeights)}}</button></div>` +
+        `<div class="to-controls-grid"><div class="to-axes-box"><label>${{esc(toT.xAxis)}} <select class="to-axis-x" data-comp-id="${{esc(iid)}}">${{xOpts}}</select></label>` +
+        `<label>${{esc(toT.yAxis)}} <select class="to-axis-y" data-comp-id="${{esc(iid)}}">${{yOpts}}</select></label>` +
+        `<div class="to-methods-wrap"><span class="rm-sub-lbl">${{esc(toT.methodsTitle)}}</span><div class="to-method-chips">${{chipsHtml}}</div></div></div>` +
+        `<div class="to-sliders-box"><div class="rm-sub-lbl">${{esc(toT.weightsTitle)}}</div><div class="to-sliders-grid">${{slidersHtml}}</div></div></div>` +
+        `<div class="to-svg-wrap" id="to-svg-wrap-${{esc(iid)}}">${{renderTradeoffSvg(iid, state, ui.xVar, ui.yVar, lang)}}</div>` +
+        `<div class="to-table-wrap"><div class="rm-sub-lbl">${{esc(toT.paretoTitle)}}</div>` +
+        `<table class="to-solution-table" id="to-table-${{esc(iid)}}"><thead><tr><th>${{esc(toT.solutionCol)}}</th><th>${{esc(toT.methodCol)}}</th><th>${{esc(toT.balanceCol)}}</th><th>${{esc(toT.statusCol)}}</th><th>${{esc(toT.sourceCol)}}</th></tr></thead>` +
+        `<tbody>${{renderTradeoffTableRows(state, lang)}}</tbody></table></div></div>`;
+    }}
+
+    function updateTradeoffPanel(compId) {{
+      const it = ITEMS.find(x => x.id === compId);
+      if (!it || !it.roadmap || !it.roadmap.tradeoff_model) return;
+      const tm = it.roadmap.tradeoff_model;
+      const ui = getTradeoffUi(compId, tm);
+      const state = computeTradeoffState(tm, ui);
+      const svgWrap = document.getElementById("to-svg-wrap-" + compId);
+      if (svgWrap) svgWrap.innerHTML = renderTradeoffSvg(compId, state, ui.xVar, ui.yVar, currentLang);
+      const tbl = document.getElementById("to-table-" + compId);
+      if (tbl && tbl.tBodies[0]) tbl.tBodies[0].innerHTML = renderTradeoffTableRows(state, currentLang);
+    }}
+
+    function mountU20xSection() {{
+      const ut = I18N[currentLang].u20x;
+      const isU20x = Boolean(document.querySelector('meta[name="u20x-origin"]')) || window.location.pathname.startsWith("/status-map");
+      const badge = document.getElementById("u20x-mode-badge");
+      const mount = document.getElementById("u20x-mount");
+      if (!mount || !badge) return;
+      if (isU20x) {{
+        badge.textContent = ut.embedBadge;
+        if (!document.getElementById("u20x-embed-frame")) {{
+          mount.innerHTML = `<iframe id="u20x-embed-frame" src="/?embed=1" title="u20x Live Control Plane"></iframe>`;
+        }}
+      }} else {{
+        badge.textContent = ut.standaloneBadge;
+        mount.innerHTML = `<div class="u20x-standalone-card" id="u20x-standalone-card"><strong id="u20x-standalone-title">${{esc(ut.standaloneTitle)}}</strong><p id="u20x-standalone-desc">${{esc(ut.standaloneDesc)}}</p></div>`;
+      }}
+    }}
+
+    function renderToolsSection() {{
+      const tt = I18N[currentLang].tools;
+      const grid = document.getElementById("tools-grid");
+      if (!grid) return;
+      const plats = (TOOLS_MANIFEST && TOOLS_MANIFEST.platforms) || {{}};
+      grid.innerHTML = ["linux", "mac", "windows"].map(platKey => {{
+        const pObj = plats[platKey] || {{}};
+        const pLbl = loc(pObj.label, currentLang, platKey);
+        const tools = pObj.tools || [];
+        const rows = tools.map(tool => {{
+          const shaTxt = tool.sha256_short ? `${{tool.sha256_short}}…` : tt.shaVerified;
+          return `<div class="tool-item-card" data-platform="${{esc(platKey)}}" data-tool-id="${{esc(tool.id)}}">` +
+            `<div class="tool-item-top"><div><strong>${{esc(tool.name)}}</strong><span class="tool-ver-pill">${{esc(tool.version)}}</span></div><span class="tool-cat-pill">${{esc(loc(tool.category_label, currentLang, tool.category || ""))}}</span></div>` +
+            `<div class="tool-meta"><span>${{esc(tt.archLbl)}}: <code>${{esc(tool.arch)}}</code></span><span>${{esc(tt.sizeLbl)}}: <strong>${{esc(tool.size_display)}}</strong></span><span>${{esc(tt.shaLbl)}}: <code>${{esc(shaTxt)}}</code></span></div>` +
+            `<p class="tool-notes">${{esc(loc(tool.notes, currentLang, ""))}}</p>` +
+            `<div class="tool-actions"><a class="tool-dl-btn" href="${{esc(tool.url)}}" data-platform="${{esc(platKey)}}" data-tool-id="${{esc(tool.id)}}" download>${{esc(tt.downloadBtn)}} · ${{esc(tool.filename)}}</a>` +
+            `<a class="tool-up-link" href="${{esc(tool.upstream_url)}}" target="_blank" rel="noopener">${{esc(tt.upstreamLbl)}} ↗</a></div></div>`;
+        }}).join("");
+        return `<div class="tools-plat-col" data-platform="${{esc(platKey)}}"><div class="tools-plat-head"><h3>${{esc(pLbl)}}</h3><span class="badge b-sub">${{tools.length}} tools</span></div><div class="tools-plat-list">${{rows}}</div></div>`;
+      }}).join("");
     }}
 
     function deriveLiveFsmState(maze) {{
@@ -3715,6 +4804,7 @@ def build_html(data: dict[str, Any]) -> str:
 
     function renderRoadmapPanel(it, lang) {{
       const t = I18N[lang];
+      const zt = t.zones;
       const rmT = t.roadmaps;
       const cardT = t.card;
       const wwhT = t.wwh;
@@ -3784,60 +4874,83 @@ def build_html(data: dict[str, Any]) -> str:
           </div>
           <a href="#top" class="rm-top-link">${{esc(rmT.topShort)}}</a>
         </div>
-        <div class="fishbone-wrap">
-          ${{renderFishboneStage(it, lang)}}
+
+        <section class="board-zone zone-rules-problem" data-zone-index="1" data-zone-key="rules-and-problem" aria-label="${{esc(zt.zone1)}}">
+          <div class="zone-head">
+            <span class="zone-badge z1">${{esc(zt.zone1)}}</span>
+            <span class="zone-sub">${{esc(zt.zone1Sub)}}</span>
+          </div>
           <div class="wwh-grid">
             <div class="wwh-box wwh-what"><div class="wwh-lbl">${{esc(wwhT.what)}}</div><p>${{esc(wwh.what || "")}}</p></div>
             <div class="wwh-box wwh-why"><div class="wwh-lbl">${{esc(wwhT.why)}}</div><p>${{esc(wwh.why || "")}}</p></div>
             <div class="wwh-box wwh-how"><div class="wwh-lbl">${{esc(wwhT.how)}}</div><p>${{esc(wwh.how || "")}}</p></div>
           </div>
-        </div>
-        <div class="rm-blocks">
-          <section class="rm-block">
-            <h4>${{esc(ctxT.ctx1Title)}}</h4>
-            <div class="rm-sub-lbl">${{esc(ctxT.rules)}}</div><ul>${{ul(ctx.rules)}}</ul>
-            <div class="rm-sub-lbl">${{esc(ctxT.tools)}}</div><ul>${{ul(ctx.allowed_languages_tools)}}</ul>
-            <div class="rm-sub-lbl">${{esc(ctxT.hardLimits)}}</div><ul>${{ul(ctx.hard_limits)}}</ul>
-            <div class="rm-sub-lbl">${{esc(ctxT.disallowed)}}</div><ul>${{ul(ctx.disallowed)}}</ul>
-          </section>
-          <section class="rm-block">
-            <h4>${{esc(ctxT.ctx2Title)}}</h4>
-            <p class="rm-lead">${{esc(ctx.meaning || "")}}</p>
-            <div class="rm-sub-lbl">${{esc(ctxT.tested)}}</div><ul>${{ul(ctx.tested_content)}}</ul>
-            <div class="rm-sub-lbl">${{esc(ctxT.tracks)}}</div><ul>${{ul(ctx.subproblems_or_tracks)}}</ul>
-          </section>
-        </div>
-        <section class="rm-flow-section" id="flow-${{esc(iid)}}">
-          <div class="rm-flow-toolbar">
-            <div class="rm-flow-head">
-              <h4>${{esc(rmT.roadmapFlowTitle)}}</h4>
-              <div class="rm-legend">
-                <span class="rm-leg-grp"><strong>${{esc(rmT.legendTriedGroup)}}:</strong>
-                  <span class="rm-leg-item"><i class="leg-dot st-active"></i>${{esc(rmT.legendTriedActive)}}</span>
-                  <span class="rm-leg-item"><i class="leg-dot st-verified_advance"></i>${{esc(rmT.legendTriedVerified)}}</span>
-                  <span class="rm-leg-item"><i class="leg-dot st-backtracked"></i>${{esc(rmT.legendTriedBacktracked)}}</span>
-                  <span class="rm-leg-item"><i class="leg-dot st-pruned_dead_end"></i>${{esc(rmT.legendTriedPruned)}}</span>
-                </span>
-                <span class="rm-leg-grp"><strong>${{esc(rmT.legendUntriedGroup)}}:</strong>
-                  <span class="rm-leg-item"><i class="leg-dot st-open"></i>${{esc(rmT.legendUntriedOpen)}}</span>
-                </span>
+          <div class="rm-blocks">
+            <section class="rm-block">
+              <h4>${{esc(ctxT.ctx1Title)}}</h4>
+              <div class="rm-sub-lbl">${{esc(ctxT.rules)}}</div><ul>${{ul(ctx.rules)}}</ul>
+              <div class="rm-sub-lbl">${{esc(ctxT.tools)}}</div><ul>${{ul(ctx.allowed_languages_tools)}}</ul>
+              <div class="rm-sub-lbl">${{esc(ctxT.hardLimits)}}</div><ul>${{ul(ctx.hard_limits)}}</ul>
+              <div class="rm-sub-lbl">${{esc(ctxT.disallowed)}}</div><ul>${{ul(ctx.disallowed)}}</ul>
+            </section>
+            <section class="rm-block">
+              <h4>${{esc(ctxT.ctx2Title)}}</h4>
+              <p class="rm-lead">${{esc(ctx.meaning || "")}}</p>
+              <div class="rm-sub-lbl">${{esc(ctxT.tested)}}</div><ul>${{ul(ctx.tested_content)}}</ul>
+              <div class="rm-sub-lbl">${{esc(ctxT.tracks)}}</div><ul>${{ul(ctx.subproblems_or_tracks)}}</ul>
+            </section>
+          </div>
+          ${{renderZone1Evidence(it, lang)}}
+        </section>
+
+        <section class="board-zone zone-route-tree" data-zone-index="2" data-zone-key="route-tree" aria-label="${{esc(zt.zone2)}}">
+          <div class="zone-head">
+            <span class="zone-badge z2">${{esc(zt.zone2)}}</span>
+            <span class="zone-sub">${{esc(zt.zone2Sub)}}</span>
+          </div>
+          <div class="route-tree-wrap">
+            ${{renderRouteTreeStage(it, lang)}}
+          </div>
+          <section class="rm-flow-section" id="flow-${{esc(iid)}}">
+            <div class="rm-flow-toolbar">
+              <div class="rm-flow-head">
+                <h4>${{esc(rmT.roadmapFlowTitle)}}</h4>
+                <div class="rm-legend">
+                  <span class="rm-leg-grp"><strong>${{esc(rmT.legendTriedGroup)}}:</strong>
+                    <span class="rm-leg-item"><i class="leg-dot st-active"></i>${{esc(rmT.legendTriedActive)}}</span>
+                    <span class="rm-leg-item"><i class="leg-dot st-verified_advance"></i>${{esc(rmT.legendTriedVerified)}}</span>
+                    <span class="rm-leg-item"><i class="leg-dot st-backtracked"></i>${{esc(rmT.legendTriedBacktracked)}}</span>
+                    <span class="rm-leg-item"><i class="leg-dot st-pruned_dead_end"></i>${{esc(rmT.legendTriedPruned)}}</span>
+                  </span>
+                  <span class="rm-leg-grp"><strong>${{esc(rmT.legendUntriedGroup)}}:</strong>
+                    <span class="rm-leg-item"><i class="leg-dot st-open"></i>${{esc(rmT.legendUntriedOpen)}}</span>
+                  </span>
+                </div>
+              </div>
+              <button type="button" class="rm-toggle-all" data-comp-id="${{esc(iid)}}">${{esc(toggleAllLbl)}}</button>
+            </div>
+            <div class="rm-lanes">
+              <div class="rm-lane rm-lane-tried">
+                <div class="rm-lane-title">${{esc(rmT.triedLaneTitle)}} (${{triedNodes.length}})</div>
+                <div class="rm-track">${{triedHtml}}</div>
+              </div>
+              <div class="rm-lane rm-lane-untried">
+                <div class="rm-lane-title">${{esc(rmT.untriedLaneTitle)}} (${{untriedNodes.length}})</div>
+                <div class="rm-track rm-track-dashed">${{untriedHtml}}</div>
               </div>
             </div>
-            <button type="button" class="rm-toggle-all" data-comp-id="${{esc(iid)}}">${{esc(toggleAllLbl)}}</button>
-          </div>
-          <div class="rm-lanes">
-            <div class="rm-lane rm-lane-tried">
-              <div class="rm-lane-title">${{esc(rmT.triedLaneTitle)}} (${{triedNodes.length}})</div>
-              <div class="rm-track">${{triedHtml}}</div>
-            </div>
-            <div class="rm-lane rm-lane-untried">
-              <div class="rm-lane-title">${{esc(rmT.untriedLaneTitle)}} (${{untriedNodes.length}})</div>
-              <div class="rm-track rm-track-dashed">${{untriedHtml}}</div>
-            </div>
-          </div>
+          </section>
+          ${{renderTradeoffPanel(it, lang)}}
+          ${{renderMathSection(iid, nodes, mathList, lang)}}
         </section>
-        ${{renderMazeSection(it, lang)}}
-        ${{renderMathSection(iid, nodes, mathList, lang)}}
+
+        <section class="board-zone zone-state-machine" data-zone-index="3" data-zone-key="state-machine" aria-label="${{esc(zt.zone3)}}">
+          <div class="zone-head">
+            <span class="zone-badge z3">${{esc(zt.zone3)}}</span>
+            <span class="zone-sub">${{esc(zt.zone3Sub)}}</span>
+          </div>
+          ${{renderMazeSection(it, lang)}}
+        </section>
       </article>`;
     }}
 
@@ -3871,22 +4984,22 @@ def build_html(data: dict[str, Any]) -> str:
       applyTransform(vp, ro, z, px, py);
     }}
 
-    function selectFishboneRoute(compId, nodeId, syncCardExpand = true) {{
+    function selectRouteTreeNode(compId, nodeId, syncCardExpand = true) {{
       const it = ITEMS.find(x => x.id === compId);
       if (!it) return;
-      selectedFishboneNode.set(compId, nodeId);
+      selectedRouteNode.set(compId, nodeId);
 
       // Update inline SVG highlight & inspector
       const panel = document.getElementById("roadmap-" + compId);
       if (panel) {{
-        panel.querySelectorAll(".fb-node").forEach(g => {{
-          g.classList.toggle("is-selected", g.dataset.fbNodeId === nodeId);
+        panel.querySelectorAll(".rt-node").forEach(g => {{
+          g.classList.toggle("is-selected", g.dataset.rtNodeId === nodeId);
         }});
-        const insp = document.getElementById("fb-inspector-" + compId);
+        const insp = document.getElementById("rt-inspector-" + compId);
         if (insp) {{
           insp.dataset.selectedNode = nodeId || "";
           insp.classList.toggle("is-open", Boolean(nodeId));
-          insp.innerHTML = renderFishboneInspectorContent(it, nodeId, currentLang);
+          insp.innerHTML = renderRouteTreeInspectorContent(it, nodeId, currentLang);
         }}
         if (syncCardExpand && nodeId) {{
           const toggle = panel.querySelector(`.rm-node-toggle[data-node-id="${{CSS.escape(nodeId)}}"]`);
@@ -3903,12 +5016,12 @@ def build_html(data: dict[str, Any]) -> str:
         }}
       }}
 
-      // Sync lightbox if currently viewing this fishbone
-      if (lightboxContext && lightboxContext.compId === compId && lightboxContext.kind === "fishbone") {{
-        document.querySelectorAll("#lightbox-canvas .fb-node").forEach(g => {{
-          g.classList.toggle("is-selected", g.dataset.fbNodeId === nodeId);
+      // Sync lightbox if currently viewing this route-tree
+      if (lightboxContext && lightboxContext.compId === compId && lightboxContext.kind === "route-tree") {{
+        document.querySelectorAll("#lightbox-canvas .rt-node").forEach(g => {{
+          g.classList.toggle("is-selected", g.dataset.rtNodeId === nodeId);
         }});
-        document.getElementById("lightbox-inspector").innerHTML = renderFishboneInspectorContent(it, nodeId, currentLang);
+        document.getElementById("lightbox-inspector").innerHTML = renderRouteTreeInspectorContent(it, nodeId, currentLang);
       }}
     }}
 
@@ -3949,11 +5062,11 @@ def build_html(data: dict[str, Any]) -> str:
       const lbRo = document.getElementById("lightbox-zoom-readout");
       const compName = itemField(it, "name", currentLang);
 
-      if (kind === "fishbone") {{
-        lbTitle.textContent = `🐟 ${{compName}}`;
-        lbCanvas.innerHTML = renderFishboneSvg(it, currentLang);
-        const selNode = selectedFishboneNode.get(compId) || ((it.roadmap.nodes && it.roadmap.nodes[0]) ? it.roadmap.nodes[0].id : "");
-        lbInsp.innerHTML = renderFishboneInspectorContent(it, selNode, currentLang);
+      if (kind === "route-tree") {{
+        lbTitle.textContent = `🌳 ${{compName}}`;
+        lbCanvas.innerHTML = renderRouteTreeSvg(it, currentLang);
+        const selNode = selectedRouteNode.get(compId) || ((it.roadmap.nodes && it.roadmap.nodes[0]) ? it.roadmap.nodes[0].id : "");
+        lbInsp.innerHTML = renderRouteTreeInspectorContent(it, selNode, currentLang);
       }} else {{
         lbTitle.textContent = `🧭 ${{compName}} — Fastest-Maze`;
         lbCanvas.innerHTML = renderMazeFsmSvg(it, currentLang);
@@ -4009,6 +5122,8 @@ def build_html(data: dict[str, Any]) -> str:
       renderKpis();
       renderGrid();
       renderRoadmaps(forceRebuild);
+      mountU20xSection();
+      renderToolsSection();
       if (lightboxContext) {{
         openLightbox(lightboxContext.compId, lightboxContext.kind);
       }}
@@ -4099,15 +5214,57 @@ def build_html(data: dict[str, Any]) -> str:
         return;
       }}
 
-      const closeFbBtn = ev.target.closest("[data-close-fb-insp]");
-      if (closeFbBtn) {{
-        selectFishboneRoute(closeFbBtn.dataset.closeFbInsp, "", false);
+      const closeRtBtn = ev.target.closest("[data-close-rt-insp]");
+      if (closeRtBtn) {{
+        selectRouteTreeNode(closeRtBtn.dataset.closeRtInsp, "", false);
         return;
       }}
 
-      const fbNode = ev.target.closest(".fb-node");
-      if (fbNode) {{
-        selectFishboneRoute(fbNode.dataset.compId, fbNode.dataset.fbNodeId, true);
+      const rtNode = ev.target.closest(".rt-node");
+      if (rtNode) {{
+        selectRouteTreeNode(rtNode.dataset.compId, rtNode.dataset.rtNodeId, true);
+        return;
+      }}
+
+      const methodChip = ev.target.closest(".to-method-chip");
+      if (methodChip) {{
+        const cid = methodChip.dataset.compId;
+        const mid = methodChip.dataset.methodId;
+        const it = ITEMS.find(x => x.id === cid);
+        if (!it || !it.roadmap || !it.roadmap.tradeoff_model) return;
+        const ui = getTradeoffUi(cid, it.roadmap.tradeoff_model);
+        if (ui.methods.has(mid) && ui.methods.size > 1) {{
+          ui.methods.delete(mid);
+        }} else {{
+          ui.methods.add(mid);
+        }}
+        methodChip.classList.toggle("is-active", ui.methods.has(mid));
+        methodChip.setAttribute("aria-pressed", ui.methods.has(mid) ? "true" : "false");
+        updateTradeoffPanel(cid);
+        return;
+      }}
+
+      const resetBtn = ev.target.closest(".to-reset-weights");
+      if (resetBtn) {{
+        const cid = resetBtn.dataset.compId;
+        const it = ITEMS.find(x => x.id === cid);
+        if (!it || !it.roadmap || !it.roadmap.tradeoff_model) return;
+        const tm = it.roadmap.tradeoff_model;
+        const ui = getTradeoffUi(cid, tm);
+        (tm.subproblem_variables || []).forEach(v => {{
+          const vid = String(v.id);
+          const defW = Number(v.default_weight ?? 0.25);
+          ui.weights[vid] = defW;
+          const panel = document.getElementById("tradeoff-" + cid);
+          if (panel) {{
+            const sl = panel.querySelector(`.to-weight-slider[data-var-id="${{CSS.escape(vid)}}"]`);
+            const ro = panel.querySelector(`[data-weight-readout="${{CSS.escape(vid)}}"]`);
+            const pct = Math.round(defW * 100);
+            if (sl) sl.value = String(pct);
+            if (ro) ro.textContent = pct + "%";
+          }}
+        }});
+        updateTradeoffPanel(cid);
         return;
       }}
 
@@ -4166,6 +5323,38 @@ def build_html(data: dict[str, Any]) -> str:
       }}
     }});
 
+    document.getElementById("roadmaps-list").addEventListener("input", ev => {{
+      const slider = ev.target.closest(".to-weight-slider");
+      if (!slider) return;
+      const cid = slider.dataset.compId;
+      const vid = slider.dataset.varId;
+      const it = ITEMS.find(x => x.id === cid);
+      if (!it || !it.roadmap || !it.roadmap.tradeoff_model) return;
+      const ui = getTradeoffUi(cid, it.roadmap.tradeoff_model);
+      const pct = Number(slider.value || 0);
+      ui.weights[vid] = pct / 100;
+      const panel = document.getElementById("tradeoff-" + cid);
+      if (panel) {{
+        const ro = panel.querySelector(`[data-weight-readout="${{CSS.escape(vid)}}"]`);
+        if (ro) ro.textContent = pct + "%";
+      }}
+      updateTradeoffPanel(cid);
+    }});
+
+    document.getElementById("roadmaps-list").addEventListener("change", ev => {{
+      const selX = ev.target.closest(".to-axis-x");
+      const selY = ev.target.closest(".to-axis-y");
+      const sel = selX || selY;
+      if (!sel) return;
+      const cid = sel.dataset.compId;
+      const it = ITEMS.find(x => x.id === cid);
+      if (!it || !it.roadmap || !it.roadmap.tradeoff_model) return;
+      const ui = getTradeoffUi(cid, it.roadmap.tradeoff_model);
+      if (selX) ui.xVar = sel.value;
+      if (selY) ui.yVar = sel.value;
+      updateTradeoffPanel(cid);
+    }});
+
     // Keyboard activation on SVG nodes & Escape close on Lightbox
     document.addEventListener("keydown", ev => {{
       if (ev.key === "Escape" && !document.getElementById("diagram-lightbox").hidden) {{
@@ -4173,10 +5362,10 @@ def build_html(data: dict[str, Any]) -> str:
         return;
       }}
       if (ev.key === "Enter" || ev.key === " ") {{
-        const fbNode = ev.target.closest && ev.target.closest(".fb-node");
-        if (fbNode) {{
+        const rtNode = ev.target.closest && ev.target.closest(".rt-node");
+        if (rtNode) {{
           ev.preventDefault();
-          selectFishboneRoute(fbNode.dataset.compId, fbNode.dataset.fbNodeId, true);
+          selectRouteTreeNode(rtNode.dataset.compId, rtNode.dataset.rtNodeId, true);
           return;
         }}
         const fsmNode = ev.target.closest && ev.target.closest(".fsm-node");
@@ -4208,14 +5397,14 @@ def build_html(data: dict[str, Any]) -> str:
         applyTransform(vp, ro, z, px, py);
         return;
       }}
-      const closeFbBtn = ev.target.closest("[data-close-fb-insp]");
-      if (closeFbBtn) {{
-        selectFishboneRoute(closeFbBtn.dataset.closeFbInsp, "", false);
+      const closeRtBtn = ev.target.closest("[data-close-rt-insp]");
+      if (closeRtBtn) {{
+        selectRouteTreeNode(closeRtBtn.dataset.closeRtInsp, "", false);
         return;
       }}
-      const fbNode = ev.target.closest(".fb-node");
-      if (fbNode) {{
-        selectFishboneRoute(fbNode.dataset.compId, fbNode.dataset.fbNodeId, true);
+      const rtNode = ev.target.closest(".rt-node");
+      if (rtNode) {{
+        selectRouteTreeNode(rtNode.dataset.compId, rtNode.dataset.rtNodeId, true);
         return;
       }}
       const fsmNode = ev.target.closest(".fsm-node");
@@ -4250,12 +5439,13 @@ def build_html(data: dict[str, Any]) -> str:
 
 def main() -> int:
     data = load_data()
+    tools_manifest = load_tools_manifest()
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     KB_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     readme_content = build_readme(data)
-    html_content = build_html(data)
+    html_content = build_html(data, tools_manifest=tools_manifest)
     kb_pages = build_kb_pages(data)
 
     README_PATH.write_text(readme_content, encoding="utf-8")

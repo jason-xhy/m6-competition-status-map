@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>双路径盲测自检器 + 合成规模压力门禁 + 官方交叉验证闭环 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Ftechniques%2FDual-Path-Blind-Self-Checker-And-Stress-Gate">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>双路径盲测自检器 + 合成规模压力门禁 + 官方交叉验证闭环</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (techniques/Dual-Path-Blind-Self-Checker-And-Stress-Gate.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> techniques</span><span class="kb-chip"><strong>Vault 路径:</strong> techniques/Dual-Path-Blind-Self-Checker-And-Stress-Gate.md</span><span class="kb-chip"><strong>状态:</strong> verified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-23</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>双路径盲测自检器 + 合成规模压力门禁 + 官方交叉验证闭环</h1>
+<div class="kb-callout kb-callout-abstract"><div class="kb-callout-title">一句话结论</div><div class=kb-callout-body>面向无公开校验器（如 FrontierOR Stage 2 100% unseen）与极小公开集陷阱，通过<strong>双路径独立自检合成 + 不可行变异体注入 + 真实量级合成压力门禁 + 官方提交自动交叉对账</strong>四重闭环，将盲测可行性对齐率推至 <code>100%</code> 并提前消灭隐藏规模超时悬崖。</div></div>
+<h2>核心架构组件</h2>
+<ol><li><strong>双路径盲测自检（<code>agent/self_checker.py</code>）</strong>：</li><li>Path 1（命令式逐约束校验）与 Path 2（独立声明式守恒/方程预言机）交叉验证，容差对齐官方 <code>1e-6</code>；</li><li>自动构造 5 类不可行变异体（越界、缺项、约束违背、自返弧/环路、目标值篡改），要求自检器达到 <code>100%</code> 拦截且 <code>0</code> 假阳性。</li><li><strong>三档合成压力门禁（<code>agent/stress_gen.py</code>）</strong>：</li><li>对 <code>tiny_public_only</code>（公开最大实例 <code>&lt;= 20 KB</code>）赛题自动生成 <code>medium / large / adversarial</code> 压力实例，在官方同款 Docker 容器内强制验证 <code>15s</code> 与 <code>60s</code> 双时限零超时、峰值 RSS <code>&lt;= 2.5 GB</code>、JSON 体积 <code>&lt;= 16 MB</code>。</li><li><strong>官方提交交叉验证与 AlphaOPT 反馈闭环（<code>agent/cross_validator.py</code>）</strong>：</li><li>自动拉取官方逐题/逐实例评分，与离线代理分、盲测自检率和历史官方基线对账；</li><li>自动标注 <code>scale_cliff</code>、<code>hidden_failure</code>、<code>verified_gain</code> 并持久化回写 <code>agent/data/experience_lib.json</code>。</li></ol>
+<h2>关联赛事与反模式</h2>
+<ul><li><a class="kb-wikilink" href="./frontieror-challenge.html">frontieror-challenge</a> · <span class="kb-wikilink-ref">Tiny-Public-Scale-Cliff-Trap</span> · <a class="kb-wikilink" href="./Py314-HiGHS-ORTools-SONAME-Collision.html">Py314-HiGHS-ORTools-SONAME-Collision</a></li></ul>
+    </article>
+  </main>
+</body>
+</html>

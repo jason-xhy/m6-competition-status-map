@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Playbook: Agent Harness / Verification &amp; Long-Horizon Benchmarks — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fplaybooks%2Fagent_harness">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Playbook: Agent Harness / Verification &amp; Long-Horizon Benchmarks</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (playbooks/agent_harness.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> playbooks</span><span class="kb-chip"><strong>Vault 路径:</strong> playbooks/agent_harness.md</span><span class="kb-chip"><strong>状态:</strong> verified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-23</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>题型 Playbook：Agent Harness / Verification &amp; Long-Horizon Benchmarks（智能体框架与验证评审赛）</h1>
+<blockquote>适用赛事示例：<code>Kaggle PLE ($400k)</code>、<code>Open Agentic Web ($10k)</code>、<code>Dark Factory Hackathon ($3.5k)</code>、<code>Zindi / ITU AI Agents for RAN (€30k)</code>、<code>ModelScope 2027 Track 4.3 (Long-Horizon RSI)</code>、<code>Twilio Voice AI ($30k)</code>。</blockquote>
+<h2>1. 往届冠军通用打法与核心原理</h2>
+<ol><li><strong>确定性验证器闭环（TIR + Falsification-Gated Harness）</strong>：对标 <code>AIMO 1/2</code>（Tool-Integrated Reasoning + Execution Filtering）与 <code>ARC Prize</code>，核心不是堆 Prompt，而是把 <strong>可执行的物理/规范/协议校验器</strong>（如 <code>ple_tools/</code> 的量纲/NEC/ASCE-7/ASHRAE、Ed25519+Merkle 链、子进程沙盒执行）直接作为 Agent 工具与出口门控。</li><li><strong>防空交付、防自劣化与 Fresh-Context 独立审计</strong>：长程 Agent 极易“嘴上宣称完成但产物为空/占位符/回归破坏”。用独立的 <strong>Fresh-Context Verifier</strong> 与 <strong>fail-closed 回归锚点套件</strong>（<code>forgetting_rate=0.0</code>）拦截。</li><li><strong>极严提交配额与效率并重</strong>：如 <code>Zindi ITU RAN</code> 严格限制 <code>1 次/天、总计 20 次</code>，且任务成功率相同时按 <strong>模拟次数 / 工具调用 / Token 数</strong> 排名！必须本地全仿真达平台期后再提交。</li></ol>
+<blockquote>关联跨赛技术卡与避坑红线：<a class="kb-wikilink" href="./Exact-First-Early-Exit-Two-Tier-Solver-Architecture.html">Exact-First-Early-Exit-Two-Tier-Solver-Architecture</a> · <a class="kb-wikilink" href="./Dual-Path-Blind-Self-Checker-And-Stress-Gate.html">Dual-Path-Blind-Self-Checker-And-Stress-Gate</a> · <span class="kb-wikilink-ref">Deep-Research-Falsification-Loop</span> · <span class="kb-wikilink-ref">Synthetic-Stress-Distribution-Mismatch-Trap</span> · <span class="kb-wikilink-ref">Tiny-Public-Scale-Cliff-Trap</span> · <a class="kb-wikilink" href="./Py314-HiGHS-ORTools-SONAME-Collision.html">Py314-HiGHS-ORTools-SONAME-Collision</a></blockquote>
+<h2>2. 可执行冠军检查单</h2>
+<ul><li>[ ] <strong>特征工程 / 表示学习（环境上下文与记忆结构化）</strong></li><li>结构化状态压缩：采用 latest-state-first 分页、关键证据预注入与结构化失败归因（如 <code>rsi_engine</code> 的 5 类工程失败模式），减少长上下文淹没。</li><li>可编译经验/规则蒸馏：将已验证修复沉淀为带版本号与来源溯源（provenance）的策略规则，避免每次从零踩坑。</li><li>工具契约清晰化：MCP/JSON-Schema 参数严格强类型、错误返回附带可操作修复提示（actionable feedback），降低 Agent 幻觉重试。</li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong></li><li><strong>多模型家族对比与协同</strong>：在评审型赛道（如 PLE Rubric 占比 <code>15/100</code> 的双模型家族对比表）显式对比不同基座家族（如 <code>Claude</code> vs <code>Gemini</code> vs <code>Qwen</code>）。</li><li><strong>角色分工</strong>：高推理模型负责 Spec/规划/Fresh-Context 审计；快/专模型负责工具调用/代码生成；确定性 Python/形式化求解器负责数学/物理/语法校验。</li><li><strong>辅助排序/路由（GBDT 三件套 + NN）</strong>：若有足够历史轨迹日志，可训练 <code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 预测“任务失败风险 / 工具选择 / 预算分配 / 早停阈值”，配合规则护栏做安全路由。</li><li>[ ] <strong>防泄漏 CV（物理隔离 Holdout 与回归锚点）</strong></li><li>严禁把 blind holdout 测试集挂入 Agent 运行容器（如 <code>ai-engineering-factory-holdout</code> 物理隔离原则）。</li><li>构造三分区基准（参考 <code>long-horizon-rsi-bench</code>）：<code>train_horizon</code>（开发迭代）+ <code>heldout_transfer</code>（泛化迁移）+ <code>regression_anchor</code>（零遗忘锚点）+ <strong>对抗捷径回滚探针</strong>（防 reward hacking）。</li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking（多策略融合与投票选择）</strong></li><li>允许多次采样的推理任务用 <strong>Execution-Filtered Majority / Best-of-N</strong>（只保留通过确定性验证器的候选解）。</li><li>多 Harness/多 Prompt 策略组合时，按各任务切片的验证通过率做 Greedy Portfolio 选型（类似 <code>OOF Hill-Climbing</code>），并在独立 heldout 集验证净增与成本。</li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong></li><li><strong>适用条件</strong>：对应 Agent 领域的 <strong>自举轨迹蒸馏 / SFT-GRPO 合成数据</strong>（仅限通过真实执行器/verifier 的成功轨迹）。</li><li><strong>防泄漏边界</strong>：必须严格剔除碰过 heldout 任务的轨迹，且每轮自改进（RSI）策略更新必须通过 <strong>fail-closed 回归门控</strong>（<code>new_pass &gt;= old_pass</code> 且 <code>forgetting_rate == 0.0</code>）。</li><li>[ ] <strong>对抗验证（Dev 任务 vs 隐藏未知任务分布）</strong></li><li>排查 Agent 是否过度依赖公开 dev 任务的硬编码路径、文件名或特例模板；用参数变异、环境扰动（空文件、缺字段、断网、工具报错）检验泛化鲁棒性。</li><li>[ ] <strong>阈值优化 / 概率校准（停止条件、超时与效率预算）</strong></li><li>优化 <code>FINISH</code> 遗漏门控（确认所有必交文件存在、非空、无 <code>TBD/TODO</code> 占位符、格式合法）。</li><li>设置单步/单任务 <strong>延迟、模拟次数、工具调用与 Token 硬预算</strong>（尤其对 <code>ITU RAN</code> tie-breaker 与 <code>Twilio Voice AI</code> 实时打断 barge-in 清空机制至关重要）。</li><li>[ ] <strong>CV-LB 相关性检查</strong></li><li>每次重大 Harness 改动先在 <strong>fresh clone + 官方隔离 Docker 评测器</strong>（如 <code>kit check</code>, <code>harness run --mode isolated</code>, <code>check_site.mjs</code>）跑通，确保本地得分与线上隐藏评测一致。</li><li>若是评审型赛道，对照官方 Rubric 逐项打分（代码可复现性、架构图、双模型对比、受控消融、Commit SHA 锁定、演示视频 <code>&lt;3 min</code>）。</li><li>[ ] <strong>私榜 Shake-Up 防护</strong></li><li><strong>回执与可审计性</strong>：保留完整未修改的会话/轨迹日志（如 <code>room.json</code>）、Merkle 链/Ed25519 回执（Open Agentic Web）与零秘钥泄露检查（<code>.env.example</code>）。</li><li><strong>零秘钥评测友好</strong>：为评审提供无 API Key 即可体验的 Demo Mode 或完整录屏/实操证据；确认所有公网链接可访问、Git Tag/40 位 SHA 与 Writeup 严格一致。</li></ul>
+<h2>3. <code>cforge</code> 命令衔接建议</h2>
+<pre data-lang="bash"><code># 1. 若有离线轨迹/任务评分表，可用 cforge 分析任务成功概率、失败风险路由或融合多策略得分
+cforge profile --data work/agent_runs --out work/profile.json
+cforge cv --data work/agent_runs --profile work/profile.json --strategy group --n-splits 5 --out work/folds.csv
+for m in linear lgbm xgb catboost; do
+  cforge train --data work/agent_runs --profile work/profile.json --folds work/folds.csv \
+    --model $m --metric accuracy --run-dir work/runs/risk_${m}
+done
+
+# 2. 对多套 Harness 策略/模型输出做 OOF 选择或概率校准（如成功预测置信度用于早停/升级强模型）
+cforge ensemble --runs work/runs/risk_lgbm,work/runs/risk_xgb,work/runs/risk_catboost \
+  --data work/agent_runs --profile work/profile.json --metric accuracy --method both --out-dir work/ens_risk
+cforge calibrate --oof work/ens_risk/oof.npy --test work/ens_risk/test_pred.npy \
+  --y work/y.npy --metric logloss --method platt --out-dir work/cal_risk
+
+# 3. 严格配额赛（如 Zindi ITU RAN: 1/天, 20 总计）提交前强制过 gate + 追踪归一化进展
+cforge gate --submission work/submission.csv --sample data/&lt;comp&gt;/sample_submission.csv \
+  --history work/iteration_history.jsonl --metric &lt;metric&gt; --remaining-subs 1 --out work/gate_report.json
+cforge score --ours &lt;pass_rate&gt; --champ &lt;champ_pass_rate&gt; --ref &lt;baseline_pass_rate&gt; --direction higher</code></pre>
+<h2>4. 距冠军差距压缩环</h2>
+<ol><li><strong>建立可复现离线全真评测</strong>：对照官方 Rubric/评测协议建 <code>train / heldout / regression_anchor</code> 套件并记录 baseline 得分与耗时/Token 账本。</li><li><strong>失败模式归因 Top-3</strong>：按“空交付 / 工具误用 / 物理公式错 / 上下文丢失 / 超时循环”归因，优先补确定性工具或前置门控（收益远大于改形容词 Prompt）。</li><li><strong>受控消融 + 双模型对比</strong>：每次只叠加一个机制（如 Fresh-Context Verifier / 失败归因记忆 / 效率早停），导出消融表与成本曲线。</li><li><strong>Fresh-Clone 端到端演练</strong>：在干净容器重跑全量检验 + 零秘钥检查 + 锁定 Commit SHA + <code>&lt;3 min</code> 高密度 Demo 视频后冻结提交。</li></ol>
+    </article>
+  </main>
+</body>
+</html>

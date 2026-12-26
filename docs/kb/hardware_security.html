@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Playbook: Hardware / EDA / Security Verification（硬件与 EDA 赛） — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fplaybooks%2Fhardware_security">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Playbook: Hardware / EDA / Security Verification（硬件与 EDA 赛）</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (playbooks/hardware_security.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> playbooks</span><span class="kb-chip"><strong>Vault 路径:</strong> playbooks/hardware_security.md</span><span class="kb-chip"><strong>状态:</strong> verified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-23</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>题型 Playbook：Hardware / EDA / Security Verification（硬件设计、EDA 与硬件安全赛）</h1>
+<blockquote>适用赛事示例：<code>IEEE HOST 2027 — GhostGate</code>（对标 Hack@DAC，2027-01-08 放题）、<code>嘉立创 EDA AI 生态热身赛</code>（<code>m6-eda-agent v1.0.0</code>）、<code>PCBWay 9th Project Design Contest</code>、<code>Tindie × PCBWay AI Hardware 2026</code>、<code>IEEE EBL 2027 ($535k)</code>、<code>IEEE IES GenAI 2027</code>。</blockquote>
+<h2>1. 往届冠军通用打法与核心原理</h2>
+<ol><li><strong>确定性规则/形式化工具链压倒纯 LLM 猜测</strong>：对标 <code>Hack@DAC</code> 冠军方法论——用 <strong>静态结构/CWE 扫描 + 自动 SVA 断言模板 + 仿真/形式化验证（<code>yosys</code> / <code>verilator</code> / <code>icarus-verilog</code> / <code>z3</code>）</strong> 构成证据闭环，做到 <strong>可验证、可复现、零误报</strong>。</li><li><strong>实物证据与测量数据决定评审上限</strong>：对于 PCBWay / Tindie / 嘉立创等硬件设计/生态赛，清晰实拍样机微距照、示波器/逻辑分析仪实测波形、脱敏 BOM 与电源效率表是压过“纯方案 PPT”的核心分水岭。</li><li><strong>IP 边界与数据安全自动化红线</strong>：任何公开提交必须经脚本拦截私有 <code>.epro2</code>/<code>.eprj2</code>/<code>.enet</code>、Gerber/钻孔文件、专有 RTL (<code>.sv</code>/<code>.vhd</code>)、本机路径与邮箱（如 <code>verify_ip_boundary.py</code>）。</li></ol>
+<h2>2. 可执行冠军检查单</h2>
+<ul><li>[ ] <strong>特征工程 / 表示学习（网表、RTL 与原理图结构化抽取）</strong></li><li>结构化网表图表示：解析 AST / 门级网表 / SCH-PCB 双边图，提取器件位号、封装、网络扇入/扇出、电源域交叉、复位/时钟域、寄存器权限位与未连线引脚隔离（<code>quarantinedNonDesignatorCount</code>）。</li><li>安全敏感特征：特权访问控制缺失、调试接口/JTAG 后门暴露、侧信道/毛刺敏感状态机、罕见激活触发器（硬件木马低翻转概率节点）。</li><li>EDA 制造前特征：封装匹配度、占位符拦截（<code>TBD</code>/<code>?</code>/<code>N/A</code>/<code>UNKNOWN</code>）、焊盘网络一致性与阻容值格式校验。</li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong></li><li><strong>确定性/形式化专用引擎（核心主干）</strong>：CWE 规则扫描器、SVA（SystemVerilog Assertions）属性模板库、<code>yosys</code> 综合检查、<code>verilator</code>/<code>iverilog</code> 仿真测试平台、<code>z3</code> SMT 可满足性/漏洞触发证明。</li><li><strong>AI / ML 辅助排序层（GBDT 三件套 + NN/LLM）</strong>：在漏洞候选池或 DRC 告警排序场景中，用 <code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 吃“AST/网表图特征 + 翻转率/扇入扇出 + 规则置信度”做误报过滤与优先级打分；用受门控的 LLM/BYOK 顾问生成自然语言整改建议与 SVA 草稿（最终必须过编译与仿真验证！）。</li><li>[ ] <strong>防泄漏 CV（跨设计/跨模块泛化验证）</strong></li><li>评估漏洞检测器/告警排序器时，<strong>必须按独立 IP 模块 / 芯片设计（<code>design_id</code>）做 GroupKFold</strong>，避免把同一设计中的变异木马同时切入训练与测试。</li><li>在开放赛事前建立已知 CWE / 合成木马回归集（如 GhostGate 的 5/5 基础测试）与干净良性设计负样本集，同时统计 <strong>Recall（检出率）与 FPR（误报率）</strong>。</li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking（多引擎告警融合）</strong></li><li>融合“静态规则引擎 + 翻转率/结构异常分 + SMT/形式化反例 + GBDT/GNN 风险分”；在 <code>GroupKFold</code> OOF 上用 <code>Hill-Climbing</code> 或 <code>Logistic/Ridge Stacking</code> 校准各检测器置信度权重，降低人工复核工作量。</li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong></li><li><strong>适用条件</strong>：未标注大型开源 RTL/网表库可用于预训练代码/网表表示或半监督异常检测。</li><li><strong>防泄漏边界</strong>：伪标签仅限仿真/形式化工具实际复现出违例的反例（<strong>oracle-verified labels</strong>），绝不允许将未验证的 LLM 猜测作为真值标签回灌训练。</li><li>[ ] <strong>对抗验证（合成基准 vs 真实竞赛芯片设计）</strong></li><li>检查测试用合成木马/人工漏洞是否在命名、注释、代码风格上过于明显（去除注释与混淆信号名测试！）；若简单启发式在去注释后崩塌，则改用结构/AST/数据流特征与形式化方法。</li><li>[ ] <strong>阈值优化 / 概率校准（Precision-Recall 与零误报门控）</strong></li><li>对 EDA Pre-Fab Audit 等开发者工具：把“误报噪声”视为头号杀手，隔离无位号符号与未连接引脚以压低 FPR。</li><li>对安全竞赛（如 GhostGate）：根据评分权重（真阳性加分 vs 误报扣分/人工审核成本）在 nested OOF 上优化报告置信度阈值，优先提交有 <strong>可复现 PoC / Testbench 波形证据</strong> 的高确定性发现。</li><li>[ ] <strong>CV-LB 相关性检查</strong></li><li>每次提交工具/报告前，在独立干净环境复跑完整回归测试与 <code>pytest</code>（如 <code>m6-eda-agent</code> 本地解析 + 无权限回退双路径测试），核验跨平台工具链版本一致。</li><li>评审型硬件赛对照往届获奖清单逐项核对：实拍图清晰度、示波器波形、BOM 完整性、功耗/面积/延迟实测表。</li><li>[ ] <strong>私榜 Shake-Up 防护</strong></li><li><strong>强制 IP 边界自动检查</strong>：打包前运行 <code>verify_ip_boundary.py</code> 确认 <code>0 violations</code>（无专有 RTL/Gerber/私有邮箱/本机绝对路径）。</li><li><strong>零云端强传与离线可用</strong>：工具优先本地只读解析、可选 BYOK 与离线验签许可，确保无网评测环境稳定运行。</li><li><strong>冻结发布分支与证据归档</strong>：审核期间冻结提交分支/Release Tag（如 <code>v1.0.0</code>），附可复现安装指南与演示视频。</li></ul>
+<h2>3. <code>cforge</code> 命令衔接建议</h2>
+<pre data-lang="bash"><code># 1. 对于硬件漏洞检测 / 告警误报过滤等可量化子任务（特征表：模块AST/网表/翻转率特征）
+cforge profile --data work/rtl_vuln_features --out work/profile.json
+cforge cv --data work/rtl_vuln_features --profile work/profile.json --strategy stratified_group --n-splits 5 --out work/folds.csv
+
+# 2. 训练 GBDT 三件套做误报抑制与高危漏洞排序
+for m in linear lgbm xgb catboost; do
+  cforge train --data work/rtl_vuln_features --profile work/profile.json --folds work/folds.csv \
+    --model $m --metric f1 --run-dir work/runs/vuln_${m}
+done
+
+# 3. 融合多检测器信号并做阈值校准（nested OOF 验证）
+cforge ensemble --runs work/runs/vuln_linear,work/runs/vuln_lgbm,work/runs/vuln_xgb,work/runs/vuln_catboost \
+  --data work/rtl_vuln_features --profile work/profile.json --metric f1 --method both --out-dir work/ens_vuln
+cforge calibrate --oof work/ens_vuln/oof.npy --test work/ens_vuln/test_pred.npy \
+  --y work/y.npy --metric f1 --method threshold --out-dir work/cal_vuln
+
+# 4. 计分赛门控与归一化差距跟踪（如 GhostGate）
+cforge gate --submission work/submission.csv --sample data/&lt;comp&gt;/sample_submission.csv \
+  --history work/iteration_history.jsonl --metric f1 --out work/gate_report.json
+cforge score --ours &lt;S_ours&gt; --champ &lt;S_champ&gt; --ref &lt;S_ref&gt; --direction higher</code></pre>
+<h2>4. 距冠军差距压缩环</h2>
+<ol><li><strong>工具链前置就绪</strong>：放题前备齐 <code>yosys / verilator / icarus-verilog / z3</code> 与基础 CWE/SVA 扫描库 + IP 边界检查脚本。</li><li><strong>去注释盲扫 + 形式化取证</strong>：先用结构扫描筛出 Top-K 嫌疑模块，再用 SVA/Z3/仿真产出 <strong>100% 可复现反例波形</strong>，绝不提交未经验证的推测。</li><li><strong>证据补强（硬件/生态评审赛）</strong>：在严守 IP 红线的前提下补齐实物微距照、示波器/LA 实测图、脱敏 BOM 与功耗效率表。</li><li><strong>干净环境验证 + 版本冻结</strong>：独立环境复跑全部单元测试与 IP 检查（<code>0 violations</code>）后冻结提交标签。</li></ol>
+    </article>
+  </main>
+</body>
+</html>

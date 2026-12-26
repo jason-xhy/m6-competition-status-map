@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>反模式：60s 紧预算下挤占核心 SA/ALNS 时间或混入高税率重邻域算子 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fanti-patterns%2FSA-ALNS-Budget-Theft-And-Heavy-Move-Tax">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>反模式：60s 紧预算下挤占核心 SA/ALNS 时间或混入高税率重邻域算子</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (anti-patterns/SA-ALNS-Budget-Theft-And-Heavy-Move-Tax.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> anti-patterns</span><span class="kb-chip"><strong>Vault 路径:</strong> anti-patterns/SA-ALNS-Budget-Theft-And-Heavy-Move-Tax.md</span><span class="kb-chip"><strong>状态:</strong> falsified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-23</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>反模式：60s 紧预算下挤占核心 SA/ALNS 时间或混入高税率重邻域算子</h1>
+<div class="kb-callout kb-callout-danger"><div class="kb-callout-title">触发指纹与避坑铁律</div><div class=kb-callout-body>在 <code>2 vCPU / 60s</code> 紧预算运筹优化求解器中：<br />1. <strong>严禁</strong>从已验证的高分 SA/ALNS 主循环中割让 <code>&gt;= 10s</code> 给未经验证的串行前置阶段（Pre-stage）；<br />2. <strong>严禁</strong>在高频微秒级 SA/ALNS 内环中直接混入高评估税率算子（如 <code>Swap(1,1)</code>、Windowed R&amp;R）而压低吞吐或破坏既有有效算子配比。</div></div>
+<h2>实证证伪证据（FrontierOR Round 11 &amp; Round 12）</h2>
+<ul><li><code>stocksim2026 r61</code>（<code>libstocksim_lr_dp.so</code>）：强行插入 <code>14s</code> C++17 1-node Polyak LR + 贪心修复前置阶段，挤占 PT SA 预算，致 <code>L4 = 10,000,917</code>（vs <code>r60 9,854,233</code>）、<code>L5 = 6,573,360</code>（vs <code>6,536,431</code>）<strong>Hard Kill</strong>。</li><li><code>wang2019_lmts r41</code>（<code>libwang_sa_engine_r41.so</code>）：在 <code>libwang_sa_engine</code> 内环混入 <code>1–2h</code> Windowed R&amp;R 与邻近 <code>2-opt</code>，压低 SA 吞吐并破坏 <code>split_a/split_b/merge_best/short_flat</code> 分布，致 <code>L3 = 87,028</code>（vs <code>r40 85,925</code>）、<code>L5 = 113,512</code>（vs <code>112,500</code>）<strong>Hard Kill</strong>。</li><li><code>cordeau2006 r28 / r29</code> 与 <code>nagy2015 r27</code>：在 ALNS VND 内混入 <code>Swap(1,1)</code>（即便剪枝至 Top-8 Shaw 邻居），仍拖慢单核迭代率，致 <code>cordeau L5 = 1006.74</code>（vs <code>r27 998.96</code>）、<code>nagy L5 = 10,065</code>（vs <code>r26 9,366</code>）<strong>Hard Kill</strong>。</li></ul>
+<h2>正确替代方案</h2>
+<ul><li><strong>Core-1 保底 + Core-2 异步并行</strong>：在 <code>--cpus 2</code> 下通过 GIL 释放的 <code>ctypes.CDLL</code> / <code>std::thread</code>，让 Core 1 完整保留既有最优 SA/ALNS 全预算，仅在 Core 2 运行正交全局求解器（如 HiGHS <code>threads=1, parallel=&quot;off&quot;</code> 骨架或多样化多起点），末尾取 <code>min(Core 1, Core 2)</code> 或合并路径池。</li><li><strong>后置单调抛光</strong>：耦合邻域搜索（如双品项联合 DP）仅在主 SA 结束后作单调改进抛光。</li></ul>
+    </article>
+  </main>
+</body>
+</html>

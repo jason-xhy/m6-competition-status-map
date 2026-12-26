@@ -771,3 +771,69 @@ def test_sync_feasibility_status_notes_and_fail_closed_validation(tmp_path: path
     bad = _run_sync(comp_file, dir_root)
     assert bad.returncode != 0
     assert comp_file.read_text(encoding="utf-8") == before
+
+
+def test_sync_decisions_jsonl_and_preserves_tradeoff_floats(tmp_path: pathlib.Path) -> None:
+    comp_file, dir_root, _ = _setup_temp_env(tmp_path, target_comp_id="frontieror-challenge")
+    # Inject a node + recorded tradeoff_model metric containing 0.1768 to verify non-mutation
+    data = json.loads(comp_file.read_text(encoding="utf-8"))
+    item = next(it for it in data["items"] if it["id"] == "frontieror-challenge")
+    item["roadmap"]["nodes"] = [
+        {
+            "id": "EDGE_ACTIVE",
+            "decisions": [],
+        }
+    ]
+    item["roadmap"]["tradeoff_model"] = {
+        "data_tier": "recorded_runs_and_proofs",
+        "subproblem_variables": [{"id": "score", "direction": "higher", "min": 0.0, "max": 1.0, "default_weight": 1.0}],
+        "solutions": [
+            {
+                "solution_id": "SOL_RECORDED",
+                "method_id": "EDGE_ACTIVE",
+                "label": "Recorded Run",
+                "metrics": {"score": 0.1768},
+                "aggregate_score": 0.1768,
+                "data_tier": "recorded_runs_and_proofs",
+                "source_ref": "runs/test_exact.json",
+            }
+        ],
+    }
+    comp_file.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    _write_director_fixture(dir_root, "frontieror", _base_maze())
+    dec_jsonl = dir_root / "competitions" / "frontieror" / "decisions.jsonl"
+    dec_jsonl.write_text(
+        json.dumps(
+            {
+                "decision_id": "DEC-frontieror-TEST-001",
+                "timestamp": "2026-12-26T12:00:00Z",
+                "competition_slug": "frontieror",
+                "round_id": "R99",
+                "step": "Verify decision merge",
+                "route_node_id": "EDGE_ACTIVE",
+                "decision": "KEEP_ACTIVE",
+                "outcome": "Verified from /Users/jason/run.json by ops@gmail.com",
+                "rationale": {"zh": "实测有效", "en": "Verified gain"},
+                "session_id": "sess-test-99",
+                "source": "antigravity",
+                "kb_nodes": ["competitions/frontieror-challenge.md"],
+                "analysis_docs": ["dr:FrontierOR_DR_R31_CrossVerification_20261226.md"],
+            },
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    res = _run_sync(comp_file, dir_root)
+    assert res.returncode == 0, res.stderr
+    synced = _get_item(comp_file, "frontieror-challenge")
+    # Tradeoff numeric precision preserved verbatim
+    assert synced["roadmap"]["tradeoff_model"]["solutions"][0]["metrics"]["score"] == 0.1768
+    # Decisions merged and sanitized
+    decs = synced["roadmap"]["nodes"][0]["decisions"]
+    assert len(decs) == 1
+    assert decs[0]["decision_id"] == "DEC-frontieror-TEST-001"
+    assert "/Users/" not in decs[0]["outcome"]
+    assert "@gmail.com" not in decs[0]["outcome"]

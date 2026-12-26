@@ -41,11 +41,31 @@ REPO_PATH_RE = re.compile(r"/Users/[^\s\"'<>)}\]]*?/m6-competition-status-map/")
 USERS_PATH_RE = re.compile(r"/Users/[^\s\"'<>)}\]]*")
 
 
+GMAIL_RE = re.compile(r"[\w.+-]+@gmail\.com", re.IGNORECASE)
+
+
 def sanitize_string(text: str) -> str:
     """Strip local /Users/ paths from copied strings; other forbidden tokens fail closed."""
     out = REPO_PATH_RE.sub("", text)
     out = USERS_PATH_RE.sub("[REDACTED_PATH]", out)
     return out
+
+
+def sanitize_strings_only(val: Any, *, strip_email: bool = False) -> Any:
+    """Recursively sanitize strings without mutating recorded float metrics."""
+    if isinstance(val, str):
+        out = sanitize_string(val)
+        if strip_email:
+            out = GMAIL_RE.sub("[REDACTED_EMAIL]", out)
+        return out
+    if isinstance(val, list):
+        return [sanitize_strings_only(item, strip_email=strip_email) for item in val]
+    if isinstance(val, dict):
+        return {
+            (sanitize_string(k) if isinstance(k, str) else k): sanitize_strings_only(v, strip_email=strip_email)
+            for k, v in val.items()
+        }
+    return val
 
 
 def _float_formats_clean(val: float) -> bool:
@@ -107,7 +127,14 @@ def find_forbidden_tokens(val: Any, path: str = "$") -> list[str]:
 def assert_clean_payload(val: Any, label: str = "payload") -> None:
     """Fail closed if any forbidden token survives sanitization or serialization."""
     violations = find_forbidden_tokens(val, path=label)
-    serialized = json.dumps(val, ensure_ascii=False)
+    # Exclude recorded tradeoff_model numeric floats from substring '176'/'186' check while still
+    # validating all strings inside tradeoff_model (already checked by find_forbidden_tokens above).
+    stripped = copy.deepcopy(val)
+    if isinstance(stripped, dict) and isinstance(stripped.get("items"), list):
+        for it in stripped["items"]:
+            if isinstance(it, dict) and isinstance(it.get("roadmap"), dict):
+                it["roadmap"].pop("tradeoff_model", None)
+    serialized = json.dumps(stripped, ensure_ascii=False)
     for token in FORBIDDEN_SUBSTRINGS:
         if token in serialized and not violations:
             violations.append(f"{label}: serialized JSON contains forbidden token {token!r}")
@@ -557,6 +584,100 @@ def reconcile_nodes(roadmap: dict[str, Any], synced_maze: dict[str, Any]) -> Non
             node["tried"] = True
 
 
+def _normalize_decision_record(raw_rec: dict[str, Any]) -> dict[str, Any]:
+    """Sanitize and normalize a single R1 decision traceability record."""
+    rec = sanitize_strings_only(raw_rec, strip_email=True)
+    rat = rec.get("rationale")
+    if isinstance(rat, str):
+        rat = {"zh": rat, "en": rat}
+    elif isinstance(rat, dict):
+        zh_r = str(rat.get("zh") or rat.get("en") or "")
+        en_r = str(rat.get("en") or rat.get("zh") or "")
+        rat = {"zh": zh_r, "en": en_r}
+    else:
+        rat = {"zh": "", "en": ""}
+    rec["rationale"] = rat
+    rec.setdefault("kb_nodes", [])
+    rec.setdefault("analysis_docs", [])
+    rec.setdefault("evidence", [])
+    return rec
+
+
+def sync_decisions(roadmap: dict[str, Any], comp_dir: pathlib.Path) -> None:
+    """Sync decisions.jsonl from compete-director into matching roadmap.nodes[].decisions[] non-destructively."""
+    decisions_file = comp_dir / "decisions.jsonl"
+    if not decisions_file.is_file():
+        return
+
+    nodes = roadmap.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        return
+
+    by_node_id: dict[str, dict[str, Any]] = {}
+    for nd in nodes:
+        if not isinstance(nd, dict):
+            continue
+        if nd.get("id"):
+            by_node_id[str(nd["id"])] = nd
+        if nd.get("edge_id"):
+            by_node_id[str(nd["edge_id"])] = nd
+
+    live_by_target: dict[str, list[dict[str, Any]]] = {}
+    for line in decisions_file.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        raw_rec = json.loads(s)
+        if not isinstance(raw_rec, dict):
+            continue
+        norm = _normalize_decision_record(raw_rec)
+        rnode = str(norm.get("route_node_id") or "")
+        if rnode in by_node_id:
+            target_id = str(by_node_id[rnode]["id"])
+            live_by_target.setdefault(target_id, []).append(norm)
+
+    for nd in nodes:
+        if not isinstance(nd, dict) or not nd.get("id"):
+            continue
+        nid = str(nd["id"])
+        live_list = live_by_target.get(nid)
+        if not live_list:
+            continue
+        existing_list = nd.get("decisions") if isinstance(nd.get("decisions"), list) else []
+        merged: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+        existing_by_id = {
+            str(d["decision_id"]): d
+            for d in existing_list
+            if isinstance(d, dict) and d.get("decision_id")
+        }
+        for rec in live_list:
+            did = str(rec.get("decision_id") or "")
+            prev = existing_by_id.get(did)
+            if prev:
+                # Preserve richer bilingual rationale if live record only had single-language text
+                prev_rat = prev.get("rationale")
+                cur_rat = rec.get("rationale") or {}
+                if (
+                    isinstance(prev_rat, dict)
+                    and prev_rat.get("zh")
+                    and prev_rat.get("en")
+                    and (cur_rat.get("zh") == cur_rat.get("en"))
+                ):
+                    rec["rationale"] = copy.deepcopy(prev_rat)
+            if did:
+                seen_ids.add(did)
+            merged.append(rec)
+        for prev in existing_list:
+            if not isinstance(prev, dict):
+                continue
+            did = str(prev.get("decision_id") or "")
+            if did and did in seen_ids:
+                continue
+            merged.append(prev)
+        nd["decisions"] = merged
+
+
 def sync_competitions_payload(
     payload: dict[str, Any],
     *,
@@ -588,6 +709,9 @@ def sync_competitions_payload(
         synced_maze = sync_single_maze(existing_maze, maze_data, zero_gain_streak=zgs)
         roadmap["maze_state"] = synced_maze
         reconcile_nodes(roadmap, synced_maze)
+        sync_decisions(roadmap, comp_dir)
+        if "tradeoff_model" in roadmap and isinstance(roadmap["tradeoff_model"], dict):
+            roadmap["tradeoff_model"] = sanitize_strings_only(roadmap["tradeoff_model"], strip_email=True)
 
     assert_clean_payload(out, label="competitions_json")
     return out

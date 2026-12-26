@@ -15,10 +15,12 @@ if str(ROOT) not in sys.path:
 from scripts.build_status_map import (
     FORBIDDEN_SUBSTRINGS,
     MAZE_TECH_SLUG,
+    _kb_rel_to_html_name,
     build_html,
     build_kb_pages,
     build_readme,
     load_data,
+    load_tools_manifest,
 )
 from scripts.verify_delivery_gate import check_delivery_gate
 
@@ -39,26 +41,7 @@ EXPECTED_ACTIVE_IDS = {
     "tindie-ai-hardware-2026",
 }
 
-TIER1_MAZE_EXPECTED = {
-    "frontieror-challenge": {
-        "current_node": "R30_P_OPENEVOLVE_PIVOT",
-        "active_branch": "P_OPENEVOLVE_OR_HEURISTIC",
-        "fallback_branch": "P_PHASE0_R32_INSTANCE_DECOMP",
-        "zero_gain_streak": 1,
-    },
-    "kaggle-quantum-circuit": {
-        "current_node": "R42_P_DQI_EVOLVE_PIVOT",
-        "active_branch": "P_DQI_EVOLVE_SYNTHESIS",
-        "fallback_branch": "P_DQI_ORBITAL_FOLDING_CONVERTER",
-        "zero_gain_streak": 1,
-    },
-    "kaggle-name-that-llm": {
-        "current_node": "R19_BICLUSTER_STACK",
-        "active_branch": "P_BICLUSTER_MULTI_READER_STACK",
-        "fallback_branch": "P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER",
-        "zero_gain_streak": 0,
-    },
-}
+FORBIDDEN_AXIS_RE = re.compile(r"(?:^|[\s_/:-])(why|what)(?:$|[\s_/:-])", re.IGNORECASE)
 
 VALID_NODE_STATUSES = {
     "ACTIVE",
@@ -156,7 +139,7 @@ def test_status_map_integrity_kb_pages_and_no_pii():
     assert (ROOT / "README.md").read_text(encoding="utf-8") == readme
     assert (ROOT / "docs" / "index.html").read_text(encoding="utf-8") == html
 
-    # Verify all 14 static KB pages exist on disk and match deterministic build output
+    # Verify all static KB pages (12 competitions + index + Fastest-Maze + referenced kb_nodes/analysis_docs) exist on disk
     kb_dir = ROOT / "docs" / "kb"
     assert kb_dir.is_dir(), "Missing docs/kb directory"
     active_items = [it for it in items if it.get("is_active_ai_competition")]
@@ -164,11 +147,23 @@ def test_status_map_integrity_kb_pages_and_no_pii():
         "index.html",
         f"{MAZE_TECH_SLUG}.html",
     }
-    assert set(kb_pages.keys()) == expected_kb_files
+    for it in active_items:
+        for nd in (it.get("roadmap") or {}).get("nodes") or []:
+            for dec in nd.get("decisions") or []:
+                for rel in dec.get("kb_nodes") or []:
+                    expected_kb_files.add(_kb_rel_to_html_name(str(rel)))
+                for doc_ref in dec.get("analysis_docs") or []:
+                    ds = str(doc_ref).strip()
+                    if ds.endswith(".md") and not ds.startswith("dr:"):
+                        expected_kb_files.add(_kb_rel_to_html_name(ds))
+    assert expected_kb_files.issubset(set(kb_pages.keys()))
     for fname, expected_content in kb_pages.items():
         disk_path = kb_dir / fname
         assert disk_path.is_file(), f"Missing generated KB HTML file: {disk_path}"
         assert disk_path.read_text(encoding="utf-8") == expected_content
+    static_html = html.split("<script>", 1)[0]
+    for href in re.findall(r'href="\./kb/([^"#?]+)"', static_html):
+        assert (kb_dir / href).is_file(), f"Dangling ./kb/{href} link in docs/index.html"
 
     # Strict PII, local path, forbidden digit, IP filename, and legacy cliché check across ALL artifacts
     artifacts_to_check: dict[str, str] = {
@@ -256,15 +251,31 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
         assert wwh_sig not in all_wwh_zh, f"{iid}: duplicate what_why_how_i18n across competitions"
         all_wwh_zh.add(wwh_sig)
 
-        spine = rm.get("fishbone_spine")
-        assert isinstance(spine, dict), f"{iid}: missing roadmap.fishbone_spine"
-        for lang in ("zh", "en"):
-            sp_loc = spine.get(lang)
-            assert isinstance(sp_loc, dict), f"{iid}: missing fishbone_spine.{lang}"
-            for k in ("what", "why", "feas", "how", "target"):
-                assert isinstance(sp_loc.get(k), str) and sp_loc[k].strip(), (
-                    f"{iid}: empty fishbone_spine.{lang}.{k}"
+        assert "fishbone_spine" not in rm, f"{iid}: legacy fishbone_spine must be removed"
+        rt = rm.get("route_tree")
+        assert isinstance(rt, dict), f"{iid}: missing roadmap.route_tree"
+        assert rt.get("semantics") in (None, "how-only")
+        axes = rt.get("axes")
+        assert isinstance(axes, list) and len(axes) >= 2, f"{iid}: route_tree.axes must have >=2 how axes"
+        mapped_rt_nodes: set[str] = set()
+        for ax in axes:
+            ax_id = str(ax.get("axis_id") or "")
+            disc = str(ax.get("discipline") or "")
+            _assert_localized_text(ax.get("label"), f"{iid}.route_tree.axes[{ax_id}].label")
+            for chk in (ax_id, disc, ax["label"]["zh"], ax["label"]["en"]):
+                assert not FORBIDDEN_AXIS_RE.search(chk), (
+                    f"{iid}: route_tree axis {ax_id!r} violates how-only semantics: {chk!r}"
                 )
+            for rnid in ax.get("node_ids") or []:
+                mapped_rt_nodes.add(str(rnid))
+
+        tm = rm.get("tradeoff_model")
+        assert isinstance(tm, dict), f"{iid}: missing roadmap.tradeoff_model"
+        assert len(tm.get("subproblem_variables") or []) >= 2
+        assert len(tm.get("solutions") or []) >= 2
+        for sol in tm.get("solutions") or []:
+            assert sol.get("data_tier") in {"recorded_runs_and_proofs", "recorded_ledger_and_maze_edges"}
+            assert str(sol.get("source_ref") or "").strip()
 
         # Plain-language math explainers
         explainers = rm.get("math_explainers")
@@ -364,9 +375,22 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
                 assert ref in explainer_ids, f"{iid}.{nid}: unknown formula_ref {ref!r}"
                 all_node_formula_refs.append(ref)
 
+            assert isinstance(node.get("decisions"), list) and len(node["decisions"]) >= 1, (
+                f"{iid}.{nid}: missing R1 decisions[]"
+            )
+            evs = node.get("evidence_entries")
+            assert isinstance(evs, list) and len(evs) >= 4, f"{iid}.{nid}: missing 4-dim evidence_entries[]"
+            assert {"problem_analysis", "approach_route", "theoretical_bounds", "difficulties_bottlenecks"}.issubset(
+                {str(ev.get("dimension") or "") for ev in evs}
+            )
+
             edge_id = node.get("edge_id")
             if edge_id is not None:
                 nodes_by_edge_id[str(edge_id)] = node
+
+        assert node_ids.issubset(mapped_rt_nodes), (
+            f"{iid}: unmapped nodes in route_tree: {sorted(node_ids - mapped_rt_nodes)}"
+        )
 
         assert len(all_node_formula_refs) == len(set(all_node_formula_refs)), (
             f"{iid}: duplicate formula_refs shared across different stages: {all_node_formula_refs}"
@@ -392,13 +416,14 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
             )
             assert eid in nodes_by_edge_id
 
-        if iid in TIER1_MAZE_EXPECTED:
-            for k, v in TIER1_MAZE_EXPECTED[iid].items():
-                assert maze[k] == v, f"{iid}: maze_state.{k} expected {v!r}, got {maze[k]!r}"
-
         live_maze_file = DIRECTOR_ROOT / "competitions" / it["director_slug"] / "maze_state.json"
         if live_maze_file.exists():
             live_maze = json.loads(live_maze_file.read_text(encoding="utf-8"))
+            assert maze.get("current_node") == live_maze.get("current_node")
+            live_act = live_maze.get("active_branch") if "active_branch" in live_maze else live_maze.get("active_edge_id")
+            live_fb = live_maze.get("fallback_branch") if "fallback_branch" in live_maze else live_maze.get("fallback_edge_id")
+            assert maze.get("active_branch") == live_act
+            assert maze.get("fallback_branch") == live_fb
             live_edges = live_maze.get("edges") or {}
             assert set(edges_by_id.keys()) == set(live_edges.keys())
             for eid, live_e in live_edges.items():
@@ -406,33 +431,46 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
                 assert edges_by_id[eid]["feasibility_status"] == live_e.get("feasibility_status")
 
 
-def test_bespoke_fishbone_svgs_state_machines_and_clickable_kb_links():
+def test_3zone_route_tree_tradeoff_tools_u20x_and_clickable_kb_links():
     data = load_data()
-    html = build_html(data)
+    tools_manifest = load_tools_manifest()
+    html = build_html(data, tools_manifest=tools_manifest)
     readme = build_readme(data)
     active_items = [it for it in data["items"] if it.get("is_active_ai_competition")]
 
     assert '<html lang="zh-CN">' in html
     assert 'id="diagram-lightbox"' in html
+    assert 'id="u20x-control-plane"' in html
+    assert 'id="tools-downloads"' in html
     assert 'href="./kb/index.html"' in html
     assert f'href="./kb/{MAZE_TECH_SLUG}.html"' in html
     assert "<script src=" not in html.lower()
     assert 'rel="stylesheet"' not in html.lower()
+    assert "fishbone-svg" not in html
 
-    fishbone_matches = re.findall(
-        r'<svg class="fishbone-svg" data-comp-id="([^"]+)"[^>]*>.*?</svg>',
+    # Verify 3-platform tools manifest has Linux / Mac / Windows with 3 tools each
+    plats = tools_manifest.get("platforms") or {}
+    for plat_key in ("linux", "mac", "windows"):
+        assert plat_key in plats
+        names = " ".join(str(t.get("name") or "") for t in plats[plat_key].get("tools") or [])
+        assert "Clash Verge" in names and "RustDesk" in names and "TwinDesk" in names
+        for t in plats[plat_key].get("tools") or []:
+            assert str(t.get("url") or "").startswith(f"/tools/{plat_key}/")
+
+    full_route_trees = re.findall(
+        r'(<svg class="route-tree-svg" data-comp-id="[^"]+"[^>]*>.*?</svg>)',
         html,
         flags=re.DOTALL,
     )
-    assert len(fishbone_matches) == 12
-    # Extract full SVG markup per competition to enforce 12/12 distinct bespoke fishbone diagrams
-    full_fishbones = re.findall(
-        r'(<svg class="fishbone-svg" data-comp-id="[^"]+"[^>]*>.*?</svg>)',
+    assert len(full_route_trees) == 12
+    assert len(set(full_route_trees)) == 12, "Route-Tree SVGs are not uniquely tailored across all 12 competitions!"
+
+    full_tradeoffs = re.findall(
+        r'(<svg class="tradeoff-svg" data-comp-id="[^"]+"[^>]*>.*?</svg>)',
         html,
         flags=re.DOTALL,
     )
-    assert len(full_fishbones) == 12
-    assert len(set(full_fishbones)) == 12, "Fishbone SVGs are not uniquely tailored across all 12 competitions!"
+    assert len(full_tradeoffs) == 12
 
     full_fsms = re.findall(
         r'(<svg class="maze-fsm-svg" data-comp-id="[^"]+"[^>]*>.*?</svg>)',
@@ -442,9 +480,9 @@ def test_bespoke_fishbone_svgs_state_machines_and_clickable_kb_links():
     assert len(full_fsms) == 12
     assert len(set(full_fsms)) == 12, "Maze State Machine SVGs must reflect per-competition live state!"
 
-    fb_by_comp = {
+    rt_by_comp = {
         re.search(r'data-comp-id="([^"]+)"', svg).group(1): svg  # type: ignore[union-attr]
-        for svg in full_fishbones
+        for svg in full_route_trees
     }
     fsm_by_comp = {
         re.search(r'data-comp-id="([^"]+)"', svg).group(1): svg  # type: ignore[union-attr]
@@ -454,15 +492,16 @@ def test_bespoke_fishbone_svgs_state_machines_and_clickable_kb_links():
     for it in active_items:
         iid = it["id"]
         kb_slug = it["kb_slug"]
-        assert iid in fb_by_comp
+        assert iid in rt_by_comp
         assert iid in fsm_by_comp
 
-        # Every roadmap node (tried + untried) must be plotted on this competition's fishbone SVG
-        fb_svg = fb_by_comp[iid]
+        # Strict how-only multi-axis route tree SVG containing every roadmap node
+        rt_svg = rt_by_comp[iid]
+        assert 'data-tree-semantics="how-only"' in rt_svg
         for node in it["roadmap"]["nodes"]:
             nid = node["id"]
-            assert f'data-fb-node-id="{nid}"' in fb_svg, (
-                f"{iid}: node {nid!r} missing from bespoke fishbone SVG"
+            assert f'data-rt-node-id="{nid}"' in rt_svg, (
+                f"{iid}: node {nid!r} missing from how-only route-tree SVG"
             )
 
         # Every FSM SVG must include S0..S6 including S1 Feasibility Gate

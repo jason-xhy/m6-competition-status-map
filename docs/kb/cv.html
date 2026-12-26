@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Playbook: Computer Vision（图像分类 / 检测 / 分割 / RGB-D 多模态） — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fplaybooks%2Fcv">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Playbook: Computer Vision（图像分类 / 检测 / 分割 / RGB-D 多模态）</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (playbooks/cv.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> playbooks</span><span class="kb-chip"><strong>Vault 路径:</strong> playbooks/cv.md</span><span class="kb-chip"><strong>状态:</strong> verified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-23</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>题型 Playbook：Computer Vision（图像分类 / 检测 / 分割 / RGB-D 多模态安全）</h1>
+<blockquote>适用赛事示例：<code>Zindi / AMD — Global Physical AI Behavioral Safety Challenge</code>（RGB-D 多时域行为安全风险概率，<code>30%</code> public / <code>70%</code> private）、<code>PetFinder PawPass</code>（端侧 HTML5 Canvas 2D Laplacian 锐度/曝光评分）以及通用 CV 竞赛。</blockquote>
+<h2>1. 往届冠军通用打法与核心原理</h2>
+<ol><li><strong>高分辨率 + 强预训练视觉骨干 + 多尺度/时序融合</strong>：冠军几乎都依赖现代预训练家族（<code>EVA-02</code>、<code>ConvNeXt</code>、<code>Swin</code>、<code>DINOv2</code>、<code>SigLIP</code>、<code>InternViT</code>）在真实分辨率上端到端微调，并针对视频/RGB-D 补充深度/光流/时序建模。</li><li><strong>强增强 + 稳定正则 + EMA</strong>：<code>Mixup / CutMix / RandAugment / RandomResizedCrop</code>、DropPath、Cosine LR + Warmup、Weight Decay 与 <strong>EMA 权重平滑</strong> 是稳定拿牌标配；最后 2–3 epoch 关强增强做 Fine-tune（clean finish）经常再涨 <code>+0.3–1.0%</code>。</li><li><strong>重度私榜（如 70% private）更重域泛化与校准</strong>：单次公开榜分数容易被特定场景欺骗，场景级 GroupKFold 与多视角 TTA 极其关键。</li></ol>
+<h2>2. 可执行冠军检查单</h2>
+<ul><li>[ ] <strong>特征工程 / 表示学习</strong></li><li>图像质量与几何特征：分辨率、宽高比、亮度/对比度、模糊度（Laplacian 方差）、RGB-D 有效深度比例与近距障碍物统计；这些元数据与深度学习特征高度互补。</li><li>ROI 与多尺度裁剪：检测/安全/细粒度任务优先用检测器裁出主体区域，或采用双流（全局上下文 + 局部 ROI）。</li><li>冻结基础模型特征：<code>DINOv2 / SigLIP / CLIP</code> 多层 embedding 既可用于检索近邻，也可直接喂给线性头/GBDT 做快速强基线与正交成员。</li><li>预处理对齐：严格核查色彩通道（RGB vs BGR）、深度图归一化（米/毫米/视差）与传感器畸变。</li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong></li><li><strong>纯 CNN 族</strong>：<code>ConvNeXt-Large / V2</code>、<code>EfficientNetV2</code>（归纳偏置强，纹理/局部边缘稳）。</li><li><strong>Vision Transformer 族</strong>：<code>EVA-02-Large</code>、<code>Swin-Large</code>、<code>DINOv2-ViT-L</code>（全局几何/语义关系强）。</li><li><strong>多模态/时序专用模型</strong>：对于 RGB-D / 多帧预测（如 1s/2s/3s 风险概率），补充 <code>2.5D/3D Video Backbone</code>（VideoMAE/TimeSformer）或多帧 Transformer 融合头 + 深度几何特征。</li><li><strong>GBDT 三件套 Meta 层</strong>：<code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 融合“各视觉骨干 OOF 概率/logits + 图像元数据 + 深度/轨迹统计 + 前后帧差分”。</li><li>[ ] <strong>防泄漏 CV</strong></li><li><strong>核心铁律</strong>：同一场景/视频/录像片段/摄像头/受试者/宠物个体（如 <code>video_id</code>, <code>scene_id</code>, <code>sequence_id</code>）的帧<strong>绝对禁止</strong>切分到不同折！必须使用 <code>StratifiedGroupKFold(sequence_or_scene_id)</code>。</li><li>检查训练集重复/近重复帧（perceptual hash / DINOv2 cosine <code>&gt;0.98</code>），合并到同一组或去重。</li><li>多标签/多时域概率任务确认每折正例覆盖均衡。</li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking</strong></li><li>不同骨干先统一做 <strong>Multi-View TTA</strong>（原图 + 水平翻转，仅在标签不变时翻转！注意左右转向任务不能翻转标签）导出 <code>oof.npy</code> / <code>test_pred.npy</code>。</li><li>先用 <code>OOF Hill-Climbing</code> 搜索最优凸权重，再用 <code>Nested Ridge/Logistic Stacking</code> 对比；多时域联合预测（1s/2s/3s）可利用跨时域单调性/相关结构做二阶段 GBDT 融合。</li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong></li><li><strong>适用条件</strong>：测试集规模大且涵盖未见场景/光照/天气（Domain Shift 显著），用高容量集成 Teacher 生成 <strong>soft labels</strong>。</li><li><strong>防泄漏边界</strong>：严禁全量泄漏蒸馏；必须按折生成独立伪标签或仅在外部无标签池上预蒸馏，且保留干净官方验证折评估；迭代 1–2 轮即止，监控校准误差（Brier/ECE）。</li><li>[ ] <strong>对抗验证</strong></li><li>用 <code>DINOv2/ConvNeXt</code> embedding + 元数据跑 <code>train vs test</code> 分类器；识别是否测试集来自全新城市/天气/传感器/夜间光照。</li><li>若 <code>AUC &gt; 0.75</code>，重点加强光照/颜色/模糊/视角增强与域泛化正则，而非死卷同域拟合。</li><li>[ ] <strong>阈值优化 / 概率校准</strong></li><li>风险概率赛（如 <code>LogLoss</code>、<code>Brier</code>、AUC-PR）：逐时域/逐动作做 <code>Temperature Scaling</code> 或 <code>Platt/Isotonic</code>（<strong>nested OOF 验证</strong>），并检查概率和约束（如 <code>continue+slow+stop == 1</code>）。</li><li>分类/检测指标（F1/mAP/IoU）：优化置信度阈值与 WBF（Weighted Boxes Fusion）/ NMS 参数。</li><li>[ ] <strong>CV-LB 相关性检查</strong></li><li>始终保持本地验证 pipeline 与提交推理 pipeline 共享同一份预处理与后处理代码；检查推理时 <code>channels</code>、<code>dtype</code>、分辨率、<code>flip TTA</code> 方向与归一化均值方差。</li><li>关注重私榜（70% private）赛事的验证折方差，不追逐 Public LB 单次偶然尖峰。</li><li>[ ] <strong>私榜 Shake-Up 防护</strong></li><li>强制在 <strong>不同场景子集/光照子集/难度分桶</strong> 上报告 Worst-Group 指标；拒绝只在单一简单场景涨点的模型。</li><li>确保符合硬件与资格合规（如 AMD Challenge 的 ROCm / Instinct GPU 认证要求）；最终保留 1 份跨架构稳健集成 + 1 份强正则/保守校准版本。</li></ul>
+<h2>3. <code>cforge</code> 命令衔接建议</h2>
+<pre data-lang="bash"><code># GPU 端（Colab A100/L4 或 AMD Instinct GPU）统一按 folds.csv 训练多视觉骨干并导出 oof.npy / test_pred.npy
+cforge fetch &lt;comp&gt; --out data/&lt;comp&gt;
+cforge profile --data data/&lt;comp&gt; --out work/profile.json
+cforge cv --data data/&lt;comp&gt; --profile work/profile.json --strategy stratified_group --n-splits 5 --out work/folds.csv
+
+# 对视觉 embedding + 图像元数据/深度统计执行对抗验证与 GBDT 三件套建模
+cforge adv-val --data work/img_meta --profile work/meta_profile.json
+for m in lgbm xgb catboost; do
+  cforge train --data work/img_meta --profile work/meta_profile.json --folds work/folds.csv \
+    --model $m --metric &lt;metric&gt; --gpu --run-dir work/runs/meta_${m}
+done
+
+# 统一融合 CNN + ViT + Video/RGB-D + GBDT Meta
+cforge ensemble --runs work/runs/convnext,work/runs/eva02,work/runs/dinov2,work/runs/meta_lgbm,work/runs/meta_catboost \
+  --data data/&lt;comp&gt; --profile work/profile.json --metric &lt;metric&gt; --method both --out-dir work/ens_cv
+
+cforge calibrate --oof work/ens_cv/oof.npy --test work/ens_cv/test_pred.npy \
+  --y work/y.npy --metric &lt;metric&gt; --method auto --out-dir work/cal_cv
+
+cforge gate --submission work/cal_cv/submission.csv --sample data/&lt;comp&gt;/sample_submission.csv \
+  --history work/iteration_history.jsonl --metric &lt;metric&gt; --out work/gate_report.json
+cforge submit &lt;comp&gt; --submission work/cal_cv/submission.csv --gate-report work/gate_report.json --message &quot;CV multi-backbone ensemble&quot;
+cforge score --ours &lt;S_ours&gt; --champ &lt;S_champ&gt; --ref &lt;S_ref&gt; --direction &lt;higher|lower&gt;</code></pre>
+<h2>4. 距冠军差距压缩环</h2>
+<ol><li><strong>数据质检与基线先行</strong>：核查标注噪声、深度图空洞、帧重复率，用 <code>DINOv2</code> 冻结特征 + <code>LightGBM</code> 10 分钟出稳健基准并验证提交链路。</li><li><strong>误差按场景/难度切片</strong>：定位漏检/误判集中于夜间、遮挡、远距还是急变动作（1s vs 3s）。</li><li><strong>迭代“分辨率 × 骨干 × 时序 × 增强”</strong>：先小分辨率快验假设，验证涨点后上高分辨率 + EMA + clean finish。</li><li><strong>融合与校准收敛</strong>：CNN + ViT + 多模态时序 + GBDT meta 融合并经概率校准后过 <code>cforge gate</code> 提交。</li></ol>
+    </article>
+  </main>
+</body>
+</html>

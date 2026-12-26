@@ -23,6 +23,22 @@ CANONICAL_HEADINGS: list[tuple[int, str]] = [
     (6, "6. 预测与实际偏差追踪及模型优化闭环"),
     (7, "7. Fastest-Maze 状态与分支指针"),
 ]
+EVIDENCE_DIMENSIONS = {
+    "problem_analysis",
+    "approach_route",
+    "theoretical_bounds",
+    "difficulties_bottlenecks",
+}
+EVIDENCE_BASES = {
+    "official_rule",
+    "official_verifier_code",
+    "mathematical_proof",
+    "physical_law",
+    "exact_mip_oracle",
+    "empirical_measurement",
+    "literature_citation",
+}
+FORBIDDEN_AXIS_TOKENS_RE = re.compile(r"(?:^|[\s_/:-])(why|what)(?:$|[\s_/:-])", re.IGNORECASE)
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 
@@ -342,12 +358,151 @@ def check_deep_maze_parity(
     return errors
 
 
+def check_m2_traceability_and_tree(
+    item: dict[str, Any],
+    kb_root: pathlib.Path,
+    comp_dir: pathlib.Path,
+    dr_index_text: str,
+) -> list[str]:
+    """Validate how-only route_tree, R1 decisions[], 4-dim evidence_entries[], and tradeoff_model."""
+    errors: list[str] = []
+    rm = item.get("roadmap") or {}
+    if "fishbone_spine" in rm:
+        errors.append("legacy fishbone_spine still present on roadmap")
+
+    rt = rm.get("route_tree")
+    if not isinstance(rt, dict):
+        errors.append("missing roadmap.route_tree")
+        return errors
+    axes = rt.get("axes")
+    if not isinstance(axes, list) or not axes:
+        errors.append("roadmap.route_tree.axes must be a non-empty list")
+        axes = []
+
+    nodes = [n for n in (rm.get("nodes") or []) if isinstance(n, dict) and n.get("id")]
+    mapped_nodes: set[str] = set()
+    for ax in axes:
+        ax_id = str(ax.get("axis_id") or "")
+        disc = str(ax.get("discipline") or "")
+        lbl = ax.get("label")
+        lbl_str = (
+            f"{lbl.get('zh', '')} {lbl.get('en', '')}"
+            if isinstance(lbl, dict)
+            else str(lbl or "")
+        )
+        for field_name, val in (("axis_id", ax_id), ("discipline", disc), ("label", lbl_str)):
+            if FORBIDDEN_AXIS_TOKENS_RE.search(val):
+                errors.append(f"route_tree axis {ax_id!r} {field_name} violates how-only semantics: {val!r}")
+        for nid in ax.get("node_ids") or []:
+            mapped_nodes.add(str(nid))
+
+    for nd in nodes:
+        nid = str(nd["id"])
+        if nid not in mapped_nodes:
+            errors.append(f"route_tree omits node {nid!r}")
+
+    # Decisions & zero dangling refs
+    all_dec_ids: set[str] = set()
+    for nd in nodes:
+        nid = str(nd["id"])
+        decs = nd.get("decisions")
+        if not isinstance(decs, list) or not decs:
+            errors.append(f"node {nid!r} missing non-empty decisions[]")
+        else:
+            for dec in decs:
+                did = str(dec.get("decision_id") or "")
+                if did:
+                    all_dec_ids.add(did)
+                for req_f in ("decision_id", "step", "decision", "outcome", "rationale", "session_id", "source"):
+                    val = dec.get(req_f)
+                    if not val:
+                        errors.append(f"node {nid!r} decision {did!r} missing {req_f}")
+                kb_refs = dec.get("kb_nodes")
+                doc_refs = dec.get("analysis_docs")
+                if not isinstance(kb_refs, list) or not kb_refs:
+                    errors.append(f"node {nid!r} decision {did!r} missing kb_nodes[]")
+                else:
+                    for rel in kb_refs:
+                        rel_s = str(rel).strip()
+                        if not (kb_root / rel_s).is_file():
+                            errors.append(f"node {nid!r} dangling kb_nodes ref: {rel_s!r}")
+                if not isinstance(doc_refs, list) or not doc_refs:
+                    errors.append(f"node {nid!r} decision {did!r} missing analysis_docs[]")
+                else:
+                    for doc_ref in doc_refs:
+                        ds = str(doc_ref).strip()
+                        if ds.startswith("dr:"):
+                            tok = ds[3:]
+                            if dr_index_text and tok not in dr_index_text:
+                                errors.append(f"node {nid!r} dangling DR ref: {ds!r}")
+                        elif ds.endswith(".md"):
+                            if not (kb_root / ds).is_file():
+                                errors.append(f"node {nid!r} dangling analysis_docs ref: {ds!r}")
+
+        evs = nd.get("evidence_entries")
+        if not isinstance(evs, list) or not evs:
+            errors.append(f"node {nid!r} missing evidence_entries[]")
+        else:
+            dims_seen: set[str] = set()
+            for ev in evs:
+                dim = str(ev.get("dimension") or "")
+                basis = str(ev.get("basis") or "")
+                dims_seen.add(dim)
+                if basis not in EVIDENCE_BASES:
+                    errors.append(f"node {nid!r} invalid evidence basis {basis!r}")
+                for f in ("claim", "citation", "derivation_or_empirical_link"):
+                    if not str(ev.get(f) or "").strip():
+                        errors.append(f"node {nid!r} evidence {dim!r} missing {f}")
+            missing_dims = sorted(EVIDENCE_DIMENSIONS - dims_seen)
+            if missing_dims:
+                errors.append(f"node {nid!r} evidence_entries missing dimensions {missing_dims!r}")
+
+    # Director decisions.jsonl parity check (if present)
+    dec_jsonl = comp_dir / "decisions.jsonl"
+    if dec_jsonl.is_file():
+        for raw in dec_jsonl.read_text(encoding="utf-8").splitlines():
+            s = raw.strip()
+            if not s:
+                continue
+            try:
+                rec = json.loads(s)
+            except Exception as exc:
+                errors.append(f"invalid JSON in {dec_jsonl}: {exc}")
+                continue
+            did = str(rec.get("decision_id") or "")
+            if did and did not in all_dec_ids:
+                errors.append(f"decisions.jsonl record {did!r} not synced into competitions.json")
+
+    # Trade-off model check
+    tm = rm.get("tradeoff_model")
+    if not isinstance(tm, dict):
+        errors.append("missing roadmap.tradeoff_model")
+    else:
+        vars_list = tm.get("subproblem_variables") or []
+        sols = tm.get("solutions") or []
+        if len(vars_list) < 2:
+            errors.append("tradeoff_model needs >= 2 subproblem_variables")
+        if len(sols) < 2:
+            errors.append("tradeoff_model needs >= 2 recorded solutions")
+        for sol in sols:
+            if sol.get("data_tier") not in {"recorded_runs_and_proofs", "recorded_ledger_and_maze_edges"}:
+                errors.append(f"tradeoff solution {sol.get('solution_id')!r} invalid data_tier")
+            if not str(sol.get("source_ref") or "").strip():
+                errors.append(f"tradeoff solution {sol.get('solution_id')!r} missing source_ref")
+
+    return errors
+
+
 def check_parity(
     status_map_root: pathlib.Path,
     kb_root: pathlib.Path,
     director_root: pathlib.Path,
 ) -> tuple[bool, list[str]]:
     competitions_json = status_map_root / "data" / "competitions.json"
+    dr_index_path = kb_root / "dr-index" / "DR-Reports-Index.md"
+    if not dr_index_path.is_file():
+        dr_index_path = kb_root / "DR-Reports-Index.md"
+    dr_index_text = dr_index_path.read_text(encoding="utf-8") if dr_index_path.is_file() else ""
     if not competitions_json.exists():
         return False, [f"MISSING_FILE: {competitions_json}"]
 
@@ -412,6 +567,8 @@ def check_parity(
                 errors.extend(check_deep_maze_parity(item_maze, maze_data, comp_dir))
             except Exception as exc:
                 errors.append(f"maze_state.json parse/parity error: {exc}")
+
+        errors.extend(check_m2_traceability_and_tree(item, kb_root, comp_dir, dr_index_text))
 
         if errors:
             lines.append(f"[FAIL] {iid} (kb={kb_slug}, director={director_slug}): " + "; ".join(errors))
