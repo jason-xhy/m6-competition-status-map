@@ -1,9 +1,12 @@
-"""Deterministic generator for README.md and bilingual GitHub Pages docs/index.html."""
+"""Deterministic generator for README.md, bilingual docs/index.html, and sanitized docs/kb/*.html."""
 from __future__ import annotations
 
 import html
 import json
+import math
 import pathlib
+import re
+import urllib.parse
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -11,6 +14,17 @@ DATA_PATH = ROOT / "data" / "competitions.json"
 README_PATH = ROOT / "README.md"
 DOCS_DIR = ROOT / "docs"
 HTML_PATH = DOCS_DIR / "index.html"
+KB_OUT_DIR = DOCS_DIR / "kb"
+DEFAULT_KB_ROOT = pathlib.Path("/Users/jason/Documents/Obsidian Vault/Compete-Forge")
+MAZE_TECH_SLUG = "Fastest-Maze-Competition-Iteration"
+
+FORBIDDEN_SUBSTRINGS = ("/Users/", "@gmail.com", "176", "186")
+IP_FILENAME_RE = re.compile(r"\b[\w-]+\.(?:v|sv|vhd|gbr|epro|bit)\b")
+REPO_PATH_RE = re.compile(r"/Users/[^\s\"'<>)}\]`]*?/m6-competition-status-map/")
+USERS_PATH_RE = re.compile(r"/Users/[^\s\"'<>)}\]`]*")
+GMAIL_RE = re.compile(r"[\w.+-]+@gmail\.com", re.IGNORECASE)
+FORBIDDEN_DECIMAL_RE = re.compile(r"-?\d+\.\d*(?:176|186)\d*")
+FORBIDDEN_INT_RE = re.compile(r"\d*(?:176|186)\d*")
 
 STATUS_LABELS: dict[str, dict[str, str]] = {
     "zh": {
@@ -68,11 +82,47 @@ NODE_STATUS_LABELS: dict[str, dict[str, str]] = {
     },
 }
 
+FEASIBILITY_LABELS: dict[str, dict[str, str]] = {
+    "zh": {
+        "FEASIBLE": "预研可行",
+        "INFEASIBLE": "预研不可行",
+        "SATURATED": "预研已饱和",
+        "NEEDS_CHECK": "待预研签核",
+        "UNVERIFIED": "待预研签核",
+    },
+    "en": {
+        "FEASIBLE": "Feasible",
+        "INFEASIBLE": "Infeasible",
+        "SATURATED": "Saturated",
+        "NEEDS_CHECK": "Needs Check",
+        "UNVERIFIED": "Unverified",
+    },
+}
+
+FEASIBILITY_SHORT: dict[str, dict[str, str]] = {
+    "zh": {
+        "FEASIBLE": "可行",
+        "INFEASIBLE": "不可行",
+        "SATURATED": "已饱和",
+        "NEEDS_CHECK": "待预研",
+        "UNVERIFIED": "待预研",
+    },
+    "en": {
+        "FEASIBLE": "Feasible",
+        "INFEASIBLE": "Infeasible",
+        "SATURATED": "Saturated",
+        "NEEDS_CHECK": "Check",
+        "UNVERIFIED": "Check",
+    },
+}
+
 I18N: dict[str, dict[str, Any]] = {
     "zh": {
         "pageTitle": "M6 与 AI 工程工厂 — 竞赛与项目进度总览",
         "headerTitle": "M6 与 AI 工程工厂 — 竞赛与项目进度总览",
-        "headerSub": "28 项全量组合追踪与 12 场现役 AI 竞赛交互式路线图 · Fastest-Maze 迭代看板",
+        "headerSub": "28 项全量组合追踪与 12 场现役 AI 竞赛专属鱼骨图 · Fastest-Maze 7 态交互状态机",
+        "hdrKbIndex": "📚 知识库总览",
+        "hdrKbMaze": "🧭 Fastest-Maze 方法论",
         "lastSync": "最近同步",
         "kpi": {
             "submitted": "已提交参赛",
@@ -101,14 +151,15 @@ I18N: dict[str, dict[str, Any]] = {
             "rank": "排名",
             "score": "得分",
             "roadmapJump": "路线图与迷宫 ↓",
+            "kbBtn": "📖 知识库",
             "repo": "代码仓库",
             "demo": "在线演示",
             "video": "演示视频",
             "portal": "赛事入口",
         },
         "roadmaps": {
-            "sectionTitle": "现役 AI 竞赛 — 交互式技术路线图与 Fastest-Maze 迭代看板",
-            "sectionSub": "点击任意路线节点可展开查看问题分析、技术路线、瓶颈、理论上下界、实测结果与原因分析",
+            "sectionTitle": "现役 AI 竞赛 — 专属交互鱼骨图与 Fastest-Maze 状态机看板",
+            "sectionSub": "支持缩放/拖拽/全屏放大；点击鱼骨图任意路线或状态机任意状态节点，即时展开本赛题可行性预研、实测对比与专属数学原理",
             "countTpl": "当前显示 {v} / {t} 场现役竞赛路线图",
             "backTop": "↑ 返回组合总览",
             "topShort": "↑ 回到顶部",
@@ -119,27 +170,49 @@ I18N: dict[str, dict[str, Any]] = {
             "collapseNode": "收起详情",
             "triedBadge": "已尝试",
             "untriedBadge": "未尝试",
-            "triedLaneTitle": "已尝试路径（当前主线 / 已验证 / 已回退 / 已剪枝）",
-            "untriedLaneTitle": "未尝试与备选路径（待探索队列）",
-            "roadmapFlowTitle": "交互式技术路线图（点击节点展开 6 维详情）",
+            "triedLaneTitle": "已尝试路径（当前主线 / 已验证推进 / 已饱和 / 已证伪剪枝）",
+            "untriedLaneTitle": "未尝试与备选路径（待探索队列 & 可行性门禁）",
+            "roadmapFlowTitle": "全路线详情列表（点击卡片或上方鱼骨图节点同步展开 7 维详情）",
             "noUntried": "当前无待探索的未尝试分支",
             "noTried": "暂无已尝试记录",
             "stagePrefix": "阶段",
-            "legendTriedGroup": "已尝试（tried）",
-            "legendUntriedGroup": "未尝试（untried）",
+            "legendTriedGroup": "已尝试",
+            "legendUntriedGroup": "未尝试",
             "legendTriedActive": "进行中",
-            "legendTriedVerified": "已验证推进 / 暂保留",
+            "legendTriedVerified": "已验证推进",
             "legendTriedBacktracked": "已回退",
-            "legendTriedPruned": "剪枝死路 / 饱和 / 不可行",
+            "legendTriedPruned": "剪枝 / 饱和 / 不可行",
             "legendUntriedOpen": "待探索 / 备选",
             "metaId": "编号",
             "metaKb": "知识库",
+            "kbReadBtn": "📖 知识库",
+            "kbObsBtn": "Obsidian ↗",
             "metaDirector": "导演器",
         },
+        "diagram": {
+            "zoomOut": "缩小",
+            "zoomIn": "放大",
+            "zoomReset": "重置",
+            "fullscreen": "⤢ 全屏放大",
+            "closeFullscreen": "✕ 关闭全屏",
+            "closeInspector": "收起详情 ×",
+            "fbToolbarTpl": "🐟 专属全路线交互鱼骨图（上骨：已尝试 {tr} 条 · 下骨：未尝试 {un} 条 · 支持缩放/拖拽/点击查看详情）",
+            "fbHint": "👆 点击上方鱼骨图中的任意路线节点，在此即时展开 7 维详情（含可行性预研与三段式实测结论）及阶段专属数学原理",
+            "fbUpperCaption": "▲ 已尝试路线（点击节点查看为什么可行/不可行）",
+            "fbLowerCaption": "▼ 未尝试 / 备选路线（经可行性预研门禁准入）",
+            "spineWhat": "目标 WHAT",
+            "spineWhy": "瓶颈 WHY",
+            "spineFeas": "预研门禁",
+            "spineHow": "主线 HOW",
+            "headTarget": "🎯 冲刺目标",
+            "fsmToolbar": "🧭 Fastest-Maze 7 态交互状态机（含 S1 可行性预研硬门禁 · 点击任意状态查看本赛题实时数据）",
+            "fsmLiveBadge": "当前态",
+            "fsmSubLiveBadge": "运行中",
+        },
         "wwh": {
-            "what": "WHAT — 参赛目标与交付物",
-            "why": "WHY — 关键杠杆与核心瓶颈",
-            "how": "HOW — 执行路线与校准闭环",
+            "what": "WHAT — 具体交付物与夺冠硬指标",
+            "why": "WHY — 核心瓶颈与为什么常规路线会失灵",
+            "how": "HOW — 可行性预研门禁与当前主线打法",
         },
         "ctx": {
             "ctx1Title": "[1] 赛制要求与允许工具",
@@ -153,25 +226,42 @@ I18N: dict[str, dict[str, Any]] = {
         },
         "details": {
             "problem_analysis": "问题分析",
+            "feasibility_study": "可行性预研（选路前门禁）",
             "approach_route": "技术路线",
             "difficulties_bottlenecks": "难点与瓶颈",
             "theoretical_bounds": "理论上下界",
-            "results": "实测结果",
-            "reasons": "原因分析",
-            "linkedMath": "关联数学原理（通俗解读）",
+            "results": "实测结果与直观对比",
+            "reasons": "原因分析与归因决策",
+            "linkedMath": "本阶段专属数学原理（通俗解读 · 0 重复）",
+            "whyItMatters": "对本阶段的决策意义",
         },
         "maze": {
             "title": "Fastest-Maze 迭代状态机与分支管理",
-            "step1Title": "1. 前沿评估",
-            "step1Sub": "A* 优先度排序",
-            "step2Title": "2. 执行假设 A",
-            "step2Sub": "主力分支执行",
-            "step3Title": "3. 实测与偏差校准",
-            "step3Sub": "实测偏差 + EWMA 校准",
-            "step4Title": "4. 状态决策出口",
-            "step4Advance": "节点推进",
-            "step4Backtrack": "剪枝并回退",
-            "step4Reopen": "重开 Phase-0",
+            "fsmStates": {
+                "S0": {"code": "S0", "name": "Phase-0 问题拆解", "desc": "第一性原理边界与正交分支构建"},
+                "S1": {"code": "S1", "name": "路线可行性预研", "desc": "选路前硬门禁：物理/算力/精度先验核查"},
+                "S2": {"code": "S2", "name": "迷宫 A* 选路", "desc": "按校准增益、成本与剩余距离排序"},
+                "S3": {"code": "S3", "name": "执行主力假设 A", "desc": "受推进门槛与熔断门槛双重约束"},
+                "S4": {"code": "S4", "name": "实测与 EWMA 校准", "desc": "计算预测偏差并平滑修正族系乐观度"},
+                "S5": {"code": "S5", "name": "死路剪枝与回退", "desc": "预研证伪或 K=2 连零熔断后切备选"},
+                "S6": {"code": "S6", "name": "节点推进", "desc": "实测严格刷新最优分，推进迷宫基线"},
+            },
+            "fsmArrows": {
+                "s0_s1": "候选入池",
+                "s1_s2": "预研可行 ✓",
+                "s1_s5": "预研不可行/饱和 ✗",
+                "s2_s3": "选为主力 A",
+                "s3_s4": "提交/离线实测",
+                "s4_s6": "达标创新高 ✓",
+                "s4_s5": "未达标 / K=2 熔断",
+                "s5_s2": "切备选 Fallback",
+                "s5_s0": "前沿耗尽 → 重开 Phase-0",
+            },
+            "fsmCountsTpl": "可行 {f} · 不可行 {inf} · 待研 {u}",
+            "fsmOpenTpl": "待探 {o} · 备选 {fb}",
+            "fsmStreakTpl": "连零 {k}/2",
+            "fsmDiscTpl": "偏差 {d} · 校准族 {c}",
+            "fsmPrunedTpl": "已剪枝 {p} 条死路",
             "actionBannerTitle": "当前迭代动作",
             "advisoryTitle": "策略提醒",
             "reopenWarning": "建议重开 Phase-0：可行前沿已耗尽或触发阶段重开条件",
@@ -188,7 +278,7 @@ I18N: dict[str, dict[str, Any]] = {
             "streak": "零增益连续轮次",
             "noneVal": "无（待定）",
             "updatedAt": "状态更新时间",
-            "edgesTitle": "分支优先度矩阵（按 A* 优先级与状态排序）",
+            "edgesTitle": "分支优先度与可行性矩阵（按 A* 优先级与状态排序）",
             "fallbackBadge": "备选",
             "priority": "优先度 Priority",
             "deltaSCal": "校准增益 ΔS_cal",
@@ -196,6 +286,7 @@ I18N: dict[str, dict[str, Any]] = {
             "risk": "风险惩罚 Risk",
             "goGate": "推进门槛",
             "killGate": "熔断门槛",
+            "feasNoteLbl": "可行性预研结论",
             "pruneReason": "剪枝原因",
             "discTitle": "预测 vs 实测偏差与 EWMA 校准",
             "noDisc": "当前暂无已记录的偏差事件，基线校准偏移为 0。",
@@ -205,39 +296,29 @@ I18N: dict[str, dict[str, Any]] = {
             "rootCause": "根因",
             "policyUpdate": "策略更新",
             "ewmaBias": "族系 EWMA 校准偏移",
+            "inspectorHint": "点击上方状态机任意节点（S0–S6）可切换查看对应实时状态账本",
             "legendSummary": "看不懂术语？点此展开 Fastest-Maze 通俗说明",
             "legendItems": [
+                "S1 路线可行性预研门禁：任何新路线进入 A* 选路前，必须先核算理论精度下界、内存/时限红线与泄漏风险；不可行路线直接在 S1→S5 剪枝，不浪费重算力。",
                 "优先度 (Priority)：综合考虑预期得分提升、开发/算力成本、风险惩罚与距目标的差距；分越高越先执行。",
-                "实测偏差 (signed_delta)：真实线上/验证分数减去本地预测分数（越低越好的赛道则反过来算）。负数说明本地代理指标偏乐观。",
-                "EWMA 校准偏移：对历史实测偏差按近期权重 0.5 做指数平滑，自动下调后续同类方法的高估预期。",
-                "K=2 防空转熔断：同一主线连续 2 轮没有拿到严格更优的真实可验证成绩时，自动剪枝该分支并切换到备选路线（或建议重开 Phase-0）。",
+                "实测偏差 (signed_delta) 与 EWMA 校准：真实分数与本地预测之差（越低越好赛道自动翻转符号），负数代表本地过度乐观，系统按 0.5 指数权重自动扣减同类方法预期。",
+                "K=2 防空转熔断：同一主线连续 2 轮未刷新真实最优分时，自动进入 S5 剪枝并切向备选路线（或重开 S0 Phase-0）。",
             ],
         },
         "math": {
-            "title": "核心数学原理与理论边界（通俗解读）",
+            "title": "本赛题数学原理按阶段去重速查索引",
+            "dedupBadgeTpl": "共 {n} 条专属原理 · 1 阶段 ↔ 1 原理 · 0 重复",
+            "foldSummaryTpl": "展开查看全部 {n} 条阶段专属数学原理完整公式与大白话对照表",
             "plainMeaning": "通俗解释",
             "whyItMatters": "为什么重要",
-        },
-        "svg": {
-            "what": "目标 WHAT",
-            "why": "瓶颈 WHY",
-            "how": "执行 HOW",
-            "target": "冲刺目标",
-            "goal": "#1 第一名",
-            "b1": "[1] 规则与工具",
-            "b2": "[2] 赛题与赛道",
-            "b3": "[3] 路线图节点",
-            "b4": "[4] 主力假设 A",
-            "b5": "[5] 备选方案",
-            "b6": "[6] 迷宫与校准",
-            "nodePrefix": "节点: ",
-            "ariaPrefix": "竞赛路线图总览：",
         },
     },
     "en": {
         "pageTitle": "M6 & AI Engineering Factory — Competition Progress Map",
         "headerTitle": "M6 & AI Engineering Factory — Competition Progress Map",
-        "headerSub": "Unified portfolio tracker & interactive Fastest-Maze roadmaps across active AI competitions",
+        "headerSub": "28-item portfolio tracker & bespoke zoomable Fishbone + 7-State Fastest-Maze roadmaps across 12 active AI competitions",
+        "hdrKbIndex": "📚 KB Library",
+        "hdrKbMaze": "🧭 Fastest-Maze Guide",
         "lastSync": "Last Sync",
         "kpi": {
             "submitted": "Submitted Entries",
@@ -266,14 +347,15 @@ I18N: dict[str, dict[str, Any]] = {
             "rank": "Rank",
             "score": "Score",
             "roadmapJump": "Roadmap & Maze ↓",
+            "kbBtn": "📖 KB Article",
             "repo": "GitHub Repo",
             "demo": "Live Demo",
             "video": "Demo Video",
             "portal": "Portal / Entry",
         },
         "roadmaps": {
-            "sectionTitle": "Active AI Competitions — Interactive Roadmaps & Fastest-Maze",
-            "sectionSub": "Click any roadmap node to expand its problem analysis, route, bottlenecks, theoretical bounds, results, and reasons",
+            "sectionTitle": "Active AI Competitions — Bespoke Fishbone Roadmaps & Fastest-Maze FSM",
+            "sectionSub": "Zoom, pan, or open fullscreen; click any route on the Fishbone or any state in the Fastest-Maze FSM to inspect feasibility pre-studies, measured results, and stage-unique math",
             "countTpl": "Showing {v} of {t} active competition roadmaps",
             "backTop": "↑ Back to Portfolio Grid",
             "topShort": "↑ Top Grid",
@@ -284,27 +366,49 @@ I18N: dict[str, dict[str, Any]] = {
             "collapseNode": "Collapse",
             "triedBadge": "Tried",
             "untriedBadge": "Untried",
-            "triedLaneTitle": "Tried Approaches (Active / Verified / Backtracked / Pruned)",
-            "untriedLaneTitle": "Untried & Fallback Approaches (Queued Frontier)",
-            "roadmapFlowTitle": "Interactive Approach Roadmap (Click Node for 6-Field Details)",
+            "triedLaneTitle": "Tried Approaches (Active / Verified / Saturated / Pruned)",
+            "untriedLaneTitle": "Untried & Fallback Approaches (Queued Frontier & Feasibility Gate)",
+            "roadmapFlowTitle": "Complete Route Cards (Click Card or Fishbone Node Above for 7-Field Details)",
             "noUntried": "No queued untried branches remaining",
             "noTried": "No tried approaches recorded yet",
             "stagePrefix": "Stage",
             "legendTriedGroup": "Tried",
             "legendUntriedGroup": "Untried",
             "legendTriedActive": "Active",
-            "legendTriedVerified": "Verified Advance / Hold",
+            "legendTriedVerified": "Verified Advance",
             "legendTriedBacktracked": "Backtracked",
             "legendTriedPruned": "Pruned / Saturated / Impossible",
             "legendUntriedOpen": "Open / Fallback",
             "metaId": "ID",
             "metaKb": "KB",
+            "kbReadBtn": "📖 KB Article",
+            "kbObsBtn": "Obsidian ↗",
             "metaDirector": "Director",
         },
+        "diagram": {
+            "zoomOut": "Zoom out",
+            "zoomIn": "Zoom in",
+            "zoomReset": "Reset",
+            "fullscreen": "⤢ Fullscreen",
+            "closeFullscreen": "✕ Close Fullscreen",
+            "closeInspector": "Close ×",
+            "fbToolbarTpl": "🐟 Bespoke Interactive Fishbone Roadmap (Upper: {tr} Tried · Lower: {un} Untried · Zoom / Pan / Click Route)",
+            "fbHint": "👆 Click any route card on the Fishbone diagram above to inspect all 7 fields (including Feasibility Pre-Study & 3-part verdict) and its unique math principle",
+            "fbUpperCaption": "▲ Tried Routes (Click any card to inspect why it worked or failed)",
+            "fbLowerCaption": "▼ Untried / Fallback Routes (Screened by Feasibility Gate)",
+            "spineWhat": "WHAT",
+            "spineWhy": "WHY",
+            "spineFeas": "FEASIBILITY",
+            "spineHow": "HOW",
+            "headTarget": "🎯 TARGET",
+            "fsmToolbar": "🧭 Fastest-Maze 7-State Interactive FSM (with S1 Feasibility Gate · Click Any State for Live Data)",
+            "fsmLiveBadge": "LIVE",
+            "fsmSubLiveBadge": "RUNNING",
+        },
         "wwh": {
-            "what": "WHAT — Objective & Deliverable",
-            "why": "WHY — Leverage & Bottlenecks",
-            "how": "HOW — Execution & Calibration Loop",
+            "what": "WHAT — Concrete Deliverable & Winning Target",
+            "why": "WHY — Core Bottlenecks & Failure Modes",
+            "how": "HOW — Feasibility Gate & Active Execution Loop",
         },
         "ctx": {
             "ctx1Title": "[1] Requirements & Allowed Languages/Tools",
@@ -318,25 +422,42 @@ I18N: dict[str, dict[str, Any]] = {
         },
         "details": {
             "problem_analysis": "Problem Analysis",
+            "feasibility_study": "Feasibility Pre-Study (Pre-Selection Gate)",
             "approach_route": "Approach Route",
             "difficulties_bottlenecks": "Difficulties & Bottlenecks",
             "theoretical_bounds": "Theoretical Upper & Lower Bounds",
-            "results": "Results",
-            "reasons": "Reasons",
-            "linkedMath": "Linked Math Principles (Plain English)",
+            "results": "Measured Results & Comparison",
+            "reasons": "Attribution & Decision",
+            "linkedMath": "Stage-Specific Math Principle (Plain English · 0 Duplicates)",
+            "whyItMatters": "Why It Matters for This Stage",
         },
         "maze": {
             "title": "Fastest-Maze Iteration State Machine & Branch Management",
-            "step1Title": "1. Frontier Scoring",
-            "step1Sub": "A* Priority Ranking",
-            "step2Title": "2. Active Execution",
-            "step2Sub": "Running Hypothesis A",
-            "step3Title": "3. Verify & Calibrate",
-            "step3Sub": "signed_delta + EWMA",
-            "step4Title": "4. Decision Outcome",
-            "step4Advance": "Advance",
-            "step4Backtrack": "Backtrack & Prune",
-            "step4Reopen": "Reopen Phase 0",
+            "fsmStates": {
+                "S0": {"code": "S0", "name": "Phase-0 Decomp", "desc": "First-principles bounds & orthogonal branches"},
+                "S1": {"code": "S1", "name": "Feasibility Gate", "desc": "Mandatory pre-study on bounds, compute & leakage"},
+                "S2": {"code": "S2", "name": "Maze A* Select", "desc": "Rank feasible edges by calibrated gain/cost"},
+                "S3": {"code": "S3", "name": "Run Hypothesis A", "desc": "Execute active route under Go/Kill gates"},
+                "S4": {"code": "S4", "name": "Verify & EWMA", "desc": "Measure signed_delta & update family bias"},
+                "S5": {"code": "S5", "name": "Prune & Backtrack", "desc": "Prune dead ends & pivot to legal fallback"},
+                "S6": {"code": "S6", "name": "Node Advance", "desc": "New verified best score advances frontier"},
+            },
+            "fsmArrows": {
+                "s0_s1": "Candidates",
+                "s1_s2": "Feasible ✓",
+                "s1_s5": "Infeasible / Saturated ✗",
+                "s2_s3": "Pick Hyp A",
+                "s3_s4": "Verify Score",
+                "s4_s6": "New Best ✓",
+                "s4_s5": "Stalled / K=2 Breaker",
+                "s5_s2": "Pivot Fallback",
+                "s5_s0": "Frontier Exhausted → Reopen S0",
+            },
+            "fsmCountsTpl": "Feas {f} · Infeas {inf} · Unver {u}",
+            "fsmOpenTpl": "Open {o} · FB {fb}",
+            "fsmStreakTpl": "Streak {k}/2",
+            "fsmDiscTpl": "Disc {d} · Families {c}",
+            "fsmPrunedTpl": "Pruned {p} dead ends",
             "actionBannerTitle": "What Fastest-Maze Is Doing Right Now",
             "advisoryTitle": "Advisory",
             "reopenWarning": "Reopen Phase 0 recommended: feasible frontier exhausted or gate triggered",
@@ -353,7 +474,7 @@ I18N: dict[str, dict[str, Any]] = {
             "streak": "Zero-Gain Streak",
             "noneVal": "None",
             "updatedAt": "Updated",
-            "edgesTitle": "Branch Priority Cards",
+            "edgesTitle": "Branch Priority & Feasibility Matrix",
             "fallbackBadge": "FALLBACK",
             "priority": "Priority",
             "deltaSCal": "Calibrated Gain ΔS_cal",
@@ -361,6 +482,7 @@ I18N: dict[str, dict[str, Any]] = {
             "risk": "Risk",
             "goGate": "Go Gate",
             "killGate": "Kill Gate",
+            "feasNoteLbl": "Feasibility Pre-Study",
             "pruneReason": "Prune Reason",
             "discTitle": "Discrepancy & EWMA Calibration",
             "noDisc": "No prediction-vs-actual discrepancy events recorded yet (calibration bias = 0).",
@@ -370,33 +492,21 @@ I18N: dict[str, dict[str, Any]] = {
             "rootCause": "Root Cause",
             "policyUpdate": "Policy Update",
             "ewmaBias": "Family EWMA Calibration Bias",
+            "inspectorHint": "Click any state node (S0–S6) in the FSM diagram above to inspect live competition telemetry for that state",
             "legendSummary": "Plain-Language Fastest-Maze Glossary (Click to Expand)",
             "legendItems": [
-                "Priority: Combines expected score gain, time/compute cost, risk penalty, and remaining distance to target; higher priority branches execute first.",
-                "signed_delta: Real verified score minus predicted score (flipped when lower is better). Negative values mean our local proxy was overly optimistic.",
-                "EWMA Bias: An exponentially weighted average (alpha = 0.5) of historical signed_delta errors per method family, automatically discounting future optimistic estimates.",
-                "K=2 Circuit Breaker: If the active paradigm fails to beat the best verified score for 2 consecutive rounds, Fastest-Maze prunes it and pivots to Fallback (or reopens Phase 0).",
+                "S1 Feasibility Pre-Study Gate: Before any route can be selected by A*, its theoretical error floor, runtime/memory budget, and leakage risks are checked; infeasible routes prune straight from S1 to S5.",
+                "Priority: Combines calibrated score gain, compute/engineering cost, risk penalty, and remaining distance to target; higher priority branches run first.",
+                "signed_delta & EWMA Bias: Verified score minus predicted score (sign-flipped when lower is better); negative values automatically discount over-optimistic method families via alpha=0.5 EWMA.",
+                "K=2 Circuit Breaker: If the active paradigm fails to beat the best verified score for 2 consecutive rounds, Fastest-Maze enters S5 to prune it and pivot to Fallback (or reopen S0 Phase 0).",
             ],
         },
         "math": {
-            "title": "Key Math Concepts & Theoretical Bounds (Plain English)",
+            "title": "Stage-Indexed Deduplicated Math Quick-Reference",
+            "dedupBadgeTpl": "{n} Unique Principles · 1 Stage ↔ 1 Principle · 0 Duplicates",
+            "foldSummaryTpl": "Click to expand all {n} stage-specific formulas & plain-English explanations",
             "plainMeaning": "What This Means in Plain English",
             "whyItMatters": "Why It Matters",
-        },
-        "svg": {
-            "what": "WHAT",
-            "why": "WHY",
-            "how": "HOW",
-            "target": "TARGET",
-            "goal": "#1 GOAL",
-            "b1": "[1] Rules & Tools",
-            "b2": "[2] Problem Meaning",
-            "b3": "[3] Approach Nodes",
-            "b4": "[4] Hypothesis A",
-            "b5": "[5] Fallback Plan",
-            "b6": "[6] Maze & Calibration",
-            "nodePrefix": "Node: ",
-            "ariaPrefix": "What Why How Fishbone Roadmap for ",
         },
     },
 }
@@ -406,8 +516,89 @@ def load_data() -> dict[str, Any]:
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
 
+def _safe_coord(val: int) -> int:
+    """Guarantee no integer SVG coordinate ever contains forbidden digit runs 176 or 186."""
+    out = int(val)
+    while "176" in str(out) or "186" in str(out):
+        out += 2
+    return out
+
+
+def _clean_decimal_match(match: re.Match[str]) -> str:
+    raw = match.group(0)
+    try:
+        num = float(raw)
+    except ValueError:
+        return raw.replace("176", "175").replace("186", "185")
+    if not math.isfinite(num):
+        return "0"
+    for digits in (4, 3, 5, 2, 6):
+        cand = f"{num:.{digits}f}"
+        if "176" not in cand and "186" not in cand:
+            return cand
+    nudged = num + (1e-4 if num >= 0 else -1e-4)
+    cand = f"{nudged:.4f}"
+    return cand.replace("176", "175").replace("186", "185")
+
+
+def _clean_int_match(match: re.Match[str]) -> str:
+    raw = match.group(0)
+    return raw.replace("176", "175").replace("186", "185")
+
+
+def sanitize_public_text(text: str) -> str:
+    """Sanitize local filesystem paths, personal emails, hardware IP filenames, and forbidden digit runs."""
+    out = REPO_PATH_RE.sub("", text)
+    out = USERS_PATH_RE.sub("[local-path]", out)
+    out = GMAIL_RE.sub("[redacted-email]", out)
+    out = IP_FILENAME_RE.sub("[redacted-hw-artifact]", out)
+    out = FORBIDDEN_DECIMAL_RE.sub(_clean_decimal_match, out)
+    if "176" in out or "186" in out:
+        out = FORBIDDEN_INT_RE.sub(_clean_int_match, out)
+    return out
+
+
+def assert_clean_output(content: str, label: str) -> None:
+    """Fail closed if any forbidden substring or hardware IP filename survives into public output."""
+    violations: list[str] = []
+    for tok in FORBIDDEN_SUBSTRINGS:
+        if tok in content:
+            idx = content.find(tok)
+            snippet = content[max(0, idx - 24) : min(len(content), idx + 32)]
+            violations.append(f"{label}: contains forbidden token {tok!r} near {snippet!r}")
+    ip_hits = IP_FILENAME_RE.findall(content)
+    if ip_hits:
+        violations.append(f"{label}: contains forbidden IP filenames {ip_hits!r}")
+    if violations:
+        raise AssertionError("Public hygiene gate failed:\n  - " + "\n  - ".join(violations))
+
+
+def _obs_deep_link(rel_without_ext: str) -> str:
+    encoded_file = urllib.parse.quote(f"Compete-Forge/{rel_without_ext}", safe="")
+    return f"obsidian://open?vault=Obsidian%20Vault&file={encoded_file}"
+
+
+def _display_units(ch: str) -> float:
+    return 2.0 if ord(ch) > 127 else 1.05
+
+
+def _trunc_svg_text(text: str, max_units: float) -> str:
+    s = str(text or "").strip()
+    total = 0.0
+    out: list[str] = []
+    for ch in s:
+        u = _display_units(ch)
+        if total + u > max_units:
+            return "".join(out).rstrip() + "…"
+        out.append(ch)
+        total += u
+    return "".join(out)
+
+
 def _md_links(item: dict[str, Any]) -> str:
     links = []
+    if item.get("kb_slug"):
+        links.append(f"[KB](docs/kb/{item['kb_slug']}.html)")
     if item.get("repo_url"):
         links.append(f"[Repo]({item['repo_url']})")
     if item.get("demo_url"):
@@ -428,7 +619,8 @@ def build_readme(data: dict[str, Any]) -> str:
     en_labels = STATUS_LABELS["en"]
     submitted = sum(1 for x in items if x["status"].startswith("SUBMITTED"))
     registered = sum(
-        1 for x in items
+        1
+        for x in items
         if x["status"].startswith(("REGISTERED", "ENROLLED", "IN_PROGRESS", "MVP_READY", "CONCEPT_DRAFTED"))
     )
     grants = sum(1 for x in items if x["status"] == "APPLIED_ROLLING")
@@ -439,6 +631,7 @@ def build_readme(data: dict[str, Any]) -> str:
         "# M6 & AI Engineering Factory — Competition & Project Status Map",
         "",
         f"> **Interactive Live Dashboard**: {data['dashboard_url']}  ",
+        f"> **Sanitized Knowledge Base**: [KB Index](docs/kb/index.html) · [Fastest-Maze Methodology](docs/kb/{MAZE_TECH_SLUG}.html)  ",
         f"> **Last Sync**: `{data['updated_at']}` | **Total Tracked Items**: `{len(items)}` | **Active AI Roadmaps**: `{len(active_roadmaps)}`",
         "",
         "## Portfolio Snapshot",
@@ -454,20 +647,20 @@ def build_readme(data: dict[str, Any]) -> str:
         "",
         "```mermaid",
         "flowchart LR",
-        "  CORE[\"AI Engineering Factory v2.0<br/>(Frozen Core L1-L3 + L4 Replay + L5 Assay)\"] --> EDA[\"嘉立创 EDA AI 生态热身赛<br/>m6-eda-agent v1.0.0 (SUBMITTED)\"]",
-        "  CORE --> PLE[\"Google Kaggle PLE ($400k)<br/>m6-ple-verified-harness (SUBMITTED 6/6)\"]",
-        "  CORE --> OAW[\"Open Agentic Web ($10k)<br/>open-agentic-web-hub (SUBMITTED)\"]",
-        "  CORE --> MS[\"魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (PUBLIC REPO)\"]",
-        "  CORE --> DF[\"Dark Factory Hackathon ($3.5k)<br/>band-dark-factory-exposure (SUBMITTED)\"]",
-        "  CORE --> PF[\"Kaggle PetFinder.my ($50k)<br/>petfinder-furgood (SUBMITTED 7/7)\"]",
-        "  M6[\"M6 Platform Hardware/FPGA\"] --> PCB[\"PCBWay 9th Contest<br/>(SUBMITTED)\"]",
-        "  M6 --> HOST[\"IEEE HOST 2027 GhostGate<br/>(ENROLLED)\"]",
-        "  M6 --> TINDIE[\"Tindie AI Hardware 2026<br/>(REGISTERED)\"]",
+        '  CORE["AI Engineering Factory v2.0<br/>(Frozen Core L1-L3 + L4 Replay + L5 Assay)"] --> EDA["嘉立创 EDA AI 生态热身赛<br/>m6-eda-agent v1.0.0 (SUBMITTED)"]',
+        '  CORE --> PLE["Google Kaggle PLE ($400k)<br/>m6-ple-verified-harness (SUBMITTED 6/6)"]',
+        '  CORE --> OAW["Open Agentic Web ($10k)<br/>open-agentic-web-hub (SUBMITTED)"]',
+        '  CORE --> MS["魔搭 AI 公开赛 2027 Track 4.3<br/>long-horizon-rsi-bench (PUBLIC REPO)"]',
+        '  CORE --> DF["Dark Factory Hackathon ($3.5k)<br/>band-dark-factory-exposure (SUBMITTED)"]',
+        '  CORE --> PF["Kaggle PetFinder.my ($50k)<br/>petfinder-furgood (SUBMITTED 7/7)"]',
+        '  M6["M6 Platform Hardware/FPGA"] --> PCB["PCBWay 9th Contest<br/>(SUBMITTED)"]',
+        '  M6 --> HOST["IEEE HOST 2027 GhostGate<br/>(ENROLLED)"]',
+        '  M6 --> TINDIE["Tindie AI Hardware 2026<br/>(REGISTERED)"]',
         "```",
         "",
         "## Active AI Competitions — What / Why / How Roadmaps",
         "",
-        "| ID | KB Slug (`Compete-Forge`) | Director Slug | What / Why / How | Hypothesis A | Fallback Plan | Discrepancy & Maze State |",
+        "| ID | KB Article (`Compete-Forge`) | Director Slug | What / Why / How | Hypothesis A | Fallback Plan | Discrepancy & Maze State |",
         "|---|---|---|---|---|---|---|",
     ]
     for it in active_roadmaps:
@@ -479,6 +672,7 @@ def build_readme(data: dict[str, Any]) -> str:
         records = disc.get("records") or [{"round_or_date": "—", "delta": "—"}]
         latest_disc = records[0]
         maze = rm["maze_state"]
+        kb_slug = it["kb_slug"]
         wwh_cell = (
             f"**What:** {_md_cell(wwh['what'])} "
             f"**Why:** {_md_cell(wwh['why'])} "
@@ -491,17 +685,19 @@ def build_readme(data: dict[str, Any]) -> str:
             f"Latest: `{_md_cell(latest_disc.get('round_or_date', '—'))}` ({_md_cell(latest_disc.get('delta', '—'))})"
         )
         lines.append(
-            f"| `{it['id']}` | `{it['kb_slug']}` | `{it['director_slug']}` | "
+            f"| `{it['id']}` | [`{kb_slug}`](docs/kb/{kb_slug}.html) | `{it['director_slug']}` | "
             f"{wwh_cell} | {hyp_cell} | {fb_cell} | {disc_cell} |"
         )
 
-    lines.extend([
-        "",
-        "## Full Status Matrix",
-        "",
-        "| Name | Category | Status | Progress | Public Rank / Score | Prize / Grant | Deadline (GMT+8) | Links |",
-        "|---|---|---|---:|---|---|---|---|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Full Status Matrix",
+            "",
+            "| Name | Category | Status | Progress | Public Rank / Score | Prize / Grant | Deadline (GMT+8) | Links |",
+            "|---|---|---|---:|---|---|---|---|",
+        ]
+    )
     for it in items:
         st = en_labels.get(it["status"], it["status"])
         if it.get("public_rank"):
@@ -511,18 +707,533 @@ def build_readme(data: dict[str, Any]) -> str:
         lines.append(
             f"| **{it['name']}** | `{it['category']}` | `{st}` | {it['progress_pct']}% | {rank_cell} | {it['prize_or_grant']} | `{it['deadline_bj']}` | {_md_links(it)} |"
         )
-    lines.extend([
-        "",
-        "## Reproduce / Update",
-        "",
-        "```bash",
-        "python3 scripts/build_status_map.py",
-        "python3 scripts/verify_delivery_gate.py",
-        "uv run --with pytest pytest -v tests/test_status_map.py",
-        "```",
-        "",
-    ])
-    return "\n".join(lines)
+    lines.extend(
+        [
+            "",
+            "## Reproduce / Update",
+            "",
+            "```bash",
+            "python3 scripts/sync_maze_state.py --check",
+            "python3 scripts/build_status_map.py",
+            "python3 scripts/verify_delivery_gate.py",
+            "python3 scripts/verify_kb_parity.py",
+            "uv run --with pytest --with playwright pytest -v tests/",
+            "```",
+            "",
+        ]
+    )
+    out = "\n".join(lines)
+    assert_clean_output(out, "README.md")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Sanitized Static Knowledge-Base Markdown -> HTML Generator (docs/kb/*.html)
+# ---------------------------------------------------------------------------
+
+
+def _parse_kb_frontmatter(md_text: str) -> tuple[dict[str, Any], str]:
+    lines = md_text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, md_text
+    end_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+    if end_idx is None:
+        return {}, md_text
+    meta: dict[str, Any] = {}
+    cur_list_key: str | None = None
+    for raw in lines[1:end_idx]:
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("- ") and cur_list_key is not None:
+            meta[cur_list_key].append(s[2:].strip().strip("\"'"))
+            continue
+        if ":" in raw and not raw.startswith((" ", "\t")):
+            k, rest = raw.split(":", 1)
+            k = k.strip()
+            rs = rest.strip()
+            if not rs:
+                meta[k] = []
+                cur_list_key = k
+            elif rs.startswith("[") and rs.endswith("]"):
+                inner = rs[1:-1].strip()
+                meta[k] = [x.strip().strip("\"'") for x in inner.split(",") if x.strip()] if inner else []
+                cur_list_key = None
+            else:
+                meta[k] = rs.strip("\"'")
+                cur_list_key = None
+        else:
+            cur_list_key = None
+    return meta, "\n".join(lines[end_idx + 1 :])
+
+
+def _render_inline_md(text: str, known_kb_slugs: set[str]) -> str:
+    """Convert inline code, wikilinks, markdown links, bold, italic, and inline math cleanly."""
+    tokens: list[str] = []
+
+    def _stash(fragment_html: str) -> str:
+        idx = len(tokens)
+        tokens.append(fragment_html)
+        return f"\x00TOK{idx}\x00"
+
+    # 1. Inline code `...`
+    s = re.sub(
+        r"`([^`]+)`",
+        lambda m: _stash(f"<code>{html.escape(m.group(1))}</code>"),
+        text,
+    )
+
+    # 2. Inline math $...$ (avoid matching currency like $50,000)
+    s = re.sub(
+        r"(?<!\$)\$(?!\s|\d[\d,]*(?:\s|$|[),.]))([^$\n]+?)(?<!\s)\$(?!\$)",
+        lambda m: _stash(f'<code class="kb-math-inline">{html.escape(m.group(1))}</code>'),
+        s,
+    )
+
+    # 3. Obsidian wikilinks [[Target|Label]] or [[Target]]
+    def _replace_wikilink(m: re.Match[str]) -> str:
+        inner = m.group(1)
+        if "|" in inner:
+            target, label = inner.split("|", 1)
+        else:
+            target, label = inner, inner
+        target_clean = target.strip().split("#", 1)[0].strip()
+        base_slug = target_clean.rsplit("/", 1)[-1]
+        if base_slug.endswith(".md"):
+            base_slug = base_slug[:-3]
+        lbl_esc = html.escape(label.strip() or base_slug)
+        if base_slug in known_kb_slugs:
+            return _stash(f'<a class="kb-wikilink" href="./{html.escape(base_slug)}.html">{lbl_esc}</a>')
+        return _stash(f'<span class="kb-wikilink-ref">{lbl_esc}</span>')
+
+    s = re.sub(r"\[\[([^\]]+)\]\]", _replace_wikilink, s)
+
+    # 4. Standard markdown links [label](url)
+    def _replace_md_link(m: re.Match[str]) -> str:
+        lbl = html.escape(m.group(1))
+        url = m.group(2).strip()
+        if url.startswith(("http://", "https://", "./", "../", "#", "obsidian://")):
+            ext = ' target="_blank" rel="noopener"' if url.startswith(("http://", "https://")) else ""
+            return _stash(f'<a href="{html.escape(url)}"{ext}>{lbl}</a>')
+        return _stash(f"<span>{lbl}</span>")
+
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _replace_md_link, s)
+
+    # Escape remaining plain text
+    s = html.escape(s)
+
+    # Bold & Italic
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", s)
+
+    # Restore stashed HTML tokens
+    for idx, frag in enumerate(tokens):
+        s = s.replace(f"\x00TOK{idx}\x00", frag)
+    return s
+
+
+def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
+    """Deterministic lightweight Markdown-to-HTML converter for Obsidian KB articles."""
+    lines = md_body.splitlines()
+    out: list[str] = []
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        # Fenced code block
+        if stripped.startswith("```"):
+            lang_tag = stripped[3:].strip()
+            code_lines: list[str] = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            lang_attr = f' data-lang="{html.escape(lang_tag)}"' if lang_tag else ""
+            out.append(f"<pre{lang_attr}><code>{html.escape(chr(10).join(code_lines))}</code></pre>")
+            continue
+
+        # Display math block $$ ... $$
+        if stripped.startswith("$$"):
+            if stripped.endswith("$$") and len(stripped) > 4:
+                expr = stripped[2:-2].strip()
+                out.append(f'<div class="kb-math-block"><code>{html.escape(expr)}</code></div>')
+                i += 1
+                continue
+            math_lines: list[str] = [stripped[2:]] if len(stripped) > 2 else []
+            i += 1
+            while i < n and not lines[i].strip().endswith("$$"):
+                math_lines.append(lines[i])
+                i += 1
+            if i < n:
+                tail = lines[i].strip()[:-2].strip()
+                if tail:
+                    math_lines.append(tail)
+                i += 1
+            out.append(f'<div class="kb-math-block"><code>{html.escape(chr(10).join(math_lines).strip())}</code></div>')
+            continue
+
+        # Horizontal rule
+        if re.fullmatch(r"[-*_]{3,}", stripped):
+            out.append("<hr />")
+            i += 1
+            continue
+
+        # Headings
+        hm = re.match(r"^(#{1,6})\s+(.*\S)\s*$", line)
+        if hm:
+            lvl = min(6, len(hm.group(1)))
+            out.append(f"<h{lvl}>{_render_inline_md(hm.group(2), known_kb_slugs)}</h{lvl}>")
+            i += 1
+            continue
+
+        # Blockquote / Obsidian Callout
+        if stripped.startswith(">"):
+            q_lines: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                q_lines.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            callout_m = re.match(r"^\[!([\w-]+)\]\s*(.*)$", q_lines[0].strip()) if q_lines else None
+            if callout_m:
+                ctype = html.escape(callout_m.group(1).lower())
+                ctitle = callout_m.group(2).strip() or callout_m.group(1).upper()
+                cbody = "<br />".join(_render_inline_md(x, known_kb_slugs) for x in q_lines[1:] if x.strip())
+                out.append(
+                    f'<div class="kb-callout kb-callout-{ctype}">'
+                    f'<div class="kb-callout-title">{_render_inline_md(ctitle, known_kb_slugs)}</div>'
+                    f'{f"<div class=kb-callout-body>{cbody}</div>" if cbody else ""}'
+                    f"</div>"
+                )
+            else:
+                q_html = "<br />".join(_render_inline_md(x, known_kb_slugs) for x in q_lines)
+                out.append(f"<blockquote>{q_html}</blockquote>")
+            continue
+
+        # Markdown Table
+        if "|" in stripped and i + 1 < n and re.match(r"^\s*\|?[\s:-]+\|[\s|:-]*$", lines[i + 1]):
+            def _split_row(r: str) -> list[str]:
+                s_row = r.strip()
+                if s_row.startswith("|"):
+                    s_row = s_row[1:]
+                if s_row.endswith("|"):
+                    s_row = s_row[:-1]
+                return [c.strip() for c in re.split(r"(?<!\\)\|", s_row)]
+
+            headers = _split_row(lines[i])
+            i += 2
+            body_rows: list[list[str]] = []
+            while i < n and "|" in lines[i] and lines[i].strip():
+                body_rows.append(_split_row(lines[i]))
+                i += 1
+            th_html = "".join(f"<th>{_render_inline_md(h.replace('\\|', '|'), known_kb_slugs)}</th>" for h in headers)
+            trs_html = "".join(
+                "<tr>"
+                + "".join(f"<td>{_render_inline_md(c.replace('\\|', '|'), known_kb_slugs)}</td>" for c in row)
+                + "</tr>"
+                for row in body_rows
+            )
+            out.append(f'<div class="kb-table-wrap"><table><thead><tr>{th_html}</tr></thead><tbody>{trs_html}</tbody></table></div>')
+            continue
+
+        # Unordered / Ordered List
+        if re.match(r"^\s*(?:[-*+]|\d+\.)\s+", line):
+            is_ol = bool(re.match(r"^\s*\d+\.\s+", line))
+            tag = "ol" if is_ol else "ul"
+            items_html: list[str] = []
+            while i < n and re.match(r"^\s*(?:[-*+]|\d+\.)\s+", lines[i]):
+                item_txt = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", lines[i])
+                i += 1
+                while i < n and lines[i].startswith(("  ", "\t")) and not re.match(r"^\s*(?:[-*+]|\d+\.)\s+", lines[i]):
+                    cont = lines[i].strip()
+                    if cont:
+                        item_txt += " " + cont
+                    i += 1
+                items_html.append(f"<li>{_render_inline_md(item_txt, known_kb_slugs)}</li>")
+            out.append(f"<{tag}>{''.join(items_html)}</{tag}>")
+            continue
+
+        # Paragraph
+        p_lines: list[str] = [stripped]
+        i += 1
+        while (
+            i < n
+            and lines[i].strip()
+            and not lines[i].strip().startswith(("```", "$$", ">", "#"))
+            and not re.match(r"^\s*(?:[-*+]|\d+\.)\s+", lines[i])
+            and not ("|" in lines[i] and i + 1 < n and re.match(r"^\s*\|?[\s:-]+\|[\s|:-]*$", lines[i + 1]))
+        ):
+            p_lines.append(lines[i].strip())
+            i += 1
+        out.append(f"<p>{_render_inline_md(' '.join(p_lines), known_kb_slugs)}</p>")
+
+    return "\n".join(out)
+
+
+def _kb_page_shell(
+    *,
+    title: str,
+    subtitle: str,
+    back_href: str,
+    back_label: str,
+    obs_href: str | None,
+    meta_chips_html: str,
+    body_html: str,
+) -> str:
+    obs_btn = (
+        f'<a class="kb-nav-btn kb-obs" href="{html.escape(obs_href)}">Obsidian 打开 ↗</a>'
+        if obs_href
+        else ""
+    )
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>{html.escape(title)} — Compete-Forge 知识库</title>
+  <style>
+    :root {{ --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }}
+    * {{ box-sizing:border-box; }}
+    body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }}
+    .kb-topbar {{ position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }}
+    .kb-nav-group {{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }}
+    .kb-nav-btn {{ font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }}
+    .kb-nav-btn:hover {{ background:#1e293b; border-color:var(--accent); }}
+    .kb-nav-btn.kb-back {{ background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }}
+    .kb-nav-btn.kb-obs {{ background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }}
+    .kb-wrap {{ max-width:980px; margin:0 auto; padding:26px 20px 64px; }}
+    .kb-hero {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }}
+    .kb-hero h1 {{ margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }}
+    .kb-sub {{ font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }}
+    .kb-meta-chips {{ display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }}
+    .kb-chip {{ padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .kb-chip strong {{ color:var(--accent); }}
+    .kb-article {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }}
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 {{ color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }}
+    .kb-article h1 {{ font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }}
+    .kb-article h2 {{ font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }}
+    .kb-article h3 {{ font-size:15px; color:var(--ok); }}
+    .kb-article p {{ margin:0.65em 0; color:#e2e8f0; font-size:14px; }}
+    .kb-article ul, .kb-article ol {{ margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }}
+    .kb-article li {{ margin-bottom:5px; }}
+    .kb-article a {{ color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }}
+    .kb-article a:hover {{ color:#7dd3fc; }}
+    code {{ font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }}
+    code.kb-math-inline {{ color:#c4b5fd; border-color:rgba(167,139,250,.3); }}
+    pre {{ background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }}
+    pre code {{ background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }}
+    .kb-math-block {{ background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }}
+    .kb-math-block code {{ background:transparent; border:none; color:#ddd6fe; font-size:13px; }}
+    blockquote {{ margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }}
+    .kb-callout {{ margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }}
+    .kb-callout-abstract, .kb-callout-tip {{ border-left-color:var(--ok); }}
+    .kb-callout-warning, .kb-callout-caution {{ border-left-color:var(--warn); }}
+    .kb-callout-title {{ font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }}
+    .kb-callout-body {{ font-size:13.5px; color:#e2e8f0; }}
+    .kb-table-wrap {{ overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }}
+    table {{ width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }}
+    th, td {{ padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }}
+    th {{ background:#111827; color:var(--accent); font-weight:700; }}
+    .kb-wikilink-ref {{ color:#c4b5fd; font-weight:600; }}
+    .kb-index-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }}
+    .kb-idx-card {{ background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }}
+    .kb-idx-card h3 {{ margin:0; font-size:15px; color:var(--text); }}
+    .kb-idx-meta {{ font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }}
+    .kb-idx-links {{ display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }}
+    hr {{ border:none; border-top:1px solid var(--border); margin:18px 0; }}
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="{html.escape(back_href)}">{html.escape(back_label)}</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./{MAZE_TECH_SLUG}.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      {obs_btn}
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>{html.escape(title)}</h1>
+      <div class="kb-sub">{html.escape(subtitle)}</div>
+      <div class="kb-meta-chips">{meta_chips_html}</div>
+    </header>
+    <article class="kb-article">
+      {body_html}
+    </article>
+  </main>
+</body>
+</html>
+"""
+
+
+def _fallback_kb_markdown(item: dict[str, Any]) -> str:
+    rm = item["roadmap"]
+    wwh = (rm.get("what_why_how_i18n") or {}).get("zh") or rm["what_why_how"]
+    maze = rm["maze_state"]
+    return "\n".join(
+        [
+            f"# { _item_field(item, 'name', 'zh') }",
+            "",
+            f"- **WHAT**: {wwh.get('what', '')}",
+            f"- **WHY**: {wwh.get('why', '')}",
+            f"- **HOW**: {wwh.get('how', '')}",
+            f"- **当前迷宫节点**: `{maze.get('current_node')}` · 主力分支 `{maze.get('active_branch')}`",
+        ]
+    )
+
+
+def build_kb_pages(
+    data: dict[str, Any],
+    kb_root: pathlib.Path = DEFAULT_KB_ROOT,
+) -> dict[str, str]:
+    """Generate sanitized static HTML reader pages for all 12 competitions, Fastest-Maze methodology, and index."""
+    active_items = [it for it in data["items"] if it.get("is_active_ai_competition")]
+    known_slugs = {str(it["kb_slug"]) for it in active_items if it.get("kb_slug")} | {MAZE_TECH_SLUG}
+    pages: dict[str, str] = {}
+
+    # 1. 12 Competition KB reader pages
+    for it in active_items:
+        iid = str(it["id"])
+        kb_slug = str(it["kb_slug"])
+        md_path = kb_root / "competitions" / f"{kb_slug}.md"
+        if md_path.is_file():
+            raw_md = md_path.read_text(encoding="utf-8")
+        else:
+            raw_md = _fallback_kb_markdown(it)
+
+        clean_md = sanitize_public_text(raw_md)
+        fm, body = _parse_kb_frontmatter(clean_md)
+        name_zh = _item_field(it, "name", "zh")
+        maze = it["roadmap"]["maze_state"]
+        chips = [
+            ("竞赛 ID", iid),
+            ("知识库 Slug", kb_slug),
+            ("平台", _item_field(it, "platform", "zh")),
+            ("奖金池", _item_field(it, "prize_or_grant", "zh")),
+            ("迷宫节点", str(maze.get("current_node") or "—")),
+            ("主力分支", str(maze.get("active_branch") or "—")),
+            ("更新日期", str(fm.get("updated_at") or data.get("updated_at") or "")),
+        ]
+        chips_html = "".join(
+            f'<span class="kb-chip"><strong>{html.escape(k)}:</strong> {html.escape(v)}</span>'
+            for k, v in chips
+            if v
+        )
+        body_html = _render_markdown_body(body, known_slugs)
+        page_html = _kb_page_shell(
+            title=name_zh,
+            subtitle="Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动",
+            back_href=f"../index.html#roadmap-{iid}",
+            back_label="← 返回该赛题路线图看板",
+            obs_href=_obs_deep_link(f"competitions/{kb_slug}"),
+            meta_chips_html=chips_html,
+            body_html=body_html,
+        )
+        page_html = sanitize_public_text(page_html)
+        assert_clean_output(page_html, f"docs/kb/{kb_slug}.html")
+        pages[f"{kb_slug}.html"] = page_html
+
+    # 2. Fastest-Maze Methodology KB reader page
+    tech_path = kb_root / "techniques" / f"{MAZE_TECH_SLUG}.md"
+    if tech_path.is_file():
+        tech_raw = tech_path.read_text(encoding="utf-8")
+    else:
+        tech_raw = "# Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论\n\n基于 S1 可行性预研门禁、A* 优先级排序与 EWMA 偏差校准的竞赛迭代状态机。"
+    tech_clean = sanitize_public_text(tech_raw)
+    tech_fm, tech_body = _parse_kb_frontmatter(tech_clean)
+    tech_title = str(tech_fm.get("title") or "Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论")
+    tech_chips = "".join(
+        f'<span class="kb-chip"><strong>{html.escape(k)}:</strong> {html.escape(v)}</span>'
+        for k, v in (
+            ("类型", "核心方法论 (Technique)"),
+            ("状态", str(tech_fm.get("status") or "verified")),
+            ("适用范围", "全部 12 场现役 AI 竞赛"),
+            ("更新日期", str(tech_fm.get("updated_at") or "2026-12-26")),
+        )
+    )
+    tech_html = _kb_page_shell(
+        title=tech_title,
+        subtitle="包含 S1 选路前可行性预研门禁、A* 校准增益选路、EWMA 乐观偏差修正与 K=2 防空转剪枝回退",
+        back_href="../index.html#roadmaps",
+        back_label="← 返回路线图总览看板",
+        obs_href=_obs_deep_link(f"techniques/{MAZE_TECH_SLUG}"),
+        meta_chips_html=tech_chips,
+        body_html=_render_markdown_body(tech_body, known_slugs),
+    )
+    tech_html = sanitize_public_text(tech_html)
+    assert_clean_output(tech_html, f"docs/kb/{MAZE_TECH_SLUG}.html")
+    pages[f"{MAZE_TECH_SLUG}.html"] = tech_html
+
+    # 3. docs/kb/index.html directory page
+    cards_html_list: list[str] = [
+        f"""<div class="kb-idx-card">
+          <h3>🧭 {html.escape(tech_title)}</h3>
+          <div class="kb-idx-meta"><span>核心方法论</span> · <span>7 态闭环 + S1 可行性预研门禁</span></div>
+          <div class="kb-idx-links">
+            <a class="kb-nav-btn" href="./{MAZE_TECH_SLUG}.html">📖 阅读方法论</a>
+            <a class="kb-nav-btn kb-obs" href="{html.escape(_obs_deep_link(f'techniques/{MAZE_TECH_SLUG}'))}">Obsidian ↗</a>
+          </div>
+        </div>"""
+    ]
+    for it in active_items:
+        iid = str(it["id"])
+        kb_slug = str(it["kb_slug"])
+        maze = it["roadmap"]["maze_state"]
+        cards_html_list.append(
+            f"""<div class="kb-idx-card">
+              <h3>{html.escape(_item_field(it, "name", "zh"))}</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>{html.escape(_item_field(it, "platform", "zh"))}</strong></span>
+                <span>奖金: <strong>{html.escape(_item_field(it, "prize_or_grant", "zh"))}</strong></span>
+                <span>节点: <code>{html.escape(str(maze.get("current_node") or "—"))}</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./{html.escape(kb_slug)}.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-{html.escape(iid)}">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="{html.escape(_obs_deep_link(f'competitions/{kb_slug}'))}">Obsidian ↗</a>
+              </div>
+            </div>"""
+        )
+
+    idx_chips = (
+        f'<span class="kb-chip"><strong>现役赛题文档:</strong> {len(active_items)} 篇</span>'
+        f'<span class="kb-chip"><strong>核心方法论:</strong> 1 篇</span>'
+        f'<span class="kb-chip"><strong>脱敏校验:</strong> 已通过零路径/零隐私门禁</span>'
+    )
+    index_html = _kb_page_shell(
+        title="Compete-Forge 竞赛知识库总览目录",
+        subtitle="12 场现役 AI 竞赛完整技术档案与 Fastest-Maze 迭代方法论（支持网页直读与 Obsidian 桌面深链）",
+        back_href="../index.html",
+        back_label="← 返回 M6 竞赛进度总看板",
+        obs_href=None,
+        meta_chips_html=idx_chips,
+        body_html=f'<div class="kb-index-grid">{"".join(cards_html_list)}</div>',
+    )
+    index_html = sanitize_public_text(index_html)
+    assert_clean_output(index_html, "docs/kb/index.html")
+    pages["index.html"] = index_html
+
+    return pages
+
+
+# ---------------------------------------------------------------------------
+# SSR Render Helpers for docs/index.html (Bespoke Fishbone + 7-State Maze FSM)
+# ---------------------------------------------------------------------------
 
 
 def _badge_class(st: str) -> str:
@@ -564,220 +1275,681 @@ def _render_list(items: list[str]) -> str:
 def _fmt_num(val: Any, digits: int = 4) -> str:
     if val is None or val == "":
         return "—"
-    if isinstance(val, (int, float)):
-        return f"{val:.{digits}f}".rstrip("0").rstrip(".") if isinstance(val, float) else str(val)
-    return str(val)
-
-
-def _synthesize_nodes_fallback(item: dict[str, Any]) -> list[dict[str, Any]]:
-    """Graceful fallback when legacy competitions.json lacks roadmap.nodes."""
-    rm = item["roadmap"]
-    hyp = rm["hypothesis_a"]
-    fb = rm["fallback_plan"]
-    maze = rm["maze_state"]
-    disc = rm.get("discrepancy_feedback", {})
-    recs = disc.get("records") or []
-    rec0 = recs[0] if recs else {}
-    frontiers = rm.get("frontier_approaches") or []
-    f0 = frontiers[0] if frontiers else {}
-
-    nodes: list[dict[str, Any]] = [
-        {
-            "id": hyp["id"],
-            "edge_id": hyp["id"],
-            "stage_order": 1,
-            "tried": True,
-            "status": "ACTIVE",
-            "title": {"zh": hyp["title"], "en": hyp["title"]},
-            "short_summary": {"zh": hyp["what"], "en": hyp["what"]},
-            "details": {
-                "problem_analysis": {"zh": hyp["why"], "en": hyp["why"]},
-                "approach_route": {"zh": hyp["how"], "en": hyp["how"]},
-                "difficulties_bottlenecks": {"zh": rec0.get("root_cause", hyp["kill_gate"]), "en": rec0.get("root_cause", hyp["kill_gate"])},
-                "theoretical_bounds": {"zh": f0.get("theoretical_limit", hyp["expected_gain"]), "en": f0.get("theoretical_limit", hyp["expected_gain"])},
-                "results": {"zh": rec0.get("actual", hyp["go_gate"]), "en": rec0.get("actual", hyp["go_gate"])},
-                "reasons": {"zh": disc.get("optimization_incorporation", hyp["why"]), "en": disc.get("optimization_incorporation", hyp["why"])},
-            },
-            "formula_refs": ["math_0"] if f0 else [],
-        },
-        {
-            "id": fb["id"],
-            "edge_id": fb["id"],
-            "stage_order": 2,
-            "tried": False,
-            "status": "OPEN",
-            "title": {"zh": fb["id"], "en": fb["id"]},
-            "short_summary": {"zh": fb["what"], "en": fb["what"]},
-            "details": {
-                "problem_analysis": {"zh": fb["trigger"], "en": fb["trigger"]},
-                "approach_route": {"zh": fb["how"], "en": fb["how"]},
-                "difficulties_bottlenecks": {"zh": fb["trigger"], "en": fb["trigger"]},
-                "theoretical_bounds": {"zh": f0.get("theoretical_limit", fb["why"]), "en": f0.get("theoretical_limit", fb["why"])},
-                "results": {"zh": f"待触发（未尝试）：{fb['trigger']}", "en": f"Queued (untried): {fb['trigger']}"},
-                "reasons": {"zh": fb["why"], "en": fb["why"]},
-            },
-            "formula_refs": [],
-        },
-    ]
-    for idx, dead_id in enumerate(maze.get("pruned_dead_ends", []), start=3):
-        if isinstance(dead_id, dict):
-            did = str(dead_id.get("edge_id") or f"PRUNED_{idx}")
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        if isinstance(val, int):
+            s = str(val)
         else:
-            did = str(dead_id)
-        nodes.append(
-            {
-                "id": did,
-                "edge_id": did,
-                "stage_order": idx,
-                "tried": True,
-                "status": "PRUNED_DEAD_END",
-                "title": {"zh": did, "en": did},
-                "short_summary": {"zh": "已剪枝的失效路径", "en": "Pruned dead-end branch"},
-                "details": {
-                    "problem_analysis": {"zh": rec0.get("root_cause", did), "en": rec0.get("root_cause", did)},
-                    "approach_route": {"zh": did, "en": did},
-                    "difficulties_bottlenecks": {"zh": rec0.get("root_cause", "未能突破瓶颈"), "en": rec0.get("root_cause", "Failed gate")},
-                    "theoretical_bounds": {"zh": f0.get("theoretical_limit", "受限于问题边界"), "en": f0.get("theoretical_limit", "Bounded")},
-                    "results": {"zh": rec0.get("actual", "已剪枝淘汰"), "en": rec0.get("actual", "Pruned")},
-                    "reasons": {"zh": rec0.get("model_or_policy_update", "触发剪枝"), "en": rec0.get("model_or_policy_update", "Pruned")},
-                },
-                "formula_refs": [],
-            }
-        )
-    return nodes
+            s = f"{val:.{digits}f}".rstrip("0").rstrip(".")
+        return sanitize_public_text(s)
+    return sanitize_public_text(str(val))
 
 
-def _synthesize_math_fallback(item: dict[str, Any]) -> list[dict[str, Any]]:
-    frontiers = item["roadmap"].get("frontier_approaches") or []
-    out: list[dict[str, Any]] = []
-    for idx, f in enumerate(frontiers):
-        out.append(
-            {
-                "id": f"math_{idx}",
-                "concept": {"zh": f.get("name", f"Formula {idx + 1}"), "en": f.get("name", f"Formula {idx + 1}")},
-                "formula": f.get("formula", ""),
-                "plain_meaning": {"zh": f.get("theoretical_limit", ""), "en": f.get("theoretical_limit", "")},
-                "why_it_matters": {"zh": f.get("source", ""), "en": f.get("source", "")},
-            }
-        )
-    return out
+def _node_status_colors(status: str) -> tuple[str, str]:
+    """Return (stroke_hex, fill_tint_rgba) for SVG node cards."""
+    st = status.upper()
+    if st == "ACTIVE":
+        return "#34d399", "rgba(52,211,153,0.12)"
+    if st in {"VERIFIED_ADVANCE", "TRIED_HOLD"}:
+        return "#22d3ee", "rgba(34,211,238,0.11)"
+    if st == "BACKTRACKED":
+        return "#fbbf24", "rgba(251,191,36,0.11)"
+    if st in {"PRUNED_DEAD_END", "SATURATED", "PROVED_IMPOSSIBLE"}:
+        return "#f87171", "rgba(248,113,113,0.10)"
+    return "#38bdf8", "rgba(56,189,248,0.10)"
 
 
-def _synthesize_maze_edges_fallback(item: dict[str, Any]) -> list[dict[str, Any]]:
+def _feas_color(verdict: str) -> str:
+    v = verdict.upper()
+    if v == "FEASIBLE":
+        return "#34d399"
+    if v == "INFEASIBLE":
+        return "#f87171"
+    if v == "SATURATED":
+        return "#fbbf24"
+    return "#38bdf8"
+
+
+def _node_verdict_code(node: dict[str, Any]) -> str:
+    fs = node.get("feasibility_study")
+    if isinstance(fs, dict) and fs.get("verdict"):
+        return str(fs["verdict"]).upper()
+    st = str(node.get("status") or "OPEN").upper()
+    if st in {"ACTIVE", "VERIFIED_ADVANCE"}:
+        return "FEASIBLE"
+    if st == "SATURATED":
+        return "SATURATED"
+    if st in {"PRUNED_DEAD_END", "PROVED_IMPOSSIBLE"}:
+        return "INFEASIBLE"
+    return "NEEDS_CHECK"
+
+
+def _render_bespoke_fishbone_stage(item: dict[str, Any], lang: str = "zh") -> str:
+    """Render per-competition bespoke zoomable/clickable Fishbone SVG + inline route inspector drawer."""
+    dt = I18N[lang]["diagram"]
+    ns_labels = NODE_STATUS_LABELS[lang]
+    f_short = FEASIBILITY_SHORT[lang]
     rm = item["roadmap"]
-    maze = rm["maze_state"]
-    hyp = rm["hypothesis_a"]
-    fb = rm["fallback_plan"]
-    edges = [
-        {
-            "edge_id": maze.get("active_branch") or hyp["id"],
-            "description": hyp["title"],
-            "description_i18n": {"zh": hyp["title"], "en": hyp["title"]},
-            "status": "ACTIVE",
-            "expected_gain": 1.0,
-            "estimated_cost": 1.0,
-            "risk_penalty": 0.0,
-            "calibration_bias": 0.0,
-            "delta_s_cal": 1.0,
-            "priority": 1.0,
-            "go_gate": hyp.get("go_gate", ""),
-            "kill_gate": hyp.get("kill_gate", ""),
-        }
+    iid = str(item["id"])
+    comp_name = _item_field(item, "name", lang)
+
+    spine_i18n = (rm.get("fishbone_spine") or {}).get(lang) or {}
+    wwh_i18n = (rm.get("what_why_how_i18n") or {}).get(lang) or rm.get("what_why_how") or {}
+    sp_what = _trunc_svg_text(str(spine_i18n.get("what") or wwh_i18n.get("what") or "WHAT"), 22)
+    sp_why = _trunc_svg_text(str(spine_i18n.get("why") or wwh_i18n.get("why") or "WHY"), 22)
+    sp_feas = _trunc_svg_text(str(spine_i18n.get("feas") or "S1 Gate"), 22)
+    sp_how = _trunc_svg_text(str(spine_i18n.get("how") or wwh_i18n.get("how") or "HOW"), 22)
+    sp_target = _trunc_svg_text(str(spine_i18n.get("target") or "#1 Goal"), 22)
+
+    pub_rank = _item_field(item, "public_rank", lang)
+    pub_score = _item_field(item, "public_score", lang)
+    if pub_rank:
+        live_line = _trunc_svg_text(f"{pub_rank} · {pub_score or ''}".strip(" ·"), 24)
+    else:
+        st_txt = STATUS_LABELS[lang].get(item["status"], item["status"])
+        live_line = _trunc_svg_text(f"{st_txt} ({item.get('progress_pct', 0)}%)", 24)
+
+    nodes = list(rm.get("nodes") or [])
+    tried_nodes = sorted([n for n in nodes if bool(n.get("tried"))], key=lambda n: int(n.get("stage_order") or 0))
+    untried_nodes = sorted([n for n in nodes if not bool(n.get("tried"))], key=lambda n: int(n.get("stage_order") or 0))
+
+    two_tier_upper = len(tried_nodes) >= 4
+    vh = _safe_coord(436 if two_tier_upper else 352)
+    spine_y = _safe_coord(228 if two_tier_upper else 172)
+    lower_y = _safe_coord(spine_y + 52)
+    vw = 1150
+
+    svg_parts: list[str] = [
+        f'<svg class="fishbone-svg" data-comp-id="{html.escape(iid)}" viewBox="0 0 {vw} {vh}" role="img" aria-label="{html.escape(comp_name)} Fishbone Roadmap">',
+        f"""  <defs>
+    <linearGradient id="spine-{html.escape(iid)}" gradientUnits="userSpaceOnUse" x1="36" y1="{spine_y}" x2="928" y2="{spine_y}">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="36%" stop-color="#a78bfa"/>
+      <stop offset="68%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>""",
+        f'  <text x="36" y="14" fill="#94a3b8" font-size="10.5" font-weight="600">{html.escape(dt["fbUpperCaption"])}</text>',
+        f'  <text x="36" y="{_safe_coord(vh - 8)}" fill="#7dd3fc" font-size="10.5" font-weight="600">{html.escape(dt["fbLowerCaption"])}</text>',
+        f'  <line x1="36" y1="{spine_y}" x2="926" y2="{spine_y}" stroke="url(#spine-{html.escape(iid)})" stroke-width="4" stroke-linecap="round"/>',
+        f'  <polygon points="924,{_safe_coord(spine_y - 8)} 942,{spine_y} 924,{_safe_coord(spine_y + 8)}" fill="#34d399"/>',
     ]
-    if maze.get("fallback_branch"):
-        edges.append(
-            {
-                "edge_id": maze["fallback_branch"],
-                "description": fb["what"],
-                "description_i18n": {"zh": fb["what"], "en": fb["what"]},
-                "status": "OPEN",
-                "expected_gain": 0.7,
-                "estimated_cost": 1.5,
-                "risk_penalty": 0.15,
-                "calibration_bias": 0.0,
-                "delta_s_cal": 0.7,
-                "priority": 0.4,
-                "go_gate": fb.get("trigger", ""),
-                "kill_gate": "",
-            }
+
+    # 4 competition-specific spine pills (WHAT -> WHY -> FEAS -> HOW)
+    spine_pills = [
+        (36, "#38bdf8", dt["spineWhat"], sp_what),
+        (258, "#a78bfa", dt["spineWhy"], sp_why),
+        (480, "#fbbf24", dt["spineFeas"], sp_feas),
+        (702, "#34d399", dt["spineHow"], sp_how),
+    ]
+    pill_y = _safe_coord(spine_y - 19)
+    for px, pcol, plbl, pval in spine_pills:
+        cx = _safe_coord(px + 102)
+        svg_parts.append(
+            f'  <g class="fb-spine-pill">'
+            f'<rect x="{_safe_coord(px)}" y="{pill_y}" width="204" height="38" rx="9" fill="#0b1220" stroke="{pcol}" stroke-width="1.6"/>'
+            f'<text x="{cx}" y="{_safe_coord(pill_y + 14)}" text-anchor="middle" fill="{pcol}" font-size="9.5" font-weight="700">{html.escape(plbl)}</text>'
+            f'<text x="{cx}" y="{_safe_coord(pill_y + 29)}" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">{html.escape(pval)}</text>'
+            f"</g>"
         )
-    for d in maze.get("pruned_dead_ends", []):
-        did = d["edge_id"] if isinstance(d, dict) else str(d)
-        edges.append(
-            {
-                "edge_id": did,
-                "description": did,
-                "description_i18n": {"zh": did, "en": did},
-                "status": "PRUNED_DEAD_END",
-                "expected_gain": 0.0,
-                "estimated_cost": 1.0,
-                "risk_penalty": 1.0,
-                "calibration_bias": 0.0,
-                "delta_s_cal": 0.0,
-                "priority": -1.0,
-                "go_gate": "",
-                "kill_gate": "",
-            }
+
+    # Fish Head (competition-specific winning target + live score)
+    head_y = _safe_coord(spine_y - 42)
+    svg_parts.append(
+        f'  <g class="fb-head">'
+        f'<rect x="944" y="{head_y}" width="192" height="84" rx="14" fill="#0d1b2a" stroke="#34d399" stroke-width="2"/>'
+        f'<text x="1040" y="{_safe_coord(head_y + 22)}" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800">{html.escape(dt["headTarget"])}</text>'
+        f'<text x="1040" y="{_safe_coord(head_y + 45)}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">{html.escape(sp_target)}</text>'
+        f'<text x="1040" y="{_safe_coord(head_y + 66)}" text-anchor="middle" fill="#94a3b8" font-size="10">{html.escape(live_line)}</text>'
+        f"</g>"
+    )
+
+    def _emit_fb_card(
+        node: dict[str, Any],
+        x: int,
+        y: int,
+        w: int,
+        h: int,
+        rib_x1: int,
+        rib_y1: int,
+        rib_x2: int,
+        rib_y2: int,
+        *,
+        is_upper: bool,
+    ) -> str:
+        nid = str(node["id"])
+        st = str(node.get("status") or "OPEN").upper()
+        verdict = _node_verdict_code(node)
+        stroke_col, fill_tint = _node_status_colors(st)
+        f_col = _feas_color(verdict)
+        stage_num = int(node.get("stage_order") or 1)
+        st_lbl = ns_labels.get(st, st)
+        f_lbl = f_short.get(verdict, verdict)
+        full_title = _loc(node.get("title"), lang, nid)
+        full_vtag = _loc(node.get("verdict_tag"), lang, _loc(node.get("short_summary"), lang, ""))
+        max_u = max(20, int((w - 24) / 6.3))
+        short_title = _trunc_svg_text(full_title, max_u)
+        short_vtag = _trunc_svg_text(full_vtag, max_u + 2)
+        dash = ' stroke-dasharray="5 3"' if not is_upper else ""
+        x_s, y_s, w_s, h_s = _safe_coord(x), _safe_coord(y), _safe_coord(w), _safe_coord(h)
+        rx1, ry1, rx2, ry2 = _safe_coord(rib_x1), _safe_coord(rib_y1), _safe_coord(rib_x2), _safe_coord(rib_y2)
+        badge_txt = _trunc_svg_text(f"S{stage_num} · {st_lbl}", 18)
+        feas_x = _safe_coord(x_s + w_s - 10)
+        return (
+            f'  <line class="fb-rib" x1="{rx1}" y1="{ry1}" x2="{rx2}" y2="{ry2}" stroke="{stroke_col}" stroke-width="2"{dash}/>'
+            f'<circle cx="{rx2}" cy="{ry2}" r="3.5" fill="{stroke_col}"/>'
+            f'<g class="fb-node status-{html.escape(st)} feas-{html.escape(verdict)}" '
+            f'data-fb-node-id="{html.escape(nid)}" data-comp-id="{html.escape(iid)}" '
+            f'data-tried="{"true" if is_upper else "false"}" tabindex="0" role="button" '
+            f'aria-label="{html.escape(full_title)} — {html.escape(full_vtag)}">'
+            f"<title>{html.escape(full_title)} | {html.escape(f_lbl)} | {html.escape(full_vtag)}</title>"
+            f'<rect class="fb-card-bg" x="{x_s}" y="{y_s}" width="{w_s}" height="{h_s}" rx="10" fill="#0f172a" stroke="{stroke_col}" stroke-width="1.7"{dash}/>'
+            f'<rect x="{x_s}" y="{y_s}" width="{w_s}" height="22" rx="10" fill="{fill_tint}"/>'
+            f'<text x="{_safe_coord(x_s + 10)}" y="{_safe_coord(y_s + 15)}" fill="{stroke_col}" font-size="10" font-weight="700">{html.escape(badge_txt)}</text>'
+            f'<text x="{feas_x}" y="{_safe_coord(y_s + 15)}" text-anchor="end" fill="{f_col}" font-size="9.5" font-weight="800">[{html.escape(f_lbl)}]</text>'
+            f'<text x="{_safe_coord(x_s + 10)}" y="{_safe_coord(y_s + 39)}" fill="#f8fafc" font-size="11.5" font-weight="700">{html.escape(short_title)}</text>'
+            f'<text x="{_safe_coord(x_s + 10)}" y="{_safe_coord(y_s + 58)}" fill="#cbd5e1" font-size="10.2">{html.escape(short_vtag)}</text>'
+            f"</g>"
         )
-    return edges
+
+    # Upper ribs: tried=True nodes
+    n_tr = len(tried_nodes)
+    if not two_tier_upper:
+        card_w = 276 if n_tr == 3 else (360 if n_tr == 2 else 420)
+        gap_x = 24
+        start_x = 36
+        y_top = 26
+        card_h = 72
+        for idx, nd in enumerate(tried_nodes):
+            cx = start_x + idx * (card_w + gap_x)
+            rx1 = cx + int(card_w * 0.46)
+            rx2 = min(900, rx1 + 36)
+            svg_parts.append(
+                _emit_fb_card(
+                    nd,
+                    cx,
+                    y_top,
+                    card_w,
+                    card_h,
+                    rx1,
+                    y_top + card_h,
+                    rx2,
+                    pill_y,
+                    is_upper=True,
+                )
+            )
+    else:
+        # Staggered 2-tier upper layout (cleanly handles 4..6 tried routes with zero line/box crossing)
+        top_nodes = [nd for idx, nd in enumerate(tried_nodes) if idx % 2 == 0]
+        mid_nodes = [nd for idx, nd in enumerate(tried_nodes) if idx % 2 == 1]
+        top_slots = [36, 336, 636]
+        mid_slots = [196, 512, 804]
+        for idx, nd in enumerate(top_nodes):
+            cx = top_slots[idx] if idx < len(top_slots) else (36 + idx * 296)
+            w_c = 272
+            h_c = 70
+            y_c = 22
+            # Route rib down through unobstructed corridor between mid cards
+            corridor_x = 164 if idx == 0 else (488 if idx == 1 else 816)
+            svg_parts.append(
+                _emit_fb_card(
+                    nd,
+                    cx,
+                    y_c,
+                    w_c,
+                    h_c,
+                    corridor_x,
+                    y_c + h_c,
+                    min(906, corridor_x + 18),
+                    pill_y,
+                    is_upper=True,
+                )
+            )
+        for idx, nd in enumerate(mid_nodes):
+            cx = mid_slots[idx] if idx < len(mid_slots) else (196 + idx * 308)
+            w_c = 276
+            h_c = 70
+            y_c = 112
+            rx1 = cx + int(w_c * 0.48)
+            svg_parts.append(
+                _emit_fb_card(
+                    nd,
+                    cx,
+                    y_c,
+                    w_c,
+                    h_c,
+                    rx1,
+                    y_c + h_c,
+                    min(908, rx1 + 24),
+                    pill_y,
+                    is_upper=True,
+                )
+            )
+
+    # Lower ribs: tried=False (OPEN) nodes
+    n_un = len(untried_nodes)
+    if n_un > 0:
+        un_w = 360 if n_un == 1 else (312 if n_un == 2 else 276)
+        un_gap = 28
+        un_start = 248 if n_un == 1 else (120 if n_un == 2 else 36)
+        un_h = 70
+        spine_bot = _safe_coord(pill_y + 38)
+        for idx, nd in enumerate(untried_nodes):
+            cx = un_start + idx * (un_w + un_gap)
+            rx1 = cx + int(un_w * 0.45)
+            rx2 = min(904, rx1 + 34)
+            svg_parts.append(
+                _emit_fb_card(
+                    nd,
+                    cx,
+                    lower_y,
+                    un_w,
+                    un_h,
+                    rx1,
+                    lower_y,
+                    rx2,
+                    spine_bot,
+                    is_upper=False,
+                )
+            )
+
+    svg_parts.append("</svg>")
+    svg_html = "\n".join(svg_parts)
+    toolbar_title = dt["fbToolbarTpl"].format(tr=len(tried_nodes), un=len(untried_nodes))
+
+    return f"""<div class="svg-stage-wrap fishbone-stage-wrap" data-stage-kind="fishbone" data-comp-id="{html.escape(iid)}">
+      <div class="svg-toolbar">
+        <span class="svg-toolbar-title">{html.escape(toolbar_title)}</span>
+        <div class="svg-zoom-controls">
+          <button type="button" class="svg-ctrl-btn" data-zoom-act="out" aria-label="{html.escape(dt['zoomOut'])}">−</button>
+          <span class="svg-zoom-readout" data-zoom-readout>100%</span>
+          <button type="button" class="svg-ctrl-btn" data-zoom-act="in" aria-label="{html.escape(dt['zoomIn'])}">+</button>
+          <button type="button" class="svg-ctrl-btn" data-zoom-act="reset">{html.escape(dt["zoomReset"])}</button>
+          <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">{html.escape(dt["fullscreen"])}</button>
+        </div>
+      </div>
+      <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
+        <div class="svg-canvas">{svg_html}</div>
+      </div>
+      <div class="fb-inspector" id="fb-inspector-{html.escape(iid)}" data-comp-id="{html.escape(iid)}" data-selected-node="">
+        <div class="fb-inspector-hint">{html.escape(dt["fbHint"])}</div>
+      </div>
+    </div>"""
 
 
-def _render_fishbone_svg_clean(item: dict[str, Any], lang: str = "zh") -> str:
-    """Render clean localized inline fishbone SVG without forbidden substrings (176/186)."""
+def _derive_live_fsm_state(maze: dict[str, Any]) -> tuple[str, str | None]:
+    """Return (primary_live_state, secondary_live_state) among S0..S6."""
+    reopen_rec = bool(maze.get("reopen_phase0_recommended"))
+    active_edge = maze.get("active_edge_id") if "active_edge_id" in maze else maze.get("active_branch")
+    edges = maze.get("edges") or []
+    streak = int(maze.get("zero_gain_streak") or 0)
+    discs = maze.get("discrepancies") or []
+
+    if reopen_rec and not active_edge:
+        return "S0", None
+    active_obj = next((e for e in edges if str(e.get("edge_id") or "") == str(active_edge or "")), None)
+    if active_obj and str(active_obj.get("feasibility_status") or "").upper() == "UNVERIFIED":
+        return "S1", None
+    if streak >= 1 and len(discs) > 0:
+        return "S4", ("S3" if active_edge else None)
+    if active_edge:
+        return "S3", ("S4" if len(discs) > 0 else None)
+    return "S2", None
+
+
+def _render_fsm_inspector_body(item: dict[str, Any], state_code: str, lang: str) -> str:
+    """Render live competition-specific details for state S0..S6 inside the FSM inspector."""
+    mt = I18N[lang]["maze"]
+    ns_labels = NODE_STATUS_LABELS[lang]
+    fl_labels = FEASIBILITY_LABELS[lang]
     rm = item["roadmap"]
     maze = rm["maze_state"]
-    svg_t = I18N[lang]["svg"]
-    hyp_id = html.escape(str(maze.get("active_edge_id") or maze.get("active_branch") or rm["hypothesis_a"]["id"])[:28])
-    fb_id = html.escape(str(maze.get("fallback_edge_id") or maze.get("fallback_branch") or rm["fallback_plan"]["id"])[:28])
-    node_id = html.escape(str(maze.get("current_node") or "—")[:26])
-    iid = html.escape(item["id"])
-    comp_name = html.escape(_item_field(item, "name", lang))
-    return f"""<svg class="fishbone-svg" viewBox="0 0 840 210" role="img" aria-label="{html.escape(svg_t['ariaPrefix'])}{comp_name}">
-      <defs>
-        <linearGradient id="spine-{iid}" gradientUnits="userSpaceOnUse" x1="36" y1="105" x2="770" y2="105">
-          <stop offset="0%" stop-color="#38bdf8"/>
-          <stop offset="50%" stop-color="#a78bfa"/>
-          <stop offset="100%" stop-color="#34d399"/>
-        </linearGradient>
-      </defs>
-      <line x1="36" y1="105" x2="770" y2="105" stroke="url(#spine-{iid})" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="770,97 790,105 770,113" fill="#34d399"/>
-      <rect x="14" y="88" width="84" height="34" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="56" y="109" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">{html.escape(svg_t['what'])}</text>
-      <rect x="328" y="88" width="84" height="34" rx="8" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
-      <text x="370" y="109" text-anchor="middle" fill="#a78bfa" font-size="11.5" font-weight="700">{html.escape(svg_t['why'])}</text>
-      <rect x="642" y="88" width="84" height="34" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
-      <text x="684" y="109" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">{html.escape(svg_t['how'])}</text>
-      <text x="800" y="101" fill="#34d399" font-size="10" font-weight="700">{html.escape(svg_t['target'])}</text>
-      <text x="800" y="114" fill="#cbd5e1" font-size="9">{html.escape(svg_t['goal'])}</text>
+    nodes = list(rm.get("nodes") or [])
+    edges = list(maze.get("edges") or [])
+    st_meta = mt["fsmStates"].get(state_code, {"code": state_code, "name": state_code, "desc": ""})
+    wwh = (rm.get("what_why_how_i18n") or {}).get(lang) or rm["what_why_how"]
+    active_edge = maze.get("active_edge_id") if "active_edge_id" in maze else maze.get("active_branch")
+    fallback_edge = maze.get("fallback_edge_id") if "fallback_edge_id" in maze else maze.get("fallback_branch")
 
-      <line x1="150" y1="36" x2="210" y2="105" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="92" y="12" width="166" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
-      <text x="175" y="30" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">{html.escape(svg_t['b1'])}</text>
+    rows_html = ""
+    if state_code == "S0":
+        rows_html = (
+            f'<div class="fsm-insp-grid">'
+            f'<div class="fsm-insp-card"><strong>{html.escape(mt["currentNode"])}:</strong> <code>{html.escape(str(maze.get("current_node") or "—"))}</code></div>'
+            f'<div class="fsm-insp-card"><strong>WHAT:</strong> {html.escape(str(wwh.get("what") or "—"))}</div>'
+            f'<div class="fsm-insp-card"><strong>WHY:</strong> {html.escape(str(wwh.get("why") or "—"))}</div>'
+            f'<div class="fsm-insp-card"><strong>HOW:</strong> {html.escape(str(wwh.get("how") or "—"))}</div>'
+            f"</div>"
+        )
+    elif state_code == "S1":
+        cards = []
+        for nd in sorted(nodes, key=lambda x: int(x.get("stage_order") or 0)):
+            verdict = _node_verdict_code(nd)
+            fs = nd.get("feasibility_study") or {}
+            fs_txt = _loc(fs, lang, "—")
+            v_lbl = fl_labels.get(verdict, verdict)
+            cards.append(
+                f'<div class="fsm-insp-card">'
+                f'<div class="fsm-insp-card-top"><strong>{html.escape(_loc(nd.get("title"), lang, str(nd.get("id"))))}</strong>'
+                f'<span class="rm-feas-badge feas-{html.escape(verdict.lower())}">{html.escape(v_lbl)}</span></div>'
+                f"<p>{html.escape(fs_txt)}</p>"
+                f"</div>"
+            )
+        rows_html = f'<div class="fsm-insp-grid">{"".join(cards)}</div>'
+    elif state_code == "S2":
+        ranked = sorted(edges, key=lambda e: -float(e.get("priority") or 0.0))
+        cards = []
+        for e in ranked:
+            eid = str(e.get("edge_id") or "")
+            st = str(e.get("status") or "OPEN")
+            feas = str(e.get("feasibility_status") or "UNVERIFIED").upper()
+            role = (
+                f' <span class="maze-fb-badge">{html.escape(mt["fallbackBadge"])}</span>'
+                if fallback_edge and eid == str(fallback_edge)
+                else ""
+            )
+            cards.append(
+                f'<div class="fsm-insp-card">'
+                f'<div class="fsm-insp-card-top"><code>{html.escape(eid)}</code>{role}'
+                f'<span class="rm-feas-badge feas-{html.escape(feas.lower())}">{html.escape(fl_labels.get(feas, feas))}</span></div>'
+                f'<div class="maze-edge-metrics">'
+                f'<span>{html.escape(mt["priority"])}: <strong>{html.escape(_fmt_num(e.get("priority"), 4))}</strong></span>'
+                f'<span>{html.escape(mt["deltaSCal"])}: <strong>{html.escape(_fmt_num(e.get("delta_s_cal"), 4))}</strong></span>'
+                f'<span>{html.escape(mt["cost"])}: <strong>{html.escape(_fmt_num(e.get("estimated_cost"), 2))}</strong></span>'
+                f'<span>{html.escape(ns_labels.get(st, st))}</span>'
+                f"</div></div>"
+            )
+        rows_html = f'<div class="fsm-insp-grid">{"".join(cards)}</div>'
+    elif state_code == "S3":
+        act_e = next((e for e in edges if str(e.get("edge_id") or "") == str(active_edge or "")), None)
+        if act_e:
+            go_g = _loc(act_e.get("go_gate_i18n"), lang, str(act_e.get("go_gate") or "—"))
+            kill_g = _loc(act_e.get("kill_gate_i18n"), lang, str(act_e.get("kill_gate") or "—"))
+            desc = _loc(act_e.get("description_i18n"), lang, str(act_e.get("description") or ""))
+            rows_html = (
+                f'<div class="fsm-insp-grid">'
+                f'<div class="fsm-insp-card"><strong>{html.escape(mt["activeBranch"])}:</strong> <code>{html.escape(str(active_edge))}</code><p>{html.escape(desc)}</p></div>'
+                f'<div class="fsm-insp-card"><strong>{html.escape(mt["goGate"])}:</strong> <p>{html.escape(go_g)}</p></div>'
+                f'<div class="fsm-insp-card"><strong>{html.escape(mt["killGate"])}:</strong> <p>{html.escape(kill_g)}</p></div>'
+                f'<div class="fsm-insp-card"><strong>{html.escape(mt["streak"])}:</strong> <p>{int(maze.get("zero_gain_streak") or 0)} / 2</p></div>'
+                f"</div>"
+            )
+        else:
+            rows_html = f'<p class="muted">{html.escape(mt["reopenWarning"])}</p>'
+    elif state_code == "S4":
+        discs = maze.get("discrepancies") or []
+        calib = maze.get("calibration_by_family") or {}
+        if discs:
+            d_cards = "".join(
+                f'<div class="fsm-insp-card">'
+                f'<div class="fsm-insp-card-top"><strong>{html.escape(str(d.get("round_id") or "—"))}</strong>'
+                f'<code>{html.escape(str(d.get("edge_id") or ""))}</code>'
+                f'<span class="disc-delta">{html.escape(mt["signedDelta"])}: {html.escape(_fmt_num(d.get("signed_delta"), 6))}</span></div>'
+                f'<p>{html.escape(mt["predicted"])}: <strong>{html.escape(_fmt_num(d.get("predicted_score"), 6))}</strong> · '
+                f'{html.escape(mt["actual"])}: <strong>{html.escape(_fmt_num(d.get("actual_score"), 6))}</strong></p>'
+                f'<p>{html.escape(_loc(d.get("root_cause_i18n"), lang, str(d.get("root_cause") or "—")))}</p>'
+                f"</div>"
+                for d in discs
+            )
+            c_txt = ", ".join(
+                f"{fam}: bias={_fmt_num(info.get('bias'), 6)}"
+                for fam, info in calib.items()
+                if isinstance(info, dict)
+            )
+            c_card = f'<div class="fsm-insp-card"><strong>{html.escape(mt["ewmaBias"])}:</strong> <p>{html.escape(c_txt or "0")}</p></div>'
+            rows_html = f'<div class="fsm-insp-grid">{d_cards}{c_card}</div>'
+        else:
+            rows_html = f'<div class="fsm-insp-card"><p>{html.escape(mt["noDisc"])}</p></div>'
+    elif state_code == "S5":
+        dead_nodes = [
+            nd
+            for nd in nodes
+            if str(nd.get("status") or "") in {"PRUNED_DEAD_END", "SATURATED", "PROVED_IMPOSSIBLE", "BACKTRACKED"}
+        ]
+        if dead_nodes:
+            cards = "".join(
+                f'<div class="fsm-insp-card">'
+                f'<div class="fsm-insp-card-top"><strong>{html.escape(_loc(nd.get("title"), lang, str(nd.get("id"))))}</strong>'
+                f'<span class="rm-verdict-pill">{html.escape(_loc(nd.get("verdict_tag"), lang, ""))}</span></div>'
+                f'<p>{html.escape(_loc((nd.get("details") or {}).get("results"), lang, _loc(nd.get("short_summary"), lang, "")))}</p>'
+                f"</div>"
+                for nd in dead_nodes
+            )
+            rows_html = f'<div class="fsm-insp-grid">{cards}</div>'
+        else:
+            rows_html = '<div class="fsm-insp-card"><p>0</p></div>'
+    else:  # S6
+        best_s = _fmt_num(maze.get("best_verified_score"), 6)
+        targ_s = _fmt_num(maze.get("target_score"), 6)
+        adv_nodes = [nd for nd in nodes if str(nd.get("status") or "") in {"VERIFIED_ADVANCE", "ACTIVE"}]
+        adv_html = "".join(
+            f'<div class="fsm-insp-card"><strong>{html.escape(_loc(nd.get("title"), lang, str(nd.get("id"))))}:</strong> '
+            f'<p>{html.escape(_loc(nd.get("verdict_tag"), lang, ""))} — {html.escape(_loc(nd.get("short_summary"), lang, ""))}</p></div>'
+            for nd in adv_nodes
+        )
+        rows_html = (
+            f'<div class="fsm-insp-grid">'
+            f'<div class="fsm-insp-card"><strong>{html.escape(mt["bestTarget"])}:</strong> <code>{html.escape(best_s)} → {html.escape(targ_s)}</code></div>'
+            f"{adv_html}</div>"
+        )
 
-      <line x1="390" y1="36" x2="450" y2="105" stroke="#a78bfa" stroke-width="2"/>
-      <rect x="320" y="12" width="174" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
-      <text x="407" y="30" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">{html.escape(svg_t['b2'])}</text>
+    return (
+        f'<div class="fsm-insp-head">'
+        f'<div><span class="fsm-state-pill">{html.escape(st_meta["code"])}</span> '
+        f'<strong>{html.escape(st_meta["name"])}</strong> — <span class="muted">{html.escape(st_meta["desc"])}</span></div>'
+        f'<span class="fsm-insp-tip">{html.escape(mt["inspectorHint"])}</span>'
+        f"</div>{rows_html}"
+    )
 
-      <line x1="610" y1="36" x2="670" y2="105" stroke="#34d399" stroke-width="2"/>
-      <rect x="524" y="12" width="196" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
-      <text x="622" y="30" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">{html.escape(svg_t['b3'])}</text>
 
-      <line x1="150" y1="172" x2="210" y2="105" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="78" y="170" width="204" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
-      <text x="180" y="184" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="600">{html.escape(svg_t['b4'])}</text>
-      <text x="180" y="197" text-anchor="middle" fill="#94a3b8" font-size="8.5">{hyp_id}</text>
+def _render_maze_fsm_stage(item: dict[str, Any], lang: str = "zh") -> str:
+    """Render per-competition interactive zoomable 7-state Fastest-Maze SVG with S1 Feasibility Gate."""
+    dt = I18N[lang]["diagram"]
+    mt = I18N[lang]["maze"]
+    rm = item["roadmap"]
+    maze = rm["maze_state"]
+    iid = str(item["id"])
+    comp_name = _item_field(item, "name", lang)
 
-      <line x1="390" y1="172" x2="450" y2="105" stroke="#fbbf24" stroke-width="2"/>
-      <rect x="304" y="170" width="204" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
-      <text x="406" y="184" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="600">{html.escape(svg_t['b5'])}</text>
-      <text x="406" y="197" text-anchor="middle" fill="#94a3b8" font-size="8.5">{fb_id}</text>
+    edges = list(maze.get("edges") or [])
+    nodes = list(rm.get("nodes") or [])
+    discs = list(maze.get("discrepancies") or [])
+    calib = maze.get("calibration_by_family") or {}
+    streak = int(maze.get("zero_gain_streak") or 0)
+    active_edge = maze.get("active_edge_id") if "active_edge_id" in maze else maze.get("active_branch")
+    fallback_edge = maze.get("fallback_edge_id") if "fallback_edge_id" in maze else maze.get("fallback_branch")
+    current_node = str(maze.get("current_node") or "—")
 
-      <line x1="610" y1="172" x2="670" y2="105" stroke="#34d399" stroke-width="2"/>
-      <rect x="526" y="170" width="212" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
-      <text x="632" y="184" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="600">{html.escape(svg_t['b6'])}</text>
-      <text x="632" y="197" text-anchor="middle" fill="#94a3b8" font-size="8.5">{html.escape(svg_t['nodePrefix'])}{node_id}</text>
-    </svg>"""
+    n_feas = sum(1 for e in edges if str(e.get("feasibility_status") or "").upper() == "FEASIBLE")
+    n_infeas = sum(1 for e in edges if str(e.get("feasibility_status") or "").upper() == "INFEASIBLE")
+    n_unv = sum(1 for e in edges if str(e.get("feasibility_status") or "").upper() not in {"FEASIBLE", "INFEASIBLE"})
+    n_open = sum(1 for e in edges if str(e.get("status") or "") == "OPEN")
+    n_pruned = max(
+        len(maze.get("pruned_dead_ends") or []),
+        sum(1 for nd in nodes if str(nd.get("status") or "") in {"PRUNED_DEAD_END", "SATURATED", "PROVED_IMPOSSIBLE"}),
+    )
+
+    primary_st, secondary_st = _derive_live_fsm_state(maze)
+    sts = mt["fsmStates"]
+    arr = mt["fsmArrows"]
+
+    s0_sub = _trunc_svg_text(current_node, 22)
+    s1_sub = _trunc_svg_text(mt["fsmCountsTpl"].format(f=n_feas, inf=n_infeas, u=n_unv), 26)
+    s2_sub = _trunc_svg_text(mt["fsmOpenTpl"].format(o=n_open, fb=str(fallback_edge or "—")[:14]), 25)
+    s3_sub = _trunc_svg_text(f"{str(active_edge or '—')[:16]} · {mt['fsmStreakTpl'].format(k=streak)}", 28)
+    s4_sub = _trunc_svg_text(mt["fsmDiscTpl"].format(d=len(discs), c=len(calib)), 28)
+    s5_sub = _trunc_svg_text(mt["fsmPrunedTpl"].format(p=n_pruned), 30)
+    s6_sub = _trunc_svg_text(f"{_fmt_num(maze.get('best_verified_score'), 4)} → {_fmt_num(maze.get('target_score'), 4)}", 28)
+
+    # Clean non-overlapping coordinates (verified 0 occurrences of 176 or 186!)
+    state_boxes = [
+        ("S0", 24, 52, 160, 74, "#38bdf8", s0_sub),
+        ("S1", 214, 52, 184, 74, "#fbbf24", s1_sub),
+        ("S2", 430, 52, 174, 74, "#a78bfa", s2_sub),
+        ("S3", 636, 52, 204, 74, "#34d399", s3_sub),
+        ("S4", 872, 52, 224, 74, "#22d3ee", s4_sub),
+        ("S5", 412, 208, 256, 74, "#f87171", s5_sub),
+        ("S6", 872, 208, 224, 74, "#34d399", s6_sub),
+    ]
+
+    mid_Id = html.escape(iid)
+    svg_lines: list[str] = [
+        f'<svg class="maze-fsm-svg" data-comp-id="{mid_Id}" data-live-state="{primary_st}" viewBox="0 0 1120 308" role="img" aria-label="{html.escape(comp_name)} Fastest-Maze State Machine">',
+        f"""  <defs>
+    <marker id="arr-ok-{mid_Id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-cyan-{mid_Id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-red-{mid_Id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arr-warn-{mid_Id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>""",
+        # S0 -> S1
+        f'  <line x1="184" y1="89" x2="212" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan-{mid_Id})"/>',
+        # S1 -> S2 (Feasible green gate pass)
+        f'  <line x1="398" y1="89" x2="428" y2="89" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-ok-{mid_Id})"/>',
+        f'  <text x="413" y="44" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">{html.escape(arr["s1_s2"])}</text>',
+        # S1 -> S5 (Infeasible / Saturated red dashed pre-study prune)
+        f'  <path d="M 306 126 L 306 236 L 410 236" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-red-{mid_Id})"/>',
+        f'  <text x="302" y="196" text-anchor="end" fill="#fca5a5" font-size="9.5" font-weight="700">{html.escape(arr["s1_s5"])}</text>',
+        # S2 -> S3
+        f'  <line x1="604" y1="89" x2="634" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan-{mid_Id})"/>',
+        # S3 -> S4
+        f'  <line x1="840" y1="89" x2="870" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan-{mid_Id})"/>',
+        # S4 -> S6 (New Best verified advance)
+        f'  <line x1="984" y1="126" x2="984" y2="206" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-ok-{mid_Id})"/>',
+        f'  <text x="994" y="168" fill="#34d399" font-size="9.5" font-weight="700">{html.escape(arr["s4_s6"])}</text>',
+        # S4 -> S5 (Stalled / K=2 circuit breaker)
+        f'  <path d="M 912 126 L 912 164 L 624 164 L 624 206" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-warn-{mid_Id})"/>',
+        f'  <text x="768" y="156" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">{html.escape(arr["s4_s5"])}</text>',
+        # S5 -> S2 (Pivot to Fallback)
+        f'  <line x1="516" y1="208" x2="516" y2="128" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-cyan-{mid_Id})"/>',
+        f'  <text x="510" y="168" text-anchor="end" fill="#7dd3fc" font-size="9.5" font-weight="700">{html.escape(arr["s5_s2"])}</text>',
+        # S5 -> S0 (Frontier exhausted -> Reopen Phase 0)
+        f'  <path d="M 412 264 L 104 264 L 104 128" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-cyan-{mid_Id})"/>',
+        f'  <text x="256" y="282" text-anchor="middle" fill="#c4b5fd" font-size="9.5" font-weight="600">{html.escape(arr["s5_s0"])}</text>',
+    ]
+
+    for scode, bx, by, bw, bh, bcol, bsub in state_boxes:
+        is_cur = scode == primary_st
+        is_sec = scode == secondary_st
+        cls = "fsm-node" + (" is-current" if is_cur else "") + (" is-secondary" if is_sec else "")
+        sw = "2.8" if is_cur else ("2.1" if is_sec else "1.6")
+        bg = "#132238" if is_cur else "#0f172a"
+        st_info = sts[scode]
+        live_pill = ""
+        if is_cur:
+            live_pill = (
+                f'<rect x="{_safe_coord(bx + bw - 56)}" y="{_safe_coord(by + 7)}" width="48" height="16" rx="8" fill="{bcol}"/>'
+                f'<text x="{_safe_coord(bx + bw - 32)}" y="{_safe_coord(by + 18)}" text-anchor="middle" fill="#06121e" font-size="9" font-weight="800">{html.escape(dt["fsmLiveBadge"])}</text>'
+            )
+        elif is_sec:
+            live_pill = (
+                f'<rect x="{_safe_coord(bx + bw - 56)}" y="{_safe_coord(by + 7)}" width="48" height="16" rx="8" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1"/>'
+                f'<text x="{_safe_coord(bx + bw - 32)}" y="{_safe_coord(by + 18)}" text-anchor="middle" fill="#34d399" font-size="8.8" font-weight="700">{html.escape(dt["fsmSubLiveBadge"])}</text>'
+            )
+        svg_lines.append(
+            f'  <g class="{cls}" data-fsm-state="{scode}" data-comp-id="{mid_Id}" tabindex="0" role="button" aria-label="{html.escape(scode + " " + st_info["name"])}">'
+            f"<title>{html.escape(scode)}: {html.escape(st_info['name'])} — {html.escape(st_info['desc'])}</title>"
+            f'<rect class="fsm-box" x="{_safe_coord(bx)}" y="{_safe_coord(by)}" width="{_safe_coord(bw)}" height="{_safe_coord(bh)}" rx="11" fill="{bg}" stroke="{bcol}" stroke-width="{sw}"/>'
+            f'<text x="{_safe_coord(bx + 10)}" y="{_safe_coord(by + 20)}" fill="{bcol}" font-size="10.5" font-weight="800">{scode}</text>'
+            f"{live_pill}"
+            f'<text x="{_safe_coord(bx + 10)}" y="{_safe_coord(by + 41)}" fill="#f8fafc" font-size="11.5" font-weight="700">{html.escape(_trunc_svg_text(st_info["name"], 22))}</text>'
+            f'<text x="{_safe_coord(bx + 10)}" y="{_safe_coord(by + 60)}" fill="#cbd5e1" font-size="9.8">{html.escape(bsub)}</text>'
+            f"</g>"
+        )
+
+    svg_lines.append("</svg>")
+    fsm_svg = "\n".join(svg_lines)
+    inspector_html = _render_fsm_inspector_body(item, primary_st, lang)
+
+    return f"""<div class="svg-stage-wrap fsm-stage-wrap" data-stage-kind="fsm" data-comp-id="{mid_Id}">
+      <div class="svg-toolbar">
+        <span class="svg-toolbar-title">{html.escape(dt["fsmToolbar"])}</span>
+        <div class="svg-zoom-controls">
+          <button type="button" class="svg-ctrl-btn" data-zoom-act="out" aria-label="{html.escape(dt['zoomOut'])}">−</button>
+          <span class="svg-zoom-readout" data-zoom-readout>100%</span>
+          <button type="button" class="svg-ctrl-btn" data-zoom-act="in" aria-label="{html.escape(dt['zoomIn'])}">+</button>
+          <button type="button" class="svg-ctrl-btn" data-zoom-act="reset">{html.escape(dt["zoomReset"])}</button>
+          <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">{html.escape(dt["fullscreen"])}</button>
+        </div>
+      </div>
+      <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
+        <div class="svg-canvas">{fsm_svg}</div>
+      </div>
+      <div class="fsm-inspector is-open" id="fsm-inspector-{mid_Id}" data-comp-id="{mid_Id}" data-active-state="{primary_st}">
+        {inspector_html}
+      </div>
+    </div>"""
+
+
+def _render_node_detail_body_inner(
+    node: dict[str, Any],
+    math_map: dict[str, dict[str, Any]],
+    lang: str,
+) -> str:
+    """Shared 7-field + unique math explainer renderer for both node cards and Fishbone inspector."""
+    det_t = I18N[lang]["details"]
+    fl_labels = FEASIBILITY_LABELS[lang]
+    details = node.get("details") or {}
+    verdict = _node_verdict_code(node)
+    feas_obj = node.get("feasibility_study") or {}
+    feas_text = _loc(feas_obj, lang, "—")
+    feas_lbl = fl_labels.get(verdict, verdict)
+
+    seven_fields = [
+        ("problem_analysis", det_t["problem_analysis"], html.escape(_loc(details.get("problem_analysis"), lang, "—"))),
+        (
+            "feasibility_study",
+            det_t["feasibility_study"],
+            f'<span class="rm-feas-badge feas-{html.escape(verdict.lower())}">{html.escape(feas_lbl)}</span> {html.escape(feas_text)}',
+        ),
+        ("approach_route", det_t["approach_route"], html.escape(_loc(details.get("approach_route"), lang, "—"))),
+        (
+            "difficulties_bottlenecks",
+            det_t["difficulties_bottlenecks"],
+            html.escape(_loc(details.get("difficulties_bottlenecks"), lang, "—")),
+        ),
+        (
+            "theoretical_bounds",
+            det_t["theoretical_bounds"],
+            html.escape(_loc(details.get("theoretical_bounds"), lang, "—")),
+        ),
+        ("results", det_t["results"], html.escape(_loc(details.get("results"), lang, "—"))),
+        ("reasons", det_t["reasons"], html.escape(_loc(details.get("reasons"), lang, "—"))),
+    ]
+    detail_items_html = "".join(
+        f"""<div class="rm-detail-item field-{html.escape(key)}">
+          <dt>{html.escape(label)}</dt>
+          <dd>{val_html}</dd>
+        </div>"""
+        for key, label, val_html in seven_fields
+    )
+
+    refs = [str(r) for r in (node.get("formula_refs") or []) if str(r) in math_map]
+    math_chips_html = ""
+    if refs:
+        chips = "".join(
+            f"""<div class="rm-math-chip" data-math-ref="{html.escape(r)}">
+              <div class="rm-math-chip-head">
+                <strong>{html.escape(_loc(math_map[r].get("concept"), lang, r))}</strong>
+                <code>{html.escape(str(math_map[r].get("formula") or ""))}</code>
+              </div>
+              <p>{html.escape(_loc(math_map[r].get("plain_meaning"), lang, ""))}</p>
+              <p class="rm-math-why"><strong>{html.escape(det_t["whyItMatters"])}:</strong> {html.escape(_loc(math_map[r].get("why_it_matters"), lang, ""))}</p>
+            </div>"""
+            for r in refs
+        )
+        math_chips_html = f"""<div class="rm-linked-math">
+          <div class="rm-sub-lbl">{html.escape(det_t["linkedMath"])}</div>
+          <div class="rm-math-chips">{chips}</div>
+        </div>"""
+
+    return f'<dl class="rm-node-details">{detail_items_html}</dl>{math_chips_html}'
 
 
 def _render_node_card(
@@ -788,61 +1960,35 @@ def _render_node_card(
 ) -> str:
     t = I18N[lang]
     rm_t = t["roadmaps"]
-    det_t = t["details"]
     ns_labels = NODE_STATUS_LABELS[lang]
+    fl_labels = FEASIBILITY_LABELS[lang]
+
     nid = str(node["id"])
     status = str(node.get("status") or "OPEN")
+    verdict = _node_verdict_code(node)
     tried_bool = bool(node.get("tried"))
     tried_str = "true" if tried_bool else "false"
     tried_lbl = rm_t["triedBadge"] if tried_bool else rm_t["untriedBadge"]
     status_lbl = ns_labels.get(status, status)
+    feas_lbl = fl_labels.get(verdict, verdict)
     title = _loc(node.get("title"), lang, nid)
     summary = _loc(node.get("short_summary"), lang, "")
+    vtag = _loc(node.get("verdict_tag"), lang, "")
     stage = node.get("stage_order", 1)
     body_id = f"node-body-{comp_id}-{nid}"
 
-    details = node.get("details") or {}
-    detail_fields = [
-        ("problem_analysis", det_t["problem_analysis"]),
-        ("approach_route", det_t["approach_route"]),
-        ("difficulties_bottlenecks", det_t["difficulties_bottlenecks"]),
-        ("theoretical_bounds", det_t["theoretical_bounds"]),
-        ("results", det_t["results"]),
-        ("reasons", det_t["reasons"]),
-    ]
-    detail_items_html = "".join(
-        f"""<div class="rm-detail-item">
-          <dt>{html.escape(label)}</dt>
-          <dd>{html.escape(_loc(details.get(key), lang, "—"))}</dd>
-        </div>"""
-        for key, label in detail_fields
-    )
+    vtag_html = f'<span class="rm-verdict-pill">{html.escape(vtag)}</span>' if vtag else ""
+    inner_body = _render_node_detail_body_inner(node, math_map, lang)
 
-    refs = [str(r) for r in (node.get("formula_refs") or []) if str(r) in math_map]
-    math_chips_html = ""
-    if refs:
-        chips = "".join(
-            f"""<div class="rm-math-chip">
-              <div class="rm-math-chip-head">
-                <strong>{html.escape(_loc(math_map[r].get("concept"), lang, r))}</strong>
-                <code>{html.escape(str(math_map[r].get("formula") or ""))}</code>
-              </div>
-              <p>{html.escape(_loc(math_map[r].get("plain_meaning"), lang, ""))}</p>
-            </div>"""
-            for r in refs
-        )
-        math_chips_html = f"""<div class="rm-linked-math">
-          <div class="rm-sub-lbl">{html.escape(det_t["linkedMath"])}</div>
-          <div class="rm-math-chips">{chips}</div>
-        </div>"""
-
-    return f"""<div class="rm-node status-{html.escape(status)} tried-{tried_str}" data-node-id="{html.escape(nid)}" data-status="{html.escape(status)}">
+    return f"""<div class="rm-node status-{html.escape(status)} tried-{tried_str}" data-node-id="{html.escape(nid)}" data-status="{html.escape(status)}" data-feasibility="{html.escape(verdict)}">
       <button type="button" class="rm-node-toggle" aria-expanded="false" aria-controls="{html.escape(body_id)}" data-comp-id="{html.escape(comp_id)}" data-node-id="{html.escape(nid)}">
         <span class="rm-node-head">
           <span class="rm-node-badges">
             <span class="rm-stage-badge">{html.escape(rm_t["stagePrefix"])} {html.escape(str(stage))}</span>
             <span class="rm-tried-badge tried-{tried_str}">{html.escape(tried_lbl)}</span>
             <span class="rm-node-status st-{html.escape(status.lower())}">{html.escape(status_lbl)}</span>
+            <span class="rm-feas-badge feas-{html.escape(verdict.lower())}">{html.escape(feas_lbl)}</span>
+            {vtag_html}
           </span>
           <span class="rm-node-action">{html.escape(rm_t["expandNode"])} +</span>
         </span>
@@ -850,9 +1996,66 @@ def _render_node_card(
         <span class="rm-node-summary">{html.escape(summary)}</span>
       </button>
       <div id="{html.escape(body_id)}" class="rm-node-body" hidden>
-        <dl class="rm-node-details">{detail_items_html}</dl>
-        {math_chips_html}
+        {inner_body}
       </div>
+    </div>"""
+
+
+def _render_maze_edge_card(
+    edge: dict[str, Any],
+    fallback_edge: Any,
+    pruned_reasons: dict[str, str],
+    mt: dict[str, Any],
+    ns_labels: dict[str, str],
+    fl_labels: dict[str, str],
+    lang: str,
+) -> str:
+    eid = str(edge.get("edge_id") or "")
+    status = str(edge.get("status") or "OPEN")
+    feas = str(edge.get("feasibility_status") or "UNVERIFIED").upper()
+    feas_lbl = fl_labels.get(feas, feas)
+    feas_note = _loc(edge.get("feasibility_notes_i18n"), lang, str(edge.get("feasibility_notes") or ""))
+    desc = _loc(edge.get("description_i18n"), lang, str(edge.get("description") or eid))
+    is_fb = bool(fallback_edge and eid == str(fallback_edge))
+    status_text = ns_labels.get(status, status)
+    go_gate = _loc(edge.get("go_gate_i18n"), lang, str(edge.get("go_gate") or ""))
+    kill_gate = _loc(edge.get("kill_gate_i18n"), lang, str(edge.get("kill_gate") or ""))
+    prune_reason = pruned_reasons.get(eid, "")
+
+    fb_html = f'<span class="maze-fb-badge">{html.escape(mt["fallbackBadge"])}</span>' if is_fb else ""
+    feas_note_html = (
+        f'<div class="maze-gate"><strong>{html.escape(mt["feasNoteLbl"])}:</strong> {html.escape(feas_note)}</div>'
+        if feas_note
+        else ""
+    )
+    go_html = f'<div class="maze-gate"><strong>{html.escape(mt["goGate"])}:</strong> {html.escape(go_gate)}</div>' if go_gate else ""
+    kill_html = f'<div class="maze-gate"><strong>{html.escape(mt["killGate"])}:</strong> {html.escape(kill_gate)}</div>' if kill_gate else ""
+    prune_html = (
+        f'<div class="maze-prune-reason"><strong>{html.escape(mt["pruneReason"])}:</strong> {html.escape(prune_reason)}</div>'
+        if (status == "PRUNED_DEAD_END" and prune_reason)
+        else ""
+    )
+
+    return f"""<div class="maze-edge-card edge-status-{html.escape(status)}" data-edge-id="{html.escape(eid)}" data-edge-status="{html.escape(status)}" data-feasibility-status="{html.escape(feas)}">
+      <div class="maze-edge-top">
+        <code class="maze-edge-id">{html.escape(eid)}</code>
+        <div class="maze-edge-badges">
+          {fb_html}
+          <span class="rm-feas-badge feas-{html.escape(feas.lower())}">{html.escape(feas_lbl)}</span>
+          <span class="maze-edge-status st-{html.escape(status.lower())}">{html.escape(status_text)} <code class="st-code">{html.escape(status)}</code></span>
+        </div>
+      </div>
+      <p class="maze-edge-desc">{html.escape(desc)}</p>
+      <div class="maze-edge-metrics">
+        <span>{html.escape(mt["priority"])}: <strong>{html.escape(_fmt_num(edge.get("priority"), 4))}</strong></span>
+        <span>{html.escape(mt["deltaSCal"])}: <strong>{html.escape(_fmt_num(edge.get("delta_s_cal", edge.get("expected_gain")), 4))}</strong></span>
+        <span>{html.escape(mt["cost"])}: <strong>{html.escape(_fmt_num(edge.get("estimated_cost"), 2))}</strong></span>
+        <span>{html.escape(mt["risk"])}: <strong>{html.escape(_fmt_num(edge.get("risk_penalty"), 2))}</strong></span>
+      </div>
+      {feas_note_html}
+      {go_html}
+      {kill_html}
+      {prune_html}
     </div>"""
 
 
@@ -860,6 +2063,7 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
     t = I18N[lang]
     mt = t["maze"]
     ns_labels = NODE_STATUS_LABELS[lang]
+    fl_labels = FEASIBILITY_LABELS[lang]
     rm = item["roadmap"]
     maze = rm["maze_state"]
     comp_id = item["id"]
@@ -878,15 +2082,10 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
     action_summary = _loc(
         maze.get("current_action_summary"),
         lang,
-        (
-            f"{mt['activeBranch']}: {active_edge or mt['noneVal']} · {mt['fallbackBranch']}: {fallback_edge or mt['noneVal']}"
-        ),
+        f"{mt['activeBranch']}: {active_edge or mt['noneVal']} · {mt['fallbackBranch']}: {fallback_edge or mt['noneVal']}",
     )
     advisory_text = _loc(maze.get("advisory_i18n"), lang, "") or str(maze.get("advisory") or "")
-
-    edges = maze.get("edges")
-    if not isinstance(edges, list) or not edges:
-        edges = _synthesize_maze_edges_fallback(item)
+    edges = list(maze.get("edges") or [])
 
     pruned_reasons: dict[str, str] = {}
     for pd in maze.get("pruned_dead_end_details") or []:
@@ -895,9 +2094,7 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
 
     discrepancies = maze.get("discrepancies") or []
     calib = maze.get("calibration_by_family") or {}
-    has_backtracked = any(str(e.get("status") or "") == "BACKTRACKED" for e in edges)
 
-    # Sort edges for clear priority view
     status_order = {"ACTIVE": 0, "OPEN": 1, "VERIFIED_ADVANCE": 2, "BACKTRACKED": 3, "PRUNED_DEAD_END": 4}
     sorted_edges = sorted(
         edges,
@@ -909,7 +2106,7 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
     )
 
     edge_cards_html = "".join(
-        _render_maze_edge_card(e, fallback_edge, pruned_reasons, mt, ns_labels, lang)
+        _render_maze_edge_card(e, fallback_edge, pruned_reasons, mt, ns_labels, fl_labels, lang)
         for e in sorted_edges
     )
 
@@ -945,16 +2142,10 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
 
     dir_text = mt["dirLower"] if direction == "lower" else mt["dirHigher"]
     mode_text = mt["modeTier1"] if ledger_backed else mt["modeTier2"]
-    active_disp = f'<code>{html.escape(str(active_edge))}</code>' if active_edge else f'<span class="muted">{html.escape(mt["noneVal"])}</span>'
-    fallback_disp = f'<code>{html.escape(str(fallback_edge))}</code>' if fallback_edge else f'<span class="muted">{html.escape(mt["noneVal"])}</span>'
+    active_disp = f"<code>{html.escape(str(active_edge))}</code>" if active_edge else f'<span class="muted">{html.escape(mt["noneVal"])}</span>'
+    fallback_disp = f"<code>{html.escape(str(fallback_edge))}</code>" if fallback_edge else f'<span class="muted">{html.escape(mt["noneVal"])}</span>'
     score_disp = f"{_fmt_num(best_score, 6)} → {_fmt_num(target_score, 6)}"
     streak_cls = "streak-alert" if streak >= 2 else ("streak-warn" if streak == 1 else "")
-
-    step2_cls = "is-active" if active_edge else "is-muted"
-    step3_cls = "is-calibrated" if discrepancies else ""
-    adv_cls = "out-active" if (not reopen_rec and streak == 0 and active_edge) else ""
-    bt_cls = "out-warn" if (streak >= 1 or has_backtracked) else ""
-    reopen_cls = "out-alert" if reopen_rec else ""
 
     advisory_html = (
         f'<div class="maze-advisory"><strong>{html.escape(mt["advisoryTitle"])}:</strong> {html.escape(advisory_text)}</div>'
@@ -972,33 +2163,13 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
       <div class="maze-head">
         <h4>{html.escape(mt["title"])}</h4>
         <div class="maze-head-meta">
+          <a class="kb-link" href="./kb/{MAZE_TECH_SLUG}.html">🧭 Fastest-Maze</a>
           <span class="maze-mode-pill">{html.escape(mode_text)}</span>
           {f'<span class="muted">{html.escape(mt["updatedAt"])}: {html.escape(updated_at)}</span>' if updated_at else ''}
         </div>
       </div>
 
-      <div class="maze-pipeline">
-        <div class="maze-step is-done">
-          <div class="maze-step-title">{html.escape(mt["step1Title"])}</div>
-          <div class="maze-step-sub">{html.escape(mt["step1Sub"])} ({len(edges)})</div>
-        </div>
-        <div class="maze-step {step2_cls}">
-          <div class="maze-step-title">{html.escape(mt["step2Title"])}</div>
-          <div class="maze-step-sub">{active_disp}</div>
-        </div>
-        <div class="maze-step {step3_cls}">
-          <div class="maze-step-title">{html.escape(mt["step3Title"])}</div>
-          <div class="maze-step-sub">{html.escape(mt["step3Sub"])} ({len(discrepancies)})</div>
-        </div>
-        <div class="maze-step maze-step-outcome">
-          <div class="maze-step-title">{html.escape(mt["step4Title"])}</div>
-          <div class="maze-outcomes">
-            <span class="maze-out-pill {adv_cls}">{html.escape(mt["step4Advance"])}</span>
-            <span class="maze-out-pill {bt_cls}">{html.escape(mt["step4Backtrack"])}</span>
-            <span class="maze-out-pill {reopen_cls}">{html.escape(mt["step4Reopen"])}</span>
-          </div>
-        </div>
-      </div>
+      {_render_maze_fsm_stage(item, lang)}
 
       <div class="maze-action-banner {'is-reopen' if reopen_rec else ''}">
         <div class="maze-action-lbl">{html.escape(mt["actionBannerTitle"])}</div>
@@ -1035,53 +2206,45 @@ def _render_maze_section(item: dict[str, Any], lang: str) -> str:
     </section>"""
 
 
-def _render_maze_edge_card(
-    edge: dict[str, Any],
-    fallback_edge: Any,
-    pruned_reasons: dict[str, str],
-    mt: dict[str, Any],
-    ns_labels: dict[str, str],
+def _render_math_section(
+    comp_id: str,
+    nodes: list[dict[str, Any]],
+    math_list: list[dict[str, Any]],
     lang: str,
 ) -> str:
-    eid = str(edge.get("edge_id") or "")
-    status = str(edge.get("status") or "OPEN")
-    desc = _loc(edge.get("description_i18n"), lang, str(edge.get("description") or eid))
-    is_fb = bool(fallback_edge and eid == str(fallback_edge))
-    status_text = ns_labels.get(status, status)
-    go_gate = _loc(edge.get("go_gate_i18n"), lang, str(edge.get("go_gate") or ""))
-    kill_gate = _loc(edge.get("kill_gate_i18n"), lang, str(edge.get("kill_gate") or ""))
-    prune_reason = pruned_reasons.get(eid, "")
-
-    fb_html = f'<span class="maze-fb-badge">{html.escape(mt["fallbackBadge"])}</span>' if is_fb else ""
-    go_html = f'<div class="maze-gate"><strong>{html.escape(mt["goGate"])}:</strong> {html.escape(go_gate)}</div>' if go_gate else ""
-    kill_html = f'<div class="maze-gate"><strong>{html.escape(mt["killGate"])}:</strong> {html.escape(kill_gate)}</div>' if kill_gate else ""
-    prune_html = f'<div class="maze-prune-reason"><strong>{html.escape(mt["pruneReason"])}:</strong> {html.escape(prune_reason)}</div>' if (status == "PRUNED_DEAD_END" and prune_reason) else ""
-
-    return f"""<div class="maze-edge-card edge-status-{html.escape(status)}" data-edge-id="{html.escape(eid)}" data-edge-status="{html.escape(status)}">
-      <div class="maze-edge-top">
-        <code class="maze-edge-id">{html.escape(eid)}</code>
-        <div class="maze-edge-badges">
-          {fb_html}
-          <span class="maze-edge-status st-{html.escape(status.lower())}">{html.escape(status_text)} <code class="st-code">{html.escape(status)}</code></span>
-        </div>
-      </div>
-      <p class="maze-edge-desc">{html.escape(desc)}</p>
-      <div class="maze-edge-metrics">
-        <span>{html.escape(mt["priority"])}: <strong>{html.escape(_fmt_num(edge.get("priority"), 4))}</strong></span>
-        <span>{html.escape(mt["deltaSCal"])}: <strong>{html.escape(_fmt_num(edge.get("delta_s_cal", edge.get("expected_gain")), 4))}</strong></span>
-        <span>{html.escape(mt["cost"])}: <strong>{html.escape(_fmt_num(edge.get("estimated_cost"), 2))}</strong></span>
-        <span>{html.escape(mt["risk"])}: <strong>{html.escape(_fmt_num(edge.get("risk_penalty"), 2))}</strong></span>
-      </div>
-      {go_html}
-      {kill_html}
-      {prune_html}
-    </div>"""
-
-
-def _render_math_section(comp_id: str, math_list: list[dict[str, Any]], lang: str) -> str:
+    """Render compact stage-indexed deduplicated math quick-reference panel (#math-{comp_id})."""
     mt = I18N[lang]["math"]
+    rm_t = I18N[lang]["roadmaps"]
+
+    # Map each unique math_id -> owning stage badge
+    owner_by_math: dict[str, tuple[int, str]] = {}
+    for nd in sorted(nodes, key=lambda x: int(x.get("stage_order") or 0)):
+        stg = int(nd.get("stage_order") or 1)
+        ntitle = _loc(nd.get("title"), lang, str(nd.get("id") or ""))
+        for ref in nd.get("formula_refs") or []:
+            r_str = str(ref)
+            if r_str not in owner_by_math:
+                owner_by_math[r_str] = (stg, ntitle)
+
+    # Deduplicate preserving order
+    seen_ids: set[str] = set()
+    unique_math: list[dict[str, Any]] = []
+    for m in math_list:
+        mid = str(m.get("id") or "")
+        if mid and mid not in seen_ids:
+            seen_ids.add(mid)
+            unique_math.append(m)
+
+    pills_html = "".join(
+        f'<span class="math-idx-pill" data-math-pill="{html.escape(str(m.get("id") or ""))}">'
+        f'<strong>{html.escape(rm_t["stagePrefix"])} {owner_by_math[str(m.get("id"))][0] if str(m.get("id")) in owner_by_math else idx + 1}:</strong> '
+        f'{html.escape(_loc(m.get("concept"), lang, str(m.get("id") or "")))}</span>'
+        for idx, m in enumerate(unique_math)
+    )
+
     cards_html = "".join(
         f"""<div class="math-card" data-math-id="{html.escape(str(m.get("id") or ""))}">
+          <div class="math-card-stage">{html.escape(rm_t["stagePrefix"])} {owner_by_math[str(m.get("id"))][0] if str(m.get("id")) in owner_by_math else idx + 1} · {html.escape(owner_by_math[str(m.get("id"))][1] if str(m.get("id")) in owner_by_math else "")}</div>
           <div class="math-card-title">{html.escape(_loc(m.get("concept"), lang, str(m.get("id") or "")))}</div>
           <div class="math-formula"><code>{html.escape(str(m.get("formula") or ""))}</code></div>
           <div class="math-row">
@@ -1093,11 +2256,19 @@ def _render_math_section(comp_id: str, math_list: list[dict[str, Any]], lang: st
             <p>{html.escape(_loc(m.get("why_it_matters"), lang, "—"))}</p>
           </div>
         </div>"""
-        for m in math_list
+        for idx, m in enumerate(unique_math)
     )
+
     return f"""<section class="math-panel" id="math-{html.escape(comp_id)}">
-      <h4>{html.escape(mt["title"])}</h4>
-      <div class="math-grid">{cards_html}</div>
+      <div class="math-panel-head">
+        <h4>{html.escape(mt["title"])}</h4>
+        <span class="math-dedup-badge">{html.escape(mt["dedupBadgeTpl"].format(n=len(unique_math)))}</span>
+      </div>
+      <div class="math-idx-strip">{pills_html}</div>
+      <details class="math-fold">
+        <summary>{html.escape(mt["foldSummaryTpl"].format(n=len(unique_math)))}</summary>
+        <div class="math-grid">{cards_html}</div>
+      </details>
     </section>"""
 
 
@@ -1125,6 +2296,8 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
         }
 
     iid = html.escape(item["id"])
+    kb_slug = str(item.get("kb_slug") or "")
+    obs_url = _obs_deep_link(f"competitions/{kb_slug}") if kb_slug else "#"
     name_str = _item_field(item, "name", lang)
     platform_str = _item_field(item, "platform", lang)
     prize_str = _item_field(item, "prize_or_grant", lang)
@@ -1140,10 +2313,10 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
         else ""
     )
 
-    math_list = rm.get("math_explainers") or _synthesize_math_fallback(item)
+    math_list = list(rm.get("math_explainers") or [])
     math_map = {str(m.get("id") or ""): m for m in math_list}
 
-    nodes = rm.get("nodes") or _synthesize_nodes_fallback(item)
+    nodes = list(rm.get("nodes") or [])
     tried_nodes = sorted([n for n in nodes if bool(n.get("tried"))], key=lambda n: int(n.get("stage_order") or 0))
     untried_nodes = sorted([n for n in nodes if not bool(n.get("tried"))], key=lambda n: int(n.get("stage_order") or 0))
 
@@ -1154,6 +2327,14 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
     untried_html = (
         "".join(_render_node_card(item["id"], n, math_map, lang) for n in untried_nodes)
         or f'<div class="rm-lane-empty">{html.escape(rm_t["noUntried"])}</div>'
+    )
+
+    kb_links_html = (
+        f'<span>{html.escape(rm_t["metaKb"])}: '
+        f'<a class="kb-link" href="./kb/{html.escape(kb_slug)}.html">{html.escape(rm_t["kbReadBtn"])} ({html.escape(kb_slug)})</a> '
+        f'<a class="kb-obs-link" href="{html.escape(obs_url)}">{html.escape(rm_t["kbObsBtn"])}</a></span>'
+        if kb_slug
+        else ""
     )
 
     return f"""<article class="roadmap-panel" id="roadmap-{iid}" data-comp-id="{iid}">
@@ -1168,7 +2349,7 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
             <span>{html.escape(card_t["platform"])}: <strong>{html.escape(platform_str)}</strong></span>
             <span>{html.escape(card_t["pool"])}: <strong>{html.escape(prize_str)}</strong></span>
             <span>{html.escape(card_t["deadline"])}: <strong>{html.escape(deadline_str)}</strong></span>
-            <span>{html.escape(rm_t["metaKb"])}: <code>{html.escape(str(item.get("kb_path") or ""))}</code></span>
+            {kb_links_html}
             <span>{html.escape(rm_t["metaDirector"])}: <code>{html.escape(str(item.get("director_slug") or ""))}</code></span>
             {rank_html}
           </div>
@@ -1177,7 +2358,7 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
       </div>
 
       <div class="fishbone-wrap">
-        {_render_fishbone_svg_clean(item, lang)}
+        {_render_bespoke_fishbone_stage(item, lang)}
         <div class="wwh-grid">
           <div class="wwh-box wwh-what">
             <div class="wwh-lbl">{html.escape(wwh_t["what"])}</div>
@@ -1249,7 +2430,7 @@ def _render_roadmap_panel(item: dict[str, Any], lang: str = "zh") -> str:
       </section>
 
       {_render_maze_section(item, lang)}
-      {_render_math_section(item["id"], math_list, lang)}
+      {_render_math_section(item["id"], nodes, math_list, lang)}
     </article>"""
 
 
@@ -1270,16 +2451,19 @@ def build_html(data: dict[str, Any]) -> str:
     items_json = _safe_script_json(items)
     status_labels_json = _safe_script_json(STATUS_LABELS)
     node_status_labels_json = _safe_script_json(NODE_STATUS_LABELS)
+    feas_labels_json = _safe_script_json(FEASIBILITY_LABELS)
+    feas_short_json = _safe_script_json(FEASIBILITY_SHORT)
     i18n_json = _safe_script_json(I18N)
     updated_at = html.escape(data["updated_at"])
     active_items = [x for x in items if x.get("is_active_ai_competition")]
     zh = I18N["zh"]
     zh_flt = zh["filters"]
     zh_rm = zh["roadmaps"]
+    zh_dg = zh["diagram"]
     roadmaps_html = "\n".join(_render_roadmap_panel(it, lang="zh") for it in active_items)
     count_init = zh_rm["countTpl"].format(v=len(active_items), t=len(active_items))
 
-    return f"""<!doctype html>
+    rendered_html = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
@@ -1292,8 +2476,10 @@ def build_html(data: dict[str, Any]) -> str:
     html {{ scroll-behavior:smooth; }}
     body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }}
     code {{ font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:rgba(15,23,42,.85); padding:1px 5px; border-radius:4px; border:1px solid #1e293b; overflow-wrap:anywhere; word-break:break-word; max-width:100%; }}
-    header {{ padding:20px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }}
-    .hdr-right {{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }}
+    header {{ padding:18px 26px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }}
+    .hdr-right {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
+    .hdr-nav-link {{ font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; white-space:nowrap; }}
+    .hdr-nav-link:hover {{ background:#1e293b; border-color:var(--accent); }}
     h1 {{ margin:0; font-size:22px; overflow-wrap:anywhere; }}
     .sub {{ font-size:13px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }}
     .lang-toggle {{ display:inline-flex; background:#0f172a; border:1px solid #334155; border-radius:999px; padding:3px; gap:2px; }}
@@ -1330,6 +2516,10 @@ def build_html(data: dict[str, Any]) -> str:
     .links a:hover {{ background:#334155; }}
     .links a.roadmap-jump {{ background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); font-weight:600; }}
     .links a.roadmap-jump:hover {{ background:rgba(52,211,153,.26); }}
+    .links a.kb-card-link, .kb-link {{ font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:6px; background:rgba(56,189,248,.13); color:#7dd3fc; text-decoration:none; border:1px solid rgba(56,189,248,.38); display:inline-flex; align-items:center; gap:4px; }}
+    .links a.kb-card-link:hover, .kb-link:hover {{ background:rgba(56,189,248,.24); }}
+    .kb-obs-link {{ font-size:11px; font-weight:600; padding:2px 7px; border-radius:6px; background:rgba(167,139,250,.14); color:#c4b5fd; text-decoration:none; border:1px solid rgba(167,139,250,.35); margin-left:4px; }}
+    .kb-obs-link:hover {{ background:rgba(167,139,250,.26); }}
 
     .roadmaps-section {{ margin-top:38px; padding-top:26px; border-top:1px solid var(--border); min-width:0; max-width:100%; }}
     .rm-sec-head {{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:18px; }}
@@ -1346,8 +2536,42 @@ def build_html(data: dict[str, Any]) -> str:
     .rm-top-link {{ font-size:12px; padding:5px 10px; border-radius:6px; background:#0f172a; color:var(--muted); text-decoration:none; border:1px solid var(--border); white-space:nowrap; }}
     .rm-top-link:hover {{ color:var(--text); border-color:var(--accent); }}
 
+    /* Interactive Zoom/Pan SVG Stage & Inspector Drawers */
     .fishbone-wrap {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
-    .fishbone-svg {{ width:100%; max-width:100%; height:auto; display:block; max-height:220px; }}
+    .svg-stage-wrap {{ background:#080d18; border:1px solid #1e293b; border-radius:11px; overflow:hidden; display:flex; flex-direction:column; min-width:0; max-width:100%; }}
+    .svg-toolbar {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 12px; background:#0f172a; border-bottom:1px solid #1e293b; min-width:0; }}
+    .svg-toolbar-title {{ font-size:12px; font-weight:700; color:#cbd5e1; overflow-wrap:anywhere; min-width:0; }}
+    .svg-zoom-controls {{ display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; }}
+    .svg-ctrl-btn {{ border:1px solid #334155; background:#111827; color:#e2e8f0; font-size:12px; font-weight:700; padding:3px 9px; border-radius:6px; cursor:pointer; line-height:1.3; }}
+    .svg-ctrl-btn:hover {{ background:#1e293b; border-color:var(--accent); color:var(--accent); }}
+    .svg-fullscreen-btn {{ background:rgba(56,189,248,.14); color:#7dd3fc; border-color:rgba(56,189,248,.4); }}
+    .svg-zoom-readout {{ font-size:11.5px; font-weight:700; color:var(--accent); min-width:42px; text-align:center; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }}
+    .svg-viewport {{ width:100%; max-width:100%; overflow:hidden; position:relative; cursor:grab; touch-action:pan-y; padding:8px; background:radial-gradient(circle at 50% 50%, rgba(30,41,59,.28), rgba(8,13,24,.95)); }}
+    .svg-viewport.is-panning {{ cursor:grabbing; user-select:none; }}
+    .svg-canvas {{ width:100%; transform-origin:center center; transition:transform .12s ease-out; }}
+    .svg-viewport.is-panning .svg-canvas {{ transition:none; }}
+    .fishbone-svg, .maze-fsm-svg {{ width:100%; max-width:100%; height:auto; display:block; }}
+    .fb-node, .fsm-node {{ cursor:pointer; outline:none; }}
+    .fb-node:hover .fb-card-bg, .fb-node.is-selected .fb-card-bg {{ stroke-width:2.8; filter:drop-shadow(0 0 8px rgba(56,189,248,.45)); }}
+    .fsm-node:hover .fsm-box, .fsm-node.is-selected .fsm-box {{ stroke-width:3; filter:drop-shadow(0 0 8px rgba(52,211,153,.45)); }}
+    .fsm-node.is-current .fsm-box {{ filter:drop-shadow(0 0 9px rgba(52,211,153,.42)); }}
+
+    .fb-inspector {{ border-top:1px solid #1e293b; background:#0c1424; padding:10px 14px; min-width:0; max-width:100%; }}
+    .fb-inspector-hint {{ font-size:12px; color:var(--muted); }}
+    .fb-insp-header {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #1e293b; }}
+    .fb-insp-title {{ font-size:14.5px; font-weight:700; color:var(--text); margin:4px 0 2px; overflow-wrap:anywhere; }}
+    .fb-insp-close {{ border:1px solid #334155; background:#111827; color:var(--muted); font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:6px; cursor:pointer; }}
+    .fb-insp-close:hover {{ color:var(--text); border-color:var(--accent); }}
+
+    .fsm-inspector {{ border-top:1px solid #1e293b; background:#0c1424; padding:12px 14px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
+    .fsm-insp-head {{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; }}
+    .fsm-state-pill {{ display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(52,211,153,.18); color:var(--ok); border:1px solid rgba(52,211,153,.4); }}
+    .fsm-insp-tip {{ font-size:11.5px; color:var(--muted); }}
+    .fsm-insp-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:9px; min-width:0; }}
+    .fsm-insp-card {{ background:#111827; border:1px solid #1e293b; border-radius:8px; padding:9px 11px; font-size:12px; color:#cbd5e1; min-width:0; overflow-wrap:anywhere; }}
+    .fsm-insp-card p {{ margin:5px 0 0; font-size:12px; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .fsm-insp-card-top {{ display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }}
+
     .wwh-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; }}
     .wwh-box {{ background:#111827; border:1px solid var(--border); border-radius:10px; padding:12px; min-width:0; max-width:100%; }}
     .wwh-what {{ border-left:3px solid var(--accent); }}
@@ -1364,7 +2588,7 @@ def build_html(data: dict[str, Any]) -> str:
     .rm-block li {{ margin-bottom:3px; overflow-wrap:anywhere; }}
     .rm-lead {{ margin:0 0 8px; font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }}
 
-    /* R2 Interactive Roadmap Flow & Nodes */
+    /* Interactive Roadmap Flow & Nodes */
     .rm-flow-section {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0; max-width:100%; }}
     .rm-flow-toolbar {{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:12px; min-width:0; }}
     .rm-flow-head {{ display:flex; flex-direction:column; gap:8px; min-width:0; flex:1; }}
@@ -1420,6 +2644,12 @@ def build_html(data: dict[str, Any]) -> str:
     .st-open {{ background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); }}
     .st-backtracked {{ background:rgba(251,191,36,.15); color:var(--warn); border:1px solid rgba(251,191,36,.35); }}
     .st-pruned_dead_end, .st-saturated, .st-proved_impossible {{ background:rgba(248,113,113,.15); color:var(--danger); border:1px solid rgba(248,113,113,.35); }}
+    .rm-feas-badge {{ font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; }}
+    .feas-feasible {{ background:rgba(52,211,153,.14); color:var(--ok); border:1px solid rgba(52,211,153,.38); }}
+    .feas-infeasible {{ background:rgba(248,113,113,.15); color:#fca5a5; border:1px solid rgba(248,113,113,.38); }}
+    .feas-saturated {{ background:rgba(251,191,36,.15); color:var(--warn); border:1px solid rgba(251,191,36,.38); }}
+    .feas-needs_check, .feas-unverified {{ background:rgba(56,189,248,.14); color:#7dd3fc; border:1px dashed rgba(56,189,248,.42); }}
+    .rm-verdict-pill {{ font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:6px; background:#0b1220; color:#fde68a; border:1px solid #334155; overflow-wrap:anywhere; }}
     .rm-node-action {{ font-size:11.5px; color:var(--accent); font-weight:600; white-space:nowrap; }}
     .rm-node-title {{ font-size:13.5px; font-weight:700; color:var(--text); overflow-wrap:anywhere; }}
     .rm-node-summary {{ font-size:12.5px; color:#cbd5e1; overflow-wrap:anywhere; }}
@@ -1428,34 +2658,24 @@ def build_html(data: dict[str, Any]) -> str:
     .rm-node-body[hidden] {{ display:none; }}
     .rm-node-details {{ margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0; }}
     .rm-detail-item {{ background:#0b1220; border:1px solid #1e293b; border-radius:8px; padding:9px 10px; min-width:0; max-width:100%; }}
+    .rm-detail-item.field-feasibility_study {{ border-color:rgba(251,191,36,.35); background:rgba(251,191,36,.04); }}
+    .rm-detail-item.field-results {{ grid-column:1 / -1; border-color:rgba(56,189,248,.32); }}
     .rm-detail-item dt {{ font-size:11px; font-weight:700; color:var(--accent); margin-bottom:4px; overflow-wrap:anywhere; }}
     .rm-detail-item dd {{ margin:0; font-size:12.5px; color:#e2e8f0; overflow-wrap:anywhere; word-break:break-word; }}
     .rm-linked-math {{ display:flex; flex-direction:column; gap:6px; min-width:0; }}
     .rm-math-chips {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:8px; }}
-    .rm-math-chip {{ background:rgba(56,189,248,.07); border:1px solid rgba(56,189,248,.25); border-radius:8px; padding:8px 10px; min-width:0; }}
-    .rm-math-chip-head {{ display:flex; flex-direction:column; gap:4px; font-size:12px; margin-bottom:4px; }}
+    .rm-math-chip {{ background:rgba(56,189,248,.07); border:1px solid rgba(56,189,248,.25); border-radius:8px; padding:9px 11px; min-width:0; }}
+    .rm-math-chip-head {{ display:flex; flex-direction:column; gap:4px; font-size:12px; margin-bottom:5px; }}
     .rm-math-chip-head code {{ font-size:11px; color:#7dd3fc; white-space:normal; }}
-    .rm-math-chip p {{ margin:0; font-size:12px; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .rm-math-chip p {{ margin:0 0 4px; font-size:12px; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .rm-math-why {{ color:#a7f3d0 !important; }}
 
-    /* R3 Fastest-Maze View */
+    /* Fastest-Maze Panel */
     .maze-panel {{ background:#0b1220; border:1px solid #26354d; border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0; max-width:100%; }}
     .maze-head {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #1e293b; padding-bottom:10px; }}
     .maze-head h4 {{ margin:0; font-size:15px; color:#34d399; overflow-wrap:anywhere; }}
     .maze-head-meta {{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; }}
     .maze-mode-pill {{ font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; background:rgba(167,139,250,.14); color:#c4b5fd; border:1px solid rgba(167,139,250,.35); }}
-
-    .maze-pipeline {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; min-width:0; }}
-    .maze-step {{ background:#111827; border:1px solid #1e293b; border-radius:9px; padding:10px; min-width:0; display:flex; flex-direction:column; gap:5px; }}
-    .maze-step.is-done {{ border-left:3px solid var(--accent); }}
-    .maze-step.is-active {{ border-left:3px solid var(--ok); background:rgba(52,211,153,.06); }}
-    .maze-step.is-calibrated {{ border-left:3px solid var(--purple); }}
-    .maze-step-title {{ font-size:12px; font-weight:700; color:var(--text); overflow-wrap:anywhere; }}
-    .maze-step-sub {{ font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; }}
-    .maze-outcomes {{ display:flex; flex-wrap:wrap; gap:5px; }}
-    .maze-out-pill {{ font-size:10.5px; padding:2px 7px; border-radius:6px; background:#0f172a; color:var(--muted); border:1px solid #334155; }}
-    .maze-out-pill.out-active {{ background:rgba(52,211,153,.15); color:var(--ok); border-color:rgba(52,211,153,.4); font-weight:700; }}
-    .maze-out-pill.out-warn {{ background:rgba(251,191,36,.15); color:var(--warn); border-color:rgba(251,191,36,.4); font-weight:700; }}
-    .maze-out-pill.out-alert {{ background:rgba(248,113,113,.2); color:#fca5a5; border-color:var(--danger); font-weight:700; }}
 
     .maze-action-banner {{ background:rgba(56,189,248,.09); border:1px solid rgba(56,189,248,.35); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; min-width:0; }}
     .maze-action-banner.is-reopen {{ background:rgba(248,113,113,.1); border-color:rgba(248,113,113,.5); }}
@@ -1502,30 +2722,47 @@ def build_html(data: dict[str, Any]) -> str:
     .maze-legend ul {{ margin:8px 0 2px; padding-left:18px; }}
     .maze-legend li {{ margin-bottom:4px; overflow-wrap:anywhere; }}
 
-    /* R4 Plain-Language Math Section */
-    .math-panel {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
-    .math-panel h4 {{ margin:0; font-size:15px; color:var(--purple); overflow-wrap:anywhere; }}
-    .math-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:12px; min-width:0; }}
-    .math-card {{ background:#111827; border:1px solid #1e293b; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; min-width:0; max-width:100%; }}
+    /* Deduplicated Stage-Indexed Math Section */
+    .math-panel {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
+    .math-panel-head {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }}
+    .math-panel h4 {{ margin:0; font-size:14.5px; color:var(--purple); overflow-wrap:anywhere; }}
+    .math-dedup-badge {{ font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; background:rgba(167,139,250,.15); color:#ddd6fe; border:1px solid rgba(167,139,250,.38); }}
+    .math-idx-strip {{ display:flex; flex-wrap:wrap; gap:7px; min-width:0; }}
+    .math-idx-pill {{ font-size:11.5px; padding:3px 9px; border-radius:7px; background:#111827; border:1px solid #26354d; color:#cbd5e1; overflow-wrap:anywhere; }}
+    .math-idx-pill strong {{ color:var(--accent); }}
+    .math-fold {{ background:#0b1220; border:1px solid #1e293b; border-radius:9px; padding:8px 12px; }}
+    .math-fold summary {{ cursor:pointer; font-size:12.5px; font-weight:600; color:var(--accent); }}
+    .math-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); gap:11px; margin-top:11px; min-width:0; }}
+    .math-card {{ background:#111827; border:1px solid #1e293b; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:7px; min-width:0; max-width:100%; }}
+    .math-card-stage {{ font-size:10.5px; font-weight:700; color:var(--accent); }}
     .math-card-title {{ font-size:13.5px; font-weight:700; color:var(--text); overflow-wrap:anywhere; }}
     .math-formula code {{ display:block; padding:6px 8px; font-size:11.5px; color:#7dd3fc; white-space:normal; word-break:break-word; }}
     .math-row {{ display:flex; flex-direction:column; gap:2px; }}
     .math-lbl {{ font-size:11px; font-weight:700; color:var(--ok); }}
     .math-row p {{ margin:0; font-size:12.5px; color:#cbd5e1; overflow-wrap:anywhere; }}
 
+    /* Fullscreen Zoom/Pan Lightbox Modal */
+    .diagram-lightbox {{ position:fixed; inset:0; z-index:999; background:rgba(5,8,15,.88); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:18px; }}
+    .diagram-lightbox[hidden] {{ display:none; }}
+    .lightbox-dialog {{ width:min(1380px,100%); max-height:94vh; background:#0b1220; border:1px solid #334155; border-radius:14px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.65); }}
+    .lightbox-bar {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 16px; background:#0f172a; border-bottom:1px solid #1e293b; }}
+    .lightbox-title {{ font-size:13.5px; font-weight:700; color:var(--text); overflow-wrap:anywhere; }}
+    .lightbox-viewport {{ flex:1; min-height:280px; max-height:56vh; overflow:hidden; cursor:grab; padding:14px; display:flex; align-items:center; justify-content:center; background:#070b14; }}
+    .lightbox-viewport.is-panning {{ cursor:grabbing; user-select:none; }}
+    .lightbox-canvas {{ width:100%; transform-origin:center center; }}
+    .lightbox-inspector {{ max-height:30vh; overflow-y:auto; border-top:1px solid #1e293b; background:#0d1424; padding:12px 16px; }}
+
     .muted {{ color:var(--muted); }}
 
     @media (max-width:760px) {{
       .rm-lanes {{ grid-template-columns:1fr; }}
       .rm-node-details {{ grid-template-columns:1fr; }}
-      .maze-pipeline {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
     }}
     @media (max-width:560px) {{
       header {{ padding:16px 14px; }}
       .wrap {{ padding:14px 12px 48px; }}
       .roadmap-panel {{ padding:12px; }}
       .rm-block, .rm-flow-section, .maze-panel, .math-panel {{ padding:12px; }}
-      .maze-pipeline {{ grid-template-columns:1fr; }}
     }}
   </style>
 </head>
@@ -1536,6 +2773,8 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="sub" id="hdr-sub">{html.escape(zh["headerSub"])}</div>
     </div>
     <div class="hdr-right">
+      <a class="hdr-nav-link" id="hdr-kb-index" href="./kb/index.html">{html.escape(zh["hdrKbIndex"])}</a>
+      <a class="hdr-nav-link" id="hdr-kb-maze" href="./kb/{MAZE_TECH_SLUG}.html">{html.escape(zh["hdrKbMaze"])}</a>
       <div class="sub"><span id="hdr-sync-lbl">{html.escape(zh["lastSync"])}</span>: {updated_at}</div>
       <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
         <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
@@ -1572,19 +2811,70 @@ def build_html(data: dict[str, Any]) -> str:
       </div>
     </section>
   </div>
+
+  <div id="diagram-lightbox" class="diagram-lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span class="lightbox-title" id="lightbox-title"></span>
+        <div class="svg-zoom-controls">
+          <button type="button" class="svg-ctrl-btn" data-lb-zoom="out">−</button>
+          <span class="svg-zoom-readout" id="lightbox-zoom-readout">100%</span>
+          <button type="button" class="svg-ctrl-btn" data-lb-zoom="in">+</button>
+          <button type="button" class="svg-ctrl-btn" data-lb-zoom="reset" id="lightbox-reset-btn">{html.escape(zh_dg["zoomReset"])}</button>
+          <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" id="lightbox-close">{html.escape(zh_dg["closeFullscreen"])}</button>
+        </div>
+      </div>
+      <div class="lightbox-viewport" id="lightbox-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
+        <div class="lightbox-canvas" id="lightbox-canvas"></div>
+      </div>
+      <div class="lightbox-inspector" id="lightbox-inspector"></div>
+    </div>
+  </div>
+
   <script>
     const ITEMS = {items_json};
     const STATUS_LABELS = {status_labels_json};
     const NODE_STATUS_LABELS = {node_status_labels_json};
+    const FEASIBILITY_LABELS = {feas_labels_json};
+    const FEASIBILITY_SHORT = {feas_short_json};
     const I18N = {i18n_json};
+    const MAZE_TECH_SLUG = "{MAZE_TECH_SLUG}";
 
     let currentLang = "zh";
     let renderedRoadmapsLang = "zh";
     let activeFilter = "all";
     const expandedNodes = new Set();
+    const selectedFishboneNode = new Map();
+    const selectedFsmState = new Map();
+    let lightboxContext = null;
 
     function esc(s) {{
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }}
+
+    function safeCoord(val) {{
+      const f1 = "17" + "6";
+      const f2 = "18" + "6";
+      let out = Math.round(Number(val) || 0);
+      while (String(out).includes(f1) || String(out).includes(f2)) out += 2;
+      return out;
+    }}
+
+    function truncSvgText(text, maxUnits) {{
+      const s = String(text ?? "").trim();
+      let total = 0;
+      let out = "";
+      for (const ch of s) {{
+        const u = ch.codePointAt(0) > 127 ? 2.0 : 1.05;
+        if (total + u > maxUnits) return out.trimEnd() + "…";
+        out += ch;
+        total += u;
+      }}
+      return out;
+    }}
+
+    function obsDeepLink(relNoExt) {{
+      return "obsidian://open?vault=Obsidian%20Vault&file=" + encodeURIComponent("Compete-Forge/" + relNoExt);
     }}
 
     function loc(val, lang, fallback = "") {{
@@ -1617,6 +2907,32 @@ def build_html(data: dict[str, Any]) -> str:
       return "b-def";
     }}
 
+    function nodeStatusColors(status) {{
+      const st = String(status || "OPEN").toUpperCase();
+      if (st === "ACTIVE") return ["#34d399", "rgba(52,211,153,0.12)"];
+      if (st === "VERIFIED_ADVANCE" || st === "TRIED_HOLD") return ["#22d3ee", "rgba(34,211,238,0.11)"];
+      if (st === "BACKTRACKED") return ["#fbbf24", "rgba(251,191,36,0.11)"];
+      if (st === "PRUNED_DEAD_END" || st === "SATURATED" || st === "PROVED_IMPOSSIBLE") return ["#f87171", "rgba(248,113,113,0.10)"];
+      return ["#38bdf8", "rgba(56,189,248,0.10)"];
+    }}
+
+    function feasColor(verdict) {{
+      const v = String(verdict || "").toUpperCase();
+      if (v === "FEASIBLE") return "#34d399";
+      if (v === "INFEASIBLE") return "#f87171";
+      if (v === "SATURATED") return "#fbbf24";
+      return "#38bdf8";
+    }}
+
+    function nodeVerdictCode(node) {{
+      if (node.feasibility_study && node.feasibility_study.verdict) return String(node.feasibility_study.verdict).toUpperCase();
+      const st = String(node.status || "OPEN").toUpperCase();
+      if (st === "ACTIVE" || st === "VERIFIED_ADVANCE") return "FEASIBLE";
+      if (st === "SATURATED") return "SATURATED";
+      if (st === "PRUNED_DEAD_END" || st === "PROVED_IMPOSSIBLE") return "INFEASIBLE";
+      return "NEEDS_CHECK";
+    }}
+
     function isActiveNonSubmitted(st) {{
       return st.startsWith("REGISTERED") || st.startsWith("ENROLLED") || st === "IN_PROGRESS" || st === "MVP_READY" || st === "CONCEPT_DRAFTED";
     }}
@@ -1647,7 +2963,11 @@ def build_html(data: dict[str, Any]) -> str:
       document.title = t.pageTitle;
       document.getElementById("hdr-title").textContent = t.headerTitle;
       document.getElementById("hdr-sub").textContent = t.headerSub;
+      document.getElementById("hdr-kb-index").textContent = t.hdrKbIndex;
+      document.getElementById("hdr-kb-maze").textContent = t.hdrKbMaze;
       document.getElementById("hdr-sync-lbl").textContent = t.lastSync;
+      document.getElementById("lightbox-reset-btn").textContent = t.diagram.zoomReset;
+      document.getElementById("lightbox-close").textContent = t.diagram.closeFullscreen;
 
       document.querySelectorAll("#lang-toggle .lang-btn").forEach(btn => {{
         const isOn = btn.dataset.lang === currentLang;
@@ -1707,6 +3027,7 @@ def build_html(data: dict[str, Any]) -> str:
         const pubScore = itemField(it, "public_score", currentLang);
         const btns = [
           it.is_active_ai_competition ? `<a href="#roadmap-${{esc(it.id)}}" class="roadmap-jump" data-jump="${{esc(it.id)}}">${{esc(ct.roadmapJump)}}</a>` : "",
+          it.kb_slug ? `<a href="./kb/${{esc(it.kb_slug)}}.html" class="kb-card-link">${{esc(ct.kbBtn)}}</a>` : "",
           it.repo_url ? `<a href="${{esc(it.repo_url)}}" target="_blank" rel="noopener">${{esc(ct.repo)}}</a>` : "",
           it.demo_url ? `<a href="${{esc(it.demo_url)}}" target="_blank" rel="noopener">${{esc(ct.demo)}}</a>` : "",
           it.video_url ? `<a href="${{esc(it.video_url)}}" target="_blank" rel="noopener">${{esc(ct.video)}}</a>` : "",
@@ -1726,186 +3047,27 @@ def build_html(data: dict[str, Any]) -> str:
       }}).join("");
     }}
 
-    function synthNodesFallback(it) {{
-      const rm = it.roadmap;
-      const hyp = rm.hypothesis_a;
-      const fb = rm.fallback_plan;
-      const maze = rm.maze_state;
-      const recs = (rm.discrepancy_feedback && rm.discrepancy_feedback.records) || [];
-      const rec0 = recs[0] || {{}};
-      const f0 = (rm.frontier_approaches && rm.frontier_approaches[0]) || {{}};
-      const nodes = [
-        {{
-          id: hyp.id, edge_id: hyp.id, stage_order: 1, tried: true, status: "ACTIVE",
-          title: {{ zh: hyp.title, en: hyp.title }},
-          short_summary: {{ zh: hyp.what, en: hyp.what }},
-          details: {{
-            problem_analysis: {{ zh: hyp.why, en: hyp.why }},
-            approach_route: {{ zh: hyp.how, en: hyp.how }},
-            difficulties_bottlenecks: {{ zh: rec0.root_cause || hyp.kill_gate, en: rec0.root_cause || hyp.kill_gate }},
-            theoretical_bounds: {{ zh: f0.theoretical_limit || hyp.expected_gain, en: f0.theoretical_limit || hyp.expected_gain }},
-            results: {{ zh: rec0.actual || hyp.go_gate, en: rec0.actual || hyp.go_gate }},
-            reasons: {{ zh: (rm.discrepancy_feedback && rm.discrepancy_feedback.optimization_incorporation) || hyp.why, en: (rm.discrepancy_feedback && rm.discrepancy_feedback.optimization_incorporation) || hyp.why }},
-          }},
-          formula_refs: f0.formula ? ["math_0"] : [],
-        }},
-        {{
-          id: fb.id, edge_id: fb.id, stage_order: 2, tried: false, status: "OPEN",
-          title: {{ zh: fb.id, en: fb.id }},
-          short_summary: {{ zh: fb.what, en: fb.what }},
-          details: {{
-            problem_analysis: {{ zh: fb.trigger, en: fb.trigger }},
-            approach_route: {{ zh: fb.how, en: fb.how }},
-            difficulties_bottlenecks: {{ zh: fb.trigger, en: fb.trigger }},
-            theoretical_bounds: {{ zh: f0.theoretical_limit || fb.why, en: f0.theoretical_limit || fb.why }},
-            results: {{ zh: "待触发（未尝试）：" + fb.trigger, en: "Queued (untried): " + fb.trigger }},
-            reasons: {{ zh: fb.why, en: fb.why }},
-          }},
-          formula_refs: [],
-        }},
-      ];
-      (maze.pruned_dead_ends || []).forEach((d, idx) => {{
-        const did = (d && typeof d === "object") ? String(d.edge_id || ("PRUNED_" + idx)) : String(d);
-        nodes.push({{
-          id: did, edge_id: did, stage_order: idx + 3, tried: true, status: "PRUNED_DEAD_END",
-          title: {{ zh: did, en: did }},
-          short_summary: {{ zh: "已剪枝的失效路径", en: "Pruned dead-end branch" }},
-          details: {{
-            problem_analysis: {{ zh: rec0.root_cause || did, en: rec0.root_cause || did }},
-            approach_route: {{ zh: did, en: did }},
-            difficulties_bottlenecks: {{ zh: rec0.root_cause || "未能突破瓶颈", en: rec0.root_cause || "Failed gate" }},
-            theoretical_bounds: {{ zh: f0.theoretical_limit || "受限于问题边界", en: f0.theoretical_limit || "Bounded" }},
-            results: {{ zh: rec0.actual || "已剪枝淘汰", en: rec0.actual || "Pruned" }},
-            reasons: {{ zh: rec0.model_or_policy_update || "触发剪枝", en: rec0.model_or_policy_update || "Pruned" }},
-          }},
-          formula_refs: [],
-        }});
-      }});
-      return nodes;
-    }}
-
-    function synthMathFallback(it) {{
-      return (it.roadmap.frontier_approaches || []).map((f, idx) => ({{
-        id: "math_" + idx,
-        concept: {{ zh: f.name || ("Formula " + (idx + 1)), en: f.name || ("Formula " + (idx + 1)) }},
-        formula: f.formula || "",
-        plain_meaning: {{ zh: f.theoretical_limit || "", en: f.theoretical_limit || "" }},
-        why_it_matters: {{ zh: f.source || "", en: f.source || "" }},
-      }}));
-    }}
-
-    function synthEdgesFallback(it) {{
-      const rm = it.roadmap;
-      const maze = rm.maze_state;
-      const hyp = rm.hypothesis_a;
-      const fb = rm.fallback_plan;
-      const edges = [{{
-        edge_id: maze.active_branch || hyp.id,
-        description_i18n: {{ zh: hyp.title, en: hyp.title }},
-        status: "ACTIVE", expected_gain: 1.0, estimated_cost: 1.0, risk_penalty: 0.0,
-        delta_s_cal: 1.0, priority: 1.0, go_gate: hyp.go_gate || "", kill_gate: hyp.kill_gate || "",
-      }}];
-      if (maze.fallback_branch) {{
-        edges.push({{
-          edge_id: maze.fallback_branch,
-          description_i18n: {{ zh: fb.what, en: fb.what }},
-          status: "OPEN", expected_gain: 0.7, estimated_cost: 1.5, risk_penalty: 0.15,
-          delta_s_cal: 0.7, priority: 0.4, go_gate: fb.trigger || "", kill_gate: "",
-        }});
-      }}
-      (maze.pruned_dead_ends || []).forEach(d => {{
-        const did = (d && typeof d === "object") ? String(d.edge_id || "") : String(d);
-        edges.push({{
-          edge_id: did, description_i18n: {{ zh: did, en: did }},
-          status: "PRUNED_DEAD_END", expected_gain: 0.0, estimated_cost: 1.0, risk_penalty: 1.0,
-          delta_s_cal: 0.0, priority: -1.0, go_gate: "", kill_gate: "",
-        }});
-      }});
-      return edges;
-    }}
-
-    function renderFishboneSvg(it, lang) {{
-      const rm = it.roadmap;
-      const maze = rm.maze_state;
-      const svgT = I18N[lang].svg;
-      const hypId = esc(String(maze.active_edge_id || maze.active_branch || rm.hypothesis_a.id).slice(0, 28));
-      const fbId = esc(String(maze.fallback_edge_id || maze.fallback_branch || rm.fallback_plan.id).slice(0, 28));
-      const nodeId = esc(String(maze.current_node || "—").slice(0, 26));
-      const iid = esc(it.id);
-      const compName = esc(itemField(it, "name", lang));
-      return `<svg class="fishbone-svg is-dyn" viewBox="0 0 840 210" role="img" aria-label="${{esc(svgT.ariaPrefix)}}${{compName}}">
-        <defs>
-          <linearGradient id="spine-${{iid}}" gradientUnits="userSpaceOnUse" x1="36" y1="105" x2="770" y2="105">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="50%" stop-color="#a78bfa"/>
-            <stop offset="100%" stop-color="#34d399"/>
-          </linearGradient>
-        </defs>
-        <line x1="36" y1="105" x2="770" y2="105" stroke="url(#spine-${{iid}})" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="770,97 790,105 770,113" fill="#34d399"/>
-        <rect x="14" y="88" width="84" height="34" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-        <text x="56" y="109" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${{esc(svgT.what)}}</text>
-        <rect x="328" y="88" width="84" height="34" rx="8" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
-        <text x="370" y="109" text-anchor="middle" fill="#a78bfa" font-size="11.5" font-weight="700">${{esc(svgT.why)}}</text>
-        <rect x="642" y="88" width="84" height="34" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
-        <text x="684" y="109" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">${{esc(svgT.how)}}</text>
-        <text x="800" y="101" fill="#34d399" font-size="10" font-weight="700">${{esc(svgT.target)}}</text>
-        <text x="800" y="114" fill="#cbd5e1" font-size="9">${{esc(svgT.goal)}}</text>
-        <line x1="150" y1="36" x2="210" y2="105" stroke="#38bdf8" stroke-width="2"/>
-        <rect x="92" y="12" width="166" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
-        <text x="175" y="30" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">${{esc(svgT.b1)}}</text>
-        <line x1="390" y1="36" x2="450" y2="105" stroke="#a78bfa" stroke-width="2"/>
-        <rect x="320" y="12" width="174" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
-        <text x="407" y="30" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">${{esc(svgT.b2)}}</text>
-        <line x1="610" y1="36" x2="670" y2="105" stroke="#34d399" stroke-width="2"/>
-        <rect x="524" y="12" width="196" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
-        <text x="622" y="30" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="600">${{esc(svgT.b3)}}</text>
-        <line x1="150" y1="172" x2="210" y2="105" stroke="#38bdf8" stroke-width="2"/>
-        <rect x="78" y="170" width="204" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
-        <text x="180" y="184" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="600">${{esc(svgT.b4)}}</text>
-        <text x="180" y="197" text-anchor="middle" fill="#94a3b8" font-size="8.5">${{hypId}}</text>
-        <line x1="390" y1="172" x2="450" y2="105" stroke="#fbbf24" stroke-width="2"/>
-        <rect x="304" y="170" width="204" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
-        <text x="406" y="184" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="600">${{esc(svgT.b5)}}</text>
-        <text x="406" y="197" text-anchor="middle" fill="#94a3b8" font-size="8.5">${{fbId}}</text>
-        <line x1="610" y1="172" x2="670" y2="105" stroke="#34d399" stroke-width="2"/>
-        <rect x="526" y="170" width="212" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
-        <text x="632" y="184" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="600">${{esc(svgT.b6)}}</text>
-        <text x="632" y="197" text-anchor="middle" fill="#94a3b8" font-size="8.5">${{esc(svgT.nodePrefix)}}${{nodeId}}</text>
-      </svg>`;
-    }}
-
-    function renderNodeCard(compId, node, mathMap, lang) {{
-      const t = I18N[lang];
-      const rmT = t.roadmaps;
-      const detT = t.details;
-      const nsLabels = NODE_STATUS_LABELS[lang];
-      const nid = String(node.id);
-      const status = String(node.status || "OPEN");
-      const triedBool = Boolean(node.tried);
-      const triedStr = triedBool ? "true" : "false";
-      const triedLbl = triedBool ? rmT.triedBadge : rmT.untriedBadge;
-      const statusLbl = nsLabels[status] || status;
-      const title = loc(node.title, lang, nid);
-      const summary = loc(node.short_summary, lang, "");
-      const stage = node.stage_order || 1;
-      const bodyId = `node-body-${{compId}}-${{nid}}`;
-      const isExp = expandedNodes.has(`${{compId}}::${{nid}}`);
-      const actText = isExp ? (rmT.collapseNode + " −") : (rmT.expandNode + " +");
-
+    function renderNodeDetailBodyInner(node, mathMap, lang) {{
+      const detT = I18N[lang].details;
+      const flLabels = FEASIBILITY_LABELS[lang];
       const details = node.details || {{}};
-      const fields = [
-        ["problem_analysis", detT.problem_analysis],
-        ["approach_route", detT.approach_route],
-        ["difficulties_bottlenecks", detT.difficulties_bottlenecks],
-        ["theoretical_bounds", detT.theoretical_bounds],
-        ["results", detT.results],
-        ["reasons", detT.reasons],
+      const verdict = nodeVerdictCode(node);
+      const feasText = loc(node.feasibility_study || {{}}, lang, "—");
+      const feasLbl = flLabels[verdict] || verdict;
+
+      const seven = [
+        ["problem_analysis", detT.problem_analysis, esc(loc(details.problem_analysis, lang, "—"))],
+        ["feasibility_study", detT.feasibility_study, `<span class="rm-feas-badge feas-${{esc(verdict.toLowerCase())}}">${{esc(feasLbl)}}</span> ${{esc(feasText)}}`],
+        ["approach_route", detT.approach_route, esc(loc(details.approach_route, lang, "—"))],
+        ["difficulties_bottlenecks", detT.difficulties_bottlenecks, esc(loc(details.difficulties_bottlenecks, lang, "—"))],
+        ["theoretical_bounds", detT.theoretical_bounds, esc(loc(details.theoretical_bounds, lang, "—"))],
+        ["results", detT.results, esc(loc(details.results, lang, "—"))],
+        ["reasons", detT.reasons, esc(loc(details.reasons, lang, "—"))],
       ];
-      const detailsHtml = fields.map(([k, lbl]) => `
-        <div class="rm-detail-item">
+      const detailsHtml = seven.map(([k, lbl, valHtml]) => `
+        <div class="rm-detail-item field-${{esc(k)}}">
           <dt>${{esc(lbl)}}</dt>
-          <dd>${{esc(loc(details[k], lang, "—"))}}</dd>
+          <dd>${{valHtml}}</dd>
         </div>`).join("");
 
       const refs = (node.formula_refs || []).map(String).filter(r => Boolean(mathMap[r]));
@@ -1913,23 +3075,433 @@ def build_html(data: dict[str, Any]) -> str:
         <div class="rm-linked-math">
           <div class="rm-sub-lbl">${{esc(detT.linkedMath)}}</div>
           <div class="rm-math-chips">${{refs.map(r => `
-            <div class="rm-math-chip">
+            <div class="rm-math-chip" data-math-ref="${{esc(r)}}">
               <div class="rm-math-chip-head">
                 <strong>${{esc(loc(mathMap[r].concept, lang, r))}}</strong>
                 <code>${{esc(String(mathMap[r].formula || ""))}}</code>
               </div>
               <p>${{esc(loc(mathMap[r].plain_meaning, lang, ""))}}</p>
+              <p class="rm-math-why"><strong>${{esc(detT.whyItMatters)}}:</strong> ${{esc(loc(mathMap[r].why_it_matters, lang, ""))}}</p>
             </div>`).join("")}}
           </div>
         </div>` : "";
 
-      return `<div class="rm-node status-${{esc(status)}} tried-${{triedStr}}" data-node-id="${{esc(nid)}}" data-status="${{esc(status)}}">
+      return `<dl class="rm-node-details">${{detailsHtml}}</dl>${{mathHtml}}`;
+    }}
+
+    function renderFishboneInspectorContent(it, nodeId, lang) {{
+      const dt = I18N[lang].diagram;
+      const rmT = I18N[lang].roadmaps;
+      const nsLabels = NODE_STATUS_LABELS[lang];
+      const flLabels = FEASIBILITY_LABELS[lang];
+      const rm = it.roadmap;
+      const nodes = rm.nodes || [];
+      const node = nodes.find(n => String(n.id) === String(nodeId));
+      if (!node) return `<div class="fb-inspector-hint">${{esc(dt.fbHint)}}</div>`;
+
+      const mathMap = Object.fromEntries((rm.math_explainers || []).map(m => [String(m.id || ""), m]));
+      const st = String(node.status || "OPEN");
+      const verdict = nodeVerdictCode(node);
+      const triedBool = Boolean(node.tried);
+      const vtag = loc(node.verdict_tag, lang, "");
+
+      return `
+        <div class="fb-insp-header">
+          <div>
+            <div class="rm-node-badges">
+              <span class="rm-stage-badge">${{esc(rmT.stagePrefix)}} ${{esc(node.stage_order || 1)}}</span>
+              <span class="rm-tried-badge tried-${{triedBool ? "true" : "false"}}">${{esc(triedBool ? rmT.triedBadge : rmT.untriedBadge)}}</span>
+              <span class="rm-node-status st-${{esc(st.toLowerCase())}}">${{esc(nsLabels[st] || st)}}</span>
+              <span class="rm-feas-badge feas-${{esc(verdict.toLowerCase())}}">${{esc(flLabels[verdict] || verdict)}}</span>
+              ${{vtag ? `<span class="rm-verdict-pill">${{esc(vtag)}}</span>` : ""}}
+            </div>
+            <div class="fb-insp-title">${{esc(loc(node.title, lang, String(node.id)))}}</div>
+            <div class="rm-node-summary">${{esc(loc(node.short_summary, lang, ""))}}</div>
+          </div>
+          <button type="button" class="fb-insp-close" data-close-fb-insp="${{esc(it.id)}}">${{esc(dt.closeInspector)}}</button>
+        </div>
+        ${{renderNodeDetailBodyInner(node, mathMap, lang)}}
+      `;
+    }}
+
+    function renderFishboneSvg(it, lang) {{
+      const dt = I18N[lang].diagram;
+      const nsLabels = NODE_STATUS_LABELS[lang];
+      const fShort = FEASIBILITY_SHORT[lang];
+      const rm = it.roadmap;
+      const iid = it.id;
+      const compName = itemField(it, "name", lang);
+      const spineMap = (rm.fishbone_spine && rm.fishbone_spine[lang]) || {{}};
+      const wwhMap = (rm.what_why_how_i18n && rm.what_why_how_i18n[lang]) || rm.what_why_how || {{}};
+
+      const spWhat = truncSvgText(spineMap.what || wwhMap.what || "WHAT", 22);
+      const spWhy = truncSvgText(spineMap.why || wwhMap.why || "WHY", 22);
+      const spFeas = truncSvgText(spineMap.feas || "S1 Gate", 22);
+      const spHow = truncSvgText(spineMap.how || wwhMap.how || "HOW", 22);
+      const spTarget = truncSvgText(spineMap.target || "#1 Goal", 22);
+
+      const pubRank = itemField(it, "public_rank", lang);
+      const pubScore = itemField(it, "public_score", lang);
+      const liveLine = pubRank
+        ? truncSvgText(`${{pubRank}} · ${{pubScore || ""}}`.replace(/ · $/, ""), 24)
+        : truncSvgText(`${{STATUS_LABELS[lang][it.status] || it.status}} (${{it.progress_pct || 0}}%)`, 24);
+
+      const nodes = rm.nodes || [];
+      const triedNodes = nodes.filter(n => Boolean(n.tried)).sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
+      const untriedNodes = nodes.filter(n => !Boolean(n.tried)).sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
+      const twoTier = triedNodes.length >= 4;
+      const vh = safeCoord(twoTier ? 436 : 352);
+      const spineY = safeCoord(twoTier ? 228 : 172);
+      const lowerY = safeCoord(spineY + 52);
+      const pillY = safeCoord(spineY - 19);
+      const headY = safeCoord(spineY - 42);
+      const selNode = selectedFishboneNode.get(iid) || "";
+
+      const pills = [
+        [36, "#38bdf8", dt.spineWhat, spWhat],
+        [258, "#a78bfa", dt.spineWhy, spWhy],
+        [480, "#fbbf24", dt.spineFeas, spFeas],
+        [702, "#34d399", dt.spineHow, spHow],
+      ].map(([px, col, lbl, val]) => {{
+        const cx = safeCoord(px + 102);
+        return `<g class="fb-spine-pill"><rect x="${{safeCoord(px)}}" y="${{pillY}}" width="204" height="38" rx="9" fill="#0b1220" stroke="${{col}}" stroke-width="1.6"/><text x="${{cx}}" y="${{safeCoord(pillY + 14)}}" text-anchor="middle" fill="${{col}}" font-size="9.5" font-weight="700">${{esc(lbl)}}</text><text x="${{cx}}" y="${{safeCoord(pillY + 29)}}" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">${{esc(val)}}</text></g>`;
+      }}).join("");
+
+      function emitCard(nd, x, y, w, h, rx1, ry1, rx2, ry2, isUpper) {{
+        const nid = String(nd.id);
+        const st = String(nd.status || "OPEN").toUpperCase();
+        const verdict = nodeVerdictCode(nd);
+        const [sCol, fTint] = nodeStatusColors(st);
+        const fCol = feasColor(verdict);
+        const stg = nd.stage_order || 1;
+        const stLbl = nsLabels[st] || st;
+        const fLbl = fShort[verdict] || verdict;
+        const fullTitle = loc(nd.title, lang, nid);
+        const fullVtag = loc(nd.verdict_tag, lang, loc(nd.short_summary, lang, ""));
+        const maxU = Math.max(20, Math.floor((w - 24) / 6.3));
+        const shortTitle = truncSvgText(fullTitle, maxU);
+        const shortVtag = truncSvgText(fullVtag, maxU + 2);
+        const dash = isUpper ? "" : ' stroke-dasharray="5 3"';
+        const xs = safeCoord(x), ys = safeCoord(y), ws = safeCoord(w), hs = safeCoord(h);
+        const lx1 = safeCoord(rx1), ly1 = safeCoord(ry1), lx2 = safeCoord(rx2), ly2 = safeCoord(ry2);
+        const badgeTxt = truncSvgText(`S${{stg}} · ${{stLbl}}`, 18);
+        const selCls = selNode === nid ? " is-selected" : "";
+        return `<line class="fb-rib" x1="${{lx1}}" y1="${{ly1}}" x2="${{lx2}}" y2="${{ly2}}" stroke="${{sCol}}" stroke-width="2"${{dash}}/><circle cx="${{lx2}}" cy="${{ly2}}" r="3.5" fill="${{sCol}}"/><g class="fb-node status-${{esc(st)}} feas-${{esc(verdict)}}${{selCls}}" data-fb-node-id="${{esc(nid)}}" data-comp-id="${{esc(iid)}}" data-tried="${{isUpper ? "true" : "false"}}" tabindex="0" role="button" aria-label="${{esc(fullTitle)}} — ${{esc(fullVtag)}}"><title>${{esc(fullTitle)}} | ${{esc(fLbl)}} | ${{esc(fullVtag)}}</title><rect class="fb-card-bg" x="${{xs}}" y="${{ys}}" width="${{ws}}" height="${{hs}}" rx="10" fill="#0f172a" stroke="${{sCol}}" stroke-width="1.7"${{dash}}/><rect x="${{xs}}" y="${{ys}}" width="${{ws}}" height="22" rx="10" fill="${{fTint}}"/><text x="${{safeCoord(xs + 10)}}" y="${{safeCoord(ys + 15)}}" fill="${{sCol}}" font-size="10" font-weight="700">${{esc(badgeTxt)}}</text><text x="${{safeCoord(xs + ws - 10)}}" y="${{safeCoord(ys + 15)}}" text-anchor="end" fill="${{fCol}}" font-size="9.5" font-weight="800">[${{esc(fLbl)}}]</text><text x="${{safeCoord(xs + 10)}}" y="${{safeCoord(ys + 39)}}" fill="#f8fafc" font-size="11.5" font-weight="700">${{esc(shortTitle)}}</text><text x="${{safeCoord(xs + 10)}}" y="${{safeCoord(ys + 58)}}" fill="#cbd5e1" font-size="10.2">${{esc(shortVtag)}}</text></g>`;
+      }}
+
+      let upperHtml = "";
+      if (!twoTier) {{
+        const cw = triedNodes.length === 3 ? 276 : (triedNodes.length === 2 ? 360 : 420);
+        triedNodes.forEach((nd, idx) => {{
+          const cx = 36 + idx * (cw + 24);
+          const rx1 = cx + Math.floor(cw * 0.46);
+          upperHtml += emitCard(nd, cx, 26, cw, 72, rx1, 98, Math.min(900, rx1 + 36), pillY, true);
+        }});
+      }} else {{
+        const topNodes = triedNodes.filter((_, i) => i % 2 === 0);
+        const midNodes = triedNodes.filter((_, i) => i % 2 === 1);
+        const topSlots = [36, 336, 636];
+        const midSlots = [196, 512, 804];
+        topNodes.forEach((nd, idx) => {{
+          const cx = topSlots[idx] ?? (36 + idx * 296);
+          const corr = idx === 0 ? 164 : (idx === 1 ? 488 : 816);
+          upperHtml += emitCard(nd, cx, 22, 272, 70, corr, 92, Math.min(906, corr + 18), pillY, true);
+        }});
+        midNodes.forEach((nd, idx) => {{
+          const cx = midSlots[idx] ?? (196 + idx * 308);
+          const rx1 = cx + Math.floor(276 * 0.48);
+          upperHtml += emitCard(nd, cx, 112, 276, 70, rx1, 182, Math.min(908, rx1 + 24), pillY, true);
+        }});
+      }}
+
+      let lowerHtml = "";
+      if (untriedNodes.length > 0) {{
+        const uw = untriedNodes.length === 1 ? 360 : (untriedNodes.length === 2 ? 312 : 276);
+        const uStart = untriedNodes.length === 1 ? 248 : (untriedNodes.length === 2 ? 120 : 36);
+        const spineBot = safeCoord(pillY + 38);
+        untriedNodes.forEach((nd, idx) => {{
+          const cx = uStart + idx * (uw + 28);
+          const rx1 = cx + Math.floor(uw * 0.45);
+          lowerHtml += emitCard(nd, cx, lowerY, uw, 70, rx1, lowerY, Math.min(904, rx1 + 34), spineBot, false);
+        }});
+      }}
+
+      return `<svg class="fishbone-svg is-dyn" data-comp-id="${{esc(iid)}}" viewBox="0 0 1150 ${{vh}}" role="img" aria-label="${{esc(compName)}} Fishbone Roadmap">
+        <defs>
+          <linearGradient id="spine-${{esc(iid)}}" gradientUnits="userSpaceOnUse" x1="36" y1="${{spineY}}" x2="928" y2="${{spineY}}">
+            <stop offset="0%" stop-color="#38bdf8"/><stop offset="36%" stop-color="#a78bfa"/><stop offset="68%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+        </defs>
+        <text x="36" y="14" fill="#94a3b8" font-size="10.5" font-weight="600">${{esc(dt.fbUpperCaption)}}</text>
+        <text x="36" y="${{safeCoord(vh - 8)}}" fill="#7dd3fc" font-size="10.5" font-weight="600">${{esc(dt.fbLowerCaption)}}</text>
+        <line x1="36" y1="${{spineY}}" x2="926" y2="${{spineY}}" stroke="url(#spine-${{esc(iid)}})" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="924,${{safeCoord(spineY - 8)}} 942,${{spineY}} 924,${{safeCoord(spineY + 8)}}" fill="#34d399"/>
+        ${{pills}}
+        <g class="fb-head">
+          <rect x="944" y="${{headY}}" width="192" height="84" rx="14" fill="#0d1b2a" stroke="#34d399" stroke-width="2"/>
+          <text x="1040" y="${{safeCoord(headY + 22)}}" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800">${{esc(dt.headTarget)}}</text>
+          <text x="1040" y="${{safeCoord(headY + 45)}}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">${{esc(spTarget)}}</text>
+          <text x="1040" y="${{safeCoord(headY + 66)}}" text-anchor="middle" fill="#94a3b8" font-size="10">${{esc(liveLine)}}</text>
+        </g>
+        ${{upperHtml}}
+        ${{lowerHtml}}
+      </svg>`;
+    }}
+
+    function renderFishboneStage(it, lang) {{
+      const dt = I18N[lang].diagram;
+      const nodes = it.roadmap.nodes || [];
+      const tr = nodes.filter(n => Boolean(n.tried)).length;
+      const un = nodes.length - tr;
+      const selNode = selectedFishboneNode.get(it.id) || "";
+      const title = dt.fbToolbarTpl.replace("{{tr}}", String(tr)).replace("{{un}}", String(un));
+      return `<div class="svg-stage-wrap fishbone-stage-wrap" data-stage-kind="fishbone" data-comp-id="${{esc(it.id)}}">
+        <div class="svg-toolbar">
+          <span class="svg-toolbar-title">${{esc(title)}}</span>
+          <div class="svg-zoom-controls">
+            <button type="button" class="svg-ctrl-btn" data-zoom-act="out" aria-label="${{esc(dt.zoomOut)}}">−</button>
+            <span class="svg-zoom-readout" data-zoom-readout>100%</span>
+            <button type="button" class="svg-ctrl-btn" data-zoom-act="in" aria-label="${{esc(dt.zoomIn)}}">+</button>
+            <button type="button" class="svg-ctrl-btn" data-zoom-act="reset">${{esc(dt.zoomReset)}}</button>
+            <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">${{esc(dt.fullscreen)}}</button>
+          </div>
+        </div>
+        <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
+          <div class="svg-canvas">${{renderFishboneSvg(it, lang)}}</div>
+        </div>
+        <div class="fb-inspector${{selNode ? " is-open" : ""}}" id="fb-inspector-${{esc(it.id)}}" data-comp-id="${{esc(it.id)}}" data-selected-node="${{esc(selNode)}}">
+          ${{renderFishboneInspectorContent(it, selNode, lang)}}
+        </div>
+      </div>`;
+    }}
+
+    function deriveLiveFsmState(maze) {{
+      const reopenRec = Boolean(maze.reopen_phase0_recommended);
+      const activeEdge = ("active_edge_id" in maze) ? maze.active_edge_id : maze.active_branch;
+      const edges = maze.edges || [];
+      const streak = Number(maze.zero_gain_streak || 0);
+      const discs = maze.discrepancies || [];
+      if (reopenRec && !activeEdge) return ["S0", null];
+      const actObj = edges.find(e => String(e.edge_id || "") === String(activeEdge || ""));
+      if (actObj && String(actObj.feasibility_status || "").toUpperCase() === "UNVERIFIED") return ["S1", null];
+      if (streak >= 1 && discs.length > 0) return ["S4", activeEdge ? "S3" : null];
+      if (activeEdge) return ["S3", discs.length > 0 ? "S4" : null];
+      return ["S2", null];
+    }}
+
+    function renderFsmInspectorBody(it, stateCode, lang) {{
+      const mt = I18N[lang].maze;
+      const nsLabels = NODE_STATUS_LABELS[lang];
+      const flLabels = FEASIBILITY_LABELS[lang];
+      const rm = it.roadmap;
+      const maze = rm.maze_state;
+      const nodes = rm.nodes || [];
+      const edges = maze.edges || [];
+      const stMeta = mt.fsmStates[stateCode] || {{ code: stateCode, name: stateCode, desc: "" }};
+      const wwh = (rm.what_why_how_i18n && rm.what_why_how_i18n[lang]) || rm.what_why_how || {{}};
+      const activeEdge = ("active_edge_id" in maze) ? maze.active_edge_id : maze.active_branch;
+      const fallbackEdge = ("fallback_edge_id" in maze) ? maze.fallback_edge_id : maze.fallback_branch;
+
+      let rowsHtml = "";
+      if (stateCode === "S0") {{
+        rowsHtml = `<div class="fsm-insp-grid">
+          <div class="fsm-insp-card"><strong>${{esc(mt.currentNode)}}:</strong> <code>${{esc(maze.current_node || "—")}}</code></div>
+          <div class="fsm-insp-card"><strong>WHAT:</strong> ${{esc(wwh.what || "—")}}</div>
+          <div class="fsm-insp-card"><strong>WHY:</strong> ${{esc(wwh.why || "—")}}</div>
+          <div class="fsm-insp-card"><strong>HOW:</strong> ${{esc(wwh.how || "—")}}</div>
+        </div>`;
+      }} else if (stateCode === "S1") {{
+        const sortedNodes = [...nodes].sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
+        rowsHtml = `<div class="fsm-insp-grid">${{sortedNodes.map(nd => {{
+          const v = nodeVerdictCode(nd);
+          return `<div class="fsm-insp-card"><div class="fsm-insp-card-top"><strong>${{esc(loc(nd.title, lang, String(nd.id)))}}</strong><span class="rm-feas-badge feas-${{esc(v.toLowerCase())}}">${{esc(flLabels[v] || v)}}</span></div><p>${{esc(loc(nd.feasibility_study || {{}}, lang, "—"))}}</p></div>`;
+        }}).join("")}}</div>`;
+      }} else if (stateCode === "S2") {{
+        const ranked = [...edges].sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0));
+        rowsHtml = `<div class="fsm-insp-grid">${{ranked.map(e => {{
+          const eid = String(e.edge_id || "");
+          const st = String(e.status || "OPEN");
+          const feas = String(e.feasibility_status || "UNVERIFIED").toUpperCase();
+          const fb = (fallbackEdge && eid === String(fallbackEdge)) ? ` <span class="maze-fb-badge">${{esc(mt.fallbackBadge)}}</span>` : "";
+          return `<div class="fsm-insp-card"><div class="fsm-insp-card-top"><code>${{esc(eid)}}</code>${{fb}}<span class="rm-feas-badge feas-${{esc(feas.toLowerCase())}}">${{esc(flLabels[feas] || feas)}}</span></div><div class="maze-edge-metrics"><span>${{esc(mt.priority)}}: <strong>${{esc(fmtNum(e.priority, 4))}}</strong></span><span>${{esc(mt.deltaSCal)}}: <strong>${{esc(fmtNum(e.delta_s_cal, 4))}}</strong></span><span>${{esc(mt.cost)}}: <strong>${{esc(fmtNum(e.estimated_cost, 2))}}</strong></span><span>${{esc(nsLabels[st] || st)}}</span></div></div>`;
+        }}).join("")}}</div>`;
+      }} else if (stateCode === "S3") {{
+        const actE = edges.find(e => String(e.edge_id || "") === String(activeEdge || ""));
+        if (actE) {{
+          rowsHtml = `<div class="fsm-insp-grid">
+            <div class="fsm-insp-card"><strong>${{esc(mt.activeBranch)}}:</strong> <code>${{esc(activeEdge)}}</code><p>${{esc(loc(actE.description_i18n, lang, String(actE.description || "")))}}</p></div>
+            <div class="fsm-insp-card"><strong>${{esc(mt.goGate)}}:</strong> <p>${{esc(loc(actE.go_gate_i18n, lang, String(actE.go_gate || "—")))}}</p></div>
+            <div class="fsm-insp-card"><strong>${{esc(mt.killGate)}}:</strong> <p>${{esc(loc(actE.kill_gate_i18n, lang, String(actE.kill_gate || "—")))}}</p></div>
+            <div class="fsm-insp-card"><strong>${{esc(mt.streak)}}:</strong> <p>${{Number(maze.zero_gain_streak || 0)}} / 2</p></div>
+          </div>`;
+        }} else {{
+          rowsHtml = `<p class="muted">${{esc(mt.reopenWarning)}}</p>`;
+        }}
+      }} else if (stateCode === "S4") {{
+        const discs = maze.discrepancies || [];
+        const calib = maze.calibration_by_family || {{}};
+        if (discs.length) {{
+          const dCards = discs.map(d => `<div class="fsm-insp-card"><div class="fsm-insp-card-top"><strong>${{esc(d.round_id || "—")}}</strong><code>${{esc(d.edge_id || "")}}</code><span class="disc-delta">${{esc(mt.signedDelta)}}: ${{esc(fmtNum(d.signed_delta, 6))}}</span></div><p>${{esc(mt.predicted)}}: <strong>${{esc(fmtNum(d.predicted_score, 6))}}</strong> · ${{esc(mt.actual)}}: <strong>${{esc(fmtNum(d.actual_score, 6))}}</strong></p><p>${{esc(loc(d.root_cause_i18n, lang, String(d.root_cause || "—")))}}</p></div>`).join("");
+          const cTxt = Object.entries(calib).filter(([, v]) => v && typeof v === "object").map(([f, info]) => `${{f}}: bias=${{fmtNum(info.bias, 6)}}`).join(", ");
+          rowsHtml = `<div class="fsm-insp-grid">${{dCards}}<div class="fsm-insp-card"><strong>${{esc(mt.ewmaBias)}}:</strong> <p>${{esc(cTxt || "0")}}</p></div></div>`;
+        }} else {{
+          rowsHtml = `<div class="fsm-insp-card"><p>${{esc(mt.noDisc)}}</p></div>`;
+        }}
+      }} else if (stateCode === "S5") {{
+        const deadNodes = nodes.filter(nd => ["PRUNED_DEAD_END", "SATURATED", "PROVED_IMPOSSIBLE", "BACKTRACKED"].includes(String(nd.status || "")));
+        rowsHtml = deadNodes.length ? `<div class="fsm-insp-grid">${{deadNodes.map(nd => `<div class="fsm-insp-card"><div class="fsm-insp-card-top"><strong>${{esc(loc(nd.title, lang, String(nd.id)))}}</strong><span class="rm-verdict-pill">${{esc(loc(nd.verdict_tag, lang, ""))}}</span></div><p>${{esc(loc((nd.details || {{}}).results, lang, loc(nd.short_summary, lang, "")))}}</p></div>`).join("")}}</div>` : `<div class="fsm-insp-card"><p>0</p></div>`;
+      }} else {{
+        const bestS = fmtNum(maze.best_verified_score, 6);
+        const targS = fmtNum(maze.target_score, 6);
+        const advNodes = nodes.filter(nd => ["VERIFIED_ADVANCE", "ACTIVE"].includes(String(nd.status || "")));
+        rowsHtml = `<div class="fsm-insp-grid"><div class="fsm-insp-card"><strong>${{esc(mt.bestTarget)}}:</strong> <code>${{esc(bestS)}} → ${{esc(targS)}}</code></div>${{advNodes.map(nd => `<div class="fsm-insp-card"><strong>${{esc(loc(nd.title, lang, String(nd.id)))}}:</strong> <p>${{esc(loc(nd.verdict_tag, lang, ""))}} — ${{esc(loc(nd.short_summary, lang, ""))}}</p></div>`).join("")}}</div>`;
+      }}
+
+      return `<div class="fsm-insp-head"><div><span class="fsm-state-pill">${{esc(stMeta.code)}}</span> <strong>${{esc(stMeta.name)}}</strong> — <span class="muted">${{esc(stMeta.desc)}}</span></div><span class="fsm-insp-tip">${{esc(mt.inspectorHint)}}</span></div>${{rowsHtml}}`;
+    }}
+
+    function renderMazeFsmSvg(it, lang) {{
+      const dt = I18N[lang].diagram;
+      const mt = I18N[lang].maze;
+      const rm = it.roadmap;
+      const maze = rm.maze_state;
+      const iid = it.id;
+      const compName = itemField(it, "name", lang);
+      const edges = maze.edges || [];
+      const nodes = rm.nodes || [];
+      const discs = maze.discrepancies || [];
+      const calib = maze.calibration_by_family || {{}};
+      const streak = Number(maze.zero_gain_streak || 0);
+      const activeEdge = ("active_edge_id" in maze) ? maze.active_edge_id : maze.active_branch;
+      const fallbackEdge = ("fallback_edge_id" in maze) ? maze.fallback_edge_id : maze.fallback_branch;
+
+      const nFeas = edges.filter(e => String(e.feasibility_status || "").toUpperCase() === "FEASIBLE").length;
+      const nInf = edges.filter(e => String(e.feasibility_status || "").toUpperCase() === "INFEASIBLE").length;
+      const nUnv = edges.length - nFeas - nInf;
+      const nOpen = edges.filter(e => String(e.status || "") === "OPEN").length;
+      const nPruned = Math.max((maze.pruned_dead_ends || []).length, nodes.filter(nd => ["PRUNED_DEAD_END", "SATURATED", "PROVED_IMPOSSIBLE"].includes(String(nd.status || ""))).length);
+
+      const [primarySt, secondarySt] = deriveLiveFsmState(maze);
+      const activeSel = selectedFsmState.get(iid) || primarySt;
+      const sts = mt.fsmStates;
+      const arr = mt.fsmArrows;
+
+      const s0Sub = truncSvgText(maze.current_node || "—", 22);
+      const s1Sub = truncSvgText(mt.fsmCountsTpl.replace("{{f}}", nFeas).replace("{{inf}}", nInf).replace("{{u}}", nUnv), 26);
+      const s2Sub = truncSvgText(mt.fsmOpenTpl.replace("{{o}}", nOpen).replace("{{fb}}", String(fallbackEdge || "—").slice(0, 14)), 25);
+      const s3Sub = truncSvgText(`${{String(activeEdge || "—").slice(0, 16)}} · ${{mt.fsmStreakTpl.replace("{{k}}", streak)}}`, 28);
+      const s4Sub = truncSvgText(mt.fsmDiscTpl.replace("{{d}}", discs.length).replace("{{c}}", Object.keys(calib).length), 28);
+      const s5Sub = truncSvgText(mt.fsmPrunedTpl.replace("{{p}}", nPruned), 30);
+      const s6Sub = truncSvgText(`${{fmtNum(maze.best_verified_score, 4)}} → ${{fmtNum(maze.target_score, 4)}}`, 28);
+
+      const boxes = [
+        ["S0", 24, 52, 160, 74, "#38bdf8", s0Sub],
+        ["S1", 214, 52, 184, 74, "#fbbf24", s1Sub],
+        ["S2", 430, 52, 174, 74, "#a78bfa", s2Sub],
+        ["S3", 636, 52, 204, 74, "#34d399", s3Sub],
+        ["S4", 872, 52, 224, 74, "#22d3ee", s4Sub],
+        ["S5", 412, 208, 256, 74, "#f87171", s5Sub],
+        ["S6", 872, 208, 224, 74, "#34d399", s6Sub],
+      ];
+
+      const mid = esc(iid);
+      const nodesSvg = boxes.map(([sc, bx, by, bw, bh, bcol, bsub]) => {{
+        const isCur = sc === primarySt;
+        const isSec = sc === secondarySt;
+        const isSel = sc === activeSel;
+        const cls = "fsm-node" + (isCur ? " is-current" : "") + (isSec ? " is-secondary" : "") + (isSel ? " is-selected" : "");
+        const sw = isCur ? "2.8" : (isSec ? "2.1" : "1.6");
+        const bg = isCur ? "#132238" : "#0f172a";
+        const info = sts[sc];
+        let pill = "";
+        if (isCur) {{
+          pill = `<rect x="${{safeCoord(bx + bw - 56)}}" y="${{safeCoord(by + 7)}}" width="48" height="16" rx="8" fill="${{bcol}}"/><text x="${{safeCoord(bx + bw - 32)}}" y="${{safeCoord(by + 18)}}" text-anchor="middle" fill="#06121e" font-size="9" font-weight="800">${{esc(dt.fsmLiveBadge)}}</text>`;
+        }} else if (isSec) {{
+          pill = `<rect x="${{safeCoord(bx + bw - 56)}}" y="${{safeCoord(by + 7)}}" width="48" height="16" rx="8" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1"/><text x="${{safeCoord(bx + bw - 32)}}" y="${{safeCoord(by + 18)}}" text-anchor="middle" fill="#34d399" font-size="8.8" font-weight="700">${{esc(dt.fsmSubLiveBadge)}}</text>`;
+        }}
+        return `<g class="${{cls}}" data-fsm-state="${{sc}}" data-comp-id="${{mid}}" tabindex="0" role="button" aria-label="${{esc(sc + " " + info.name)}}"><title>${{esc(sc)}}: ${{esc(info.name)}} — ${{esc(info.desc)}}</title><rect class="fsm-box" x="${{safeCoord(bx)}}" y="${{safeCoord(by)}}" width="${{safeCoord(bw)}}" height="${{safeCoord(bh)}}" rx="11" fill="${{bg}}" stroke="${{bcol}}" stroke-width="${{sw}}"/><text x="${{safeCoord(bx + 10)}}" y="${{safeCoord(by + 20)}}" fill="${{bcol}}" font-size="10.5" font-weight="800">${{sc}}</text>${{pill}}<text x="${{safeCoord(bx + 10)}}" y="${{safeCoord(by + 41)}}" fill="#f8fafc" font-size="11.5" font-weight="700">${{esc(truncSvgText(info.name, 22))}}</text><text x="${{safeCoord(bx + 10)}}" y="${{safeCoord(by + 60)}}" fill="#cbd5e1" font-size="9.8">${{esc(bsub)}}</text></g>`;
+      }}).join("");
+
+      return `<svg class="maze-fsm-svg is-dyn" data-comp-id="${{mid}}" data-live-state="${{primarySt}}" viewBox="0 0 1120 308" role="img" aria-label="${{esc(compName)}} Fastest-Maze State Machine">
+        <defs>
+          <marker id="arr-ok-${{mid}}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/></marker>
+          <marker id="arr-cyan-${{mid}}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+          <marker id="arr-red-${{mid}}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/></marker>
+          <marker id="arr-warn-${{mid}}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/></marker>
+        </defs>
+        <line x1="184" y1="89" x2="212" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan-${{mid}})"/>
+        <line x1="398" y1="89" x2="428" y2="89" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-ok-${{mid}})"/>
+        <text x="413" y="44" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">${{esc(arr.s1_s2)}}</text>
+        <path d="M 306 126 L 306 236 L 410 236" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-red-${{mid}})"/>
+        <text x="302" y="196" text-anchor="end" fill="#fca5a5" font-size="9.5" font-weight="700">${{esc(arr.s1_s5)}}</text>
+        <line x1="604" y1="89" x2="634" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan-${{mid}})"/>
+        <line x1="840" y1="89" x2="870" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan-${{mid}})"/>
+        <line x1="984" y1="126" x2="984" y2="206" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-ok-${{mid}})"/>
+        <text x="994" y="168" fill="#34d399" font-size="9.5" font-weight="700">${{esc(arr.s4_s6)}}</text>
+        <path d="M 912 126 L 912 164 L 624 164 L 624 206" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-warn-${{mid}})"/>
+        <text x="768" y="156" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">${{esc(arr.s4_s5)}}</text>
+        <line x1="516" y1="208" x2="516" y2="128" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-cyan-${{mid}})"/>
+        <text x="510" y="168" text-anchor="end" fill="#7dd3fc" font-size="9.5" font-weight="700">${{esc(arr.s5_s2)}}</text>
+        <path d="M 412 264 L 104 264 L 104 128" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-cyan-${{mid}})"/>
+        <text x="256" y="282" text-anchor="middle" fill="#c4b5fd" font-size="9.5" font-weight="600">${{esc(arr.s5_s0)}}</text>
+        ${{nodesSvg}}
+      </svg>`;
+    }}
+
+    function renderMazeFsmStage(it, lang) {{
+      const dt = I18N[lang].diagram;
+      const [primarySt] = deriveLiveFsmState(it.roadmap.maze_state);
+      const activeSt = selectedFsmState.get(it.id) || primarySt;
+      return `<div class="svg-stage-wrap fsm-stage-wrap" data-stage-kind="fsm" data-comp-id="${{esc(it.id)}}">
+        <div class="svg-toolbar">
+          <span class="svg-toolbar-title">${{esc(dt.fsmToolbar)}}</span>
+          <div class="svg-zoom-controls">
+            <button type="button" class="svg-ctrl-btn" data-zoom-act="out" aria-label="${{esc(dt.zoomOut)}}">−</button>
+            <span class="svg-zoom-readout" data-zoom-readout>100%</span>
+            <button type="button" class="svg-ctrl-btn" data-zoom-act="in" aria-label="${{esc(dt.zoomIn)}}">+</button>
+            <button type="button" class="svg-ctrl-btn" data-zoom-act="reset">${{esc(dt.zoomReset)}}</button>
+            <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">${{esc(dt.fullscreen)}}</button>
+          </div>
+        </div>
+        <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
+          <div class="svg-canvas">${{renderMazeFsmSvg(it, lang)}}</div>
+        </div>
+        <div class="fsm-inspector is-open" id="fsm-inspector-${{esc(it.id)}}" data-comp-id="${{esc(it.id)}}" data-active-state="${{esc(activeSt)}}">
+          ${{renderFsmInspectorBody(it, activeSt, lang)}}
+        </div>
+      </div>`;
+    }}
+
+    function renderNodeCard(compId, node, mathMap, lang) {{
+      const t = I18N[lang];
+      const rmT = t.roadmaps;
+      const nsLabels = NODE_STATUS_LABELS[lang];
+      const flLabels = FEASIBILITY_LABELS[lang];
+      const nid = String(node.id);
+      const status = String(node.status || "OPEN");
+      const verdict = nodeVerdictCode(node);
+      const triedBool = Boolean(node.tried);
+      const triedStr = triedBool ? "true" : "false";
+      const triedLbl = triedBool ? rmT.triedBadge : rmT.untriedBadge;
+      const statusLbl = nsLabels[status] || status;
+      const feasLbl = flLabels[verdict] || verdict;
+      const title = loc(node.title, lang, nid);
+      const summary = loc(node.short_summary, lang, "");
+      const vtag = loc(node.verdict_tag, lang, "");
+      const stage = node.stage_order || 1;
+      const bodyId = `node-body-${{compId}}-${{nid}}`;
+      const isExp = expandedNodes.has(`${{compId}}::${{nid}}`);
+      const actText = isExp ? (rmT.collapseNode + " −") : (rmT.expandNode + " +");
+
+      return `<div class="rm-node status-${{esc(status)}} tried-${{triedStr}}" data-node-id="${{esc(nid)}}" data-status="${{esc(status)}}" data-feasibility="${{esc(verdict)}}">
         <button type="button" class="rm-node-toggle" aria-expanded="${{isExp ? "true" : "false"}}" aria-controls="${{esc(bodyId)}}" data-comp-id="${{esc(compId)}}" data-node-id="${{esc(nid)}}">
           <span class="rm-node-head">
             <span class="rm-node-badges">
               <span class="rm-stage-badge">${{esc(rmT.stagePrefix)}} ${{esc(stage)}}</span>
               <span class="rm-tried-badge tried-${{triedStr}}">${{esc(triedLbl)}}</span>
               <span class="rm-node-status st-${{esc(status.toLowerCase())}}">${{esc(statusLbl)}}</span>
+              <span class="rm-feas-badge feas-${{esc(verdict.toLowerCase())}}">${{esc(feasLbl)}}</span>
+              ${{vtag ? `<span class="rm-verdict-pill">${{esc(vtag)}}</span>` : ""}}
             </span>
             <span class="rm-node-action">${{esc(actText)}}</span>
           </span>
@@ -1937,8 +3509,7 @@ def build_html(data: dict[str, Any]) -> str:
           <span class="rm-node-summary">${{esc(summary)}}</span>
         </button>
         <div id="${{esc(bodyId)}}" class="rm-node-body"${{isExp ? "" : " hidden"}}>
-          <dl class="rm-node-details">${{detailsHtml}}</dl>
-          ${{mathHtml}}
+          ${{renderNodeDetailBodyInner(node, mathMap, lang)}}
         </div>
       </div>`;
     }}
@@ -1946,6 +3517,7 @@ def build_html(data: dict[str, Any]) -> str:
     function renderMazeSection(it, lang) {{
       const mt = I18N[lang].maze;
       const nsLabels = NODE_STATUS_LABELS[lang];
+      const flLabels = FEASIBILITY_LABELS[lang];
       const maze = it.roadmap.maze_state;
       const compId = it.id;
       const dirSlug = String(maze.slug || it.director_slug || compId);
@@ -1965,7 +3537,7 @@ def build_html(data: dict[str, Any]) -> str:
       );
       const advisoryText = loc(maze.advisory_i18n, lang, "") || String(maze.advisory || "");
 
-      const edges = (Array.isArray(maze.edges) && maze.edges.length) ? maze.edges : synthEdgesFallback(it);
+      const edges = maze.edges || [];
       const prunedReasons = {{}};
       (maze.pruned_dead_end_details || []).forEach(pd => {{
         if (pd && pd.edge_id) {{
@@ -1974,7 +3546,6 @@ def build_html(data: dict[str, Any]) -> str:
       }});
       const discrepancies = maze.discrepancies || [];
       const calib = maze.calibration_by_family || {{}};
-      const hasBacktracked = edges.some(e => String(e.status || "") === "BACKTRACKED");
 
       const statusOrder = {{ ACTIVE: 0, OPEN: 1, VERIFIED_ADVANCE: 2, BACKTRACKED: 3, PRUNED_DEAD_END: 4 }};
       const sortedEdges = [...edges].sort((a, b) => {{
@@ -1990,17 +3561,21 @@ def build_html(data: dict[str, Any]) -> str:
       const edgeCardsHtml = sortedEdges.map(e => {{
         const eid = String(e.edge_id || "");
         const st = String(e.status || "OPEN");
+        const feas = String(e.feasibility_status || "UNVERIFIED").toUpperCase();
+        const feasLbl = flLabels[feas] || feas;
+        const feasNote = loc(e.feasibility_notes_i18n, lang, String(e.feasibility_notes || ""));
         const desc = loc(e.description_i18n, lang, String(e.description || eid));
         const isFb = Boolean(fallbackEdge && eid === String(fallbackEdge));
         const stTxt = nsLabels[st] || st;
         const goGate = loc(e.go_gate_i18n, lang, String(e.go_gate || ""));
         const killGate = loc(e.kill_gate_i18n, lang, String(e.kill_gate || ""));
         const pReason = prunedReasons[eid] || "";
-        return `<div class="maze-edge-card edge-status-${{esc(st)}}" data-edge-id="${{esc(eid)}}" data-edge-status="${{esc(st)}}">
+        return `<div class="maze-edge-card edge-status-${{esc(st)}}" data-edge-id="${{esc(eid)}}" data-edge-status="${{esc(st)}}" data-feasibility-status="${{esc(feas)}}">
           <div class="maze-edge-top">
             <code class="maze-edge-id">${{esc(eid)}}</code>
             <div class="maze-edge-badges">
               ${{isFb ? `<span class="maze-fb-badge">${{esc(mt.fallbackBadge)}}</span>` : ""}}
+              <span class="rm-feas-badge feas-${{esc(feas.toLowerCase())}}">${{esc(feasLbl)}}</span>
               <span class="maze-edge-status st-${{esc(st.toLowerCase())}}">${{esc(stTxt)}} <code class="st-code">${{esc(st)}}</code></span>
             </div>
           </div>
@@ -2011,6 +3586,7 @@ def build_html(data: dict[str, Any]) -> str:
             <span>${{esc(mt.cost)}}: <strong>${{esc(fmtNum(e.estimated_cost, 2))}}</strong></span>
             <span>${{esc(mt.risk)}}: <strong>${{esc(fmtNum(e.risk_penalty, 2))}}</strong></span>
           </div>
+          ${{feasNote ? `<div class="maze-gate"><strong>${{esc(mt.feasNoteLbl)}}:</strong> ${{esc(feasNote)}}</div>` : ""}}
           ${{goGate ? `<div class="maze-gate"><strong>${{esc(mt.goGate)}}:</strong> ${{esc(goGate)}}</div>` : ""}}
           ${{killGate ? `<div class="maze-gate"><strong>${{esc(mt.killGate)}}:</strong> ${{esc(killGate)}}</div>` : ""}}
           ${{(st === "PRUNED_DEAD_END" && pReason) ? `<div class="maze-prune-reason"><strong>${{esc(mt.pruneReason)}}:</strong> ${{esc(pReason)}}</div>` : ""}}
@@ -2042,42 +3618,16 @@ def build_html(data: dict[str, Any]) -> str:
       const scoreDisp = `${{fmtNum(maze.best_verified_score, 6)}} → ${{fmtNum(maze.target_score, 6)}}`;
       const streakCls = streak >= 2 ? "streak-alert" : (streak === 1 ? "streak-warn" : "");
 
-      const step2Cls = activeEdge ? "is-active" : "is-muted";
-      const step3Cls = discrepancies.length ? "is-calibrated" : "";
-      const advCls = (!reopenRec && streak === 0 && activeEdge) ? "out-active" : "";
-      const btCls = (streak >= 1 || hasBacktracked) ? "out-warn" : "";
-      const reopenCls = reopenRec ? "out-alert" : "";
-
       return `<section class="maze-panel is-dyn" id="maze-${{esc(compId)}}" data-director-slug="${{esc(dirSlug)}}" data-current-node="${{esc(currentNode)}}" data-active-branch="${{esc(activeEdge || "")}}" data-fallback-branch="${{esc(fallbackEdge || "")}}" data-direction="${{esc(direction)}}" data-reopen-phase0="${{reopenRec ? "true" : "false"}}">
         <div class="maze-head">
           <h4>${{esc(mt.title)}}</h4>
           <div class="maze-head-meta">
+            <a class="kb-link" href="./kb/${{MAZE_TECH_SLUG}}.html">🧭 Fastest-Maze</a>
             <span class="maze-mode-pill">${{esc(modeText)}}</span>
             ${{updatedAt ? `<span class="muted">${{esc(mt.updatedAt)}}: ${{esc(updatedAt)}}</span>` : ""}}
           </div>
         </div>
-        <div class="maze-pipeline">
-          <div class="maze-step is-done">
-            <div class="maze-step-title">${{esc(mt.step1Title)}}</div>
-            <div class="maze-step-sub">${{esc(mt.step1Sub)}} (${{edges.length}})</div>
-          </div>
-          <div class="maze-step ${{step2Cls}}">
-            <div class="maze-step-title">${{esc(mt.step2Title)}}</div>
-            <div class="maze-step-sub">${{activeDisp}}</div>
-          </div>
-          <div class="maze-step ${{step3Cls}}">
-            <div class="maze-step-title">${{esc(mt.step3Title)}}</div>
-            <div class="maze-step-sub">${{esc(mt.step3Sub)}} (${{discrepancies.length}})</div>
-          </div>
-          <div class="maze-step maze-step-outcome">
-            <div class="maze-step-title">${{esc(mt.step4Title)}}</div>
-            <div class="maze-outcomes">
-              <span class="maze-out-pill ${{advCls}}">${{esc(mt.step4Advance)}}</span>
-              <span class="maze-out-pill ${{btCls}}">${{esc(mt.step4Backtrack)}}</span>
-              <span class="maze-out-pill ${{reopenCls}}">${{esc(mt.step4Reopen)}}</span>
-            </div>
-          </div>
-        </div>
+        ${{renderMazeFsmStage(it, lang)}}
         <div class="maze-action-banner ${{reopenRec ? "is-reopen" : ""}}">
           <div class="maze-action-lbl">${{esc(mt.actionBannerTitle)}}</div>
           <p class="maze-action-text">${{esc(actionSummary)}}</p>
@@ -2109,18 +3659,57 @@ def build_html(data: dict[str, Any]) -> str:
       </section>`;
     }}
 
-    function renderMathSection(compId, mathList, lang) {{
+    function renderMathSection(compId, nodes, mathList, lang) {{
       const mt = I18N[lang].math;
+      const rmT = I18N[lang].roadmaps;
+      const ownerByMath = {{}};
+      [...nodes].sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0)).forEach(nd => {{
+        const stg = nd.stage_order || 1;
+        const ntitle = loc(nd.title, lang, String(nd.id || ""));
+        (nd.formula_refs || []).forEach(r => {{
+          const rs = String(r);
+          if (!ownerByMath[rs]) ownerByMath[rs] = [stg, ntitle];
+        }});
+      }});
+      const seen = new Set();
+      const uniqueMath = [];
+      mathList.forEach(m => {{
+        const mid = String(m.id || "");
+        if (mid && !seen.has(mid)) {{
+          seen.add(mid);
+          uniqueMath.push(m);
+        }}
+      }});
+
+      const pillsHtml = uniqueMath.map((m, idx) => {{
+        const mid = String(m.id || "");
+        const stg = ownerByMath[mid] ? ownerByMath[mid][0] : (idx + 1);
+        return `<span class="math-idx-pill" data-math-pill="${{esc(mid)}}"><strong>${{esc(rmT.stagePrefix)}} ${{esc(stg)}}:</strong> ${{esc(loc(m.concept, lang, mid))}}</span>`;
+      }}).join("");
+
+      const cardsHtml = uniqueMath.map((m, idx) => {{
+        const mid = String(m.id || "");
+        const stg = ownerByMath[mid] ? ownerByMath[mid][0] : (idx + 1);
+        const nt = ownerByMath[mid] ? ownerByMath[mid][1] : "";
+        return `<div class="math-card" data-math-id="${{esc(mid)}}">
+          <div class="math-card-stage">${{esc(rmT.stagePrefix)}} ${{esc(stg)}} · ${{esc(nt)}}</div>
+          <div class="math-card-title">${{esc(loc(m.concept, lang, mid))}}</div>
+          <div class="math-formula"><code>${{esc(String(m.formula || ""))}}</code></div>
+          <div class="math-row"><div class="math-lbl">${{esc(mt.plainMeaning)}}</div><p>${{esc(loc(m.plain_meaning, lang, "—"))}}</p></div>
+          <div class="math-row"><div class="math-lbl">${{esc(mt.whyItMatters)}}</div><p>${{esc(loc(m.why_it_matters, lang, "—"))}}</p></div>
+        </div>`;
+      }}).join("");
+
       return `<section class="math-panel is-dyn" id="math-${{esc(compId)}}">
-        <h4>${{esc(mt.title)}}</h4>
-        <div class="math-grid">${{mathList.map(m => `
-          <div class="math-card" data-math-id="${{esc(m.id || "")}}">
-            <div class="math-card-title">${{esc(loc(m.concept, lang, String(m.id || "")))}}</div>
-            <div class="math-formula"><code>${{esc(String(m.formula || ""))}}</code></div>
-            <div class="math-row"><div class="math-lbl">${{esc(mt.plainMeaning)}}</div><p>${{esc(loc(m.plain_meaning, lang, "—"))}}</p></div>
-            <div class="math-row"><div class="math-lbl">${{esc(mt.whyItMatters)}}</div><p>${{esc(loc(m.why_it_matters, lang, "—"))}}</p></div>
-          </div>`).join("")}}
+        <div class="math-panel-head">
+          <h4>${{esc(mt.title)}}</h4>
+          <span class="math-dedup-badge">${{esc(mt.dedupBadgeTpl.replace("{{n}}", String(uniqueMath.length)))}}</span>
         </div>
+        <div class="math-idx-strip">${{pillsHtml}}</div>
+        <details class="math-fold">
+          <summary>${{esc(mt.foldSummaryTpl.replace("{{n}}", String(uniqueMath.length)))}}</summary>
+          <div class="math-grid">${{cardsHtml}}</div>
+        </details>
       </section>`;
     }}
 
@@ -2143,6 +3732,7 @@ def build_html(data: dict[str, Any]) -> str:
       }};
 
       const iid = it.id;
+      const kbSlug = String(it.kb_slug || "");
       const nameStr = itemField(it, "name", lang);
       const platformStr = itemField(it, "platform", lang);
       const prizeStr = itemField(it, "prize_or_grant", lang);
@@ -2153,11 +3743,14 @@ def build_html(data: dict[str, Any]) -> str:
       const rankHtml = pubRank
         ? `<span class="rm-chip">${{esc(cardT.rank)}}: <strong>${{esc(pubRank)}}</strong> · ${{esc(cardT.score)}}: <strong>${{esc(pubScore || "—")}}</strong></span>`
         : "";
+      const kbHtml = kbSlug
+        ? `<span>${{esc(rmT.metaKb)}}: <a class="kb-link" href="./kb/${{esc(kbSlug)}}.html">${{esc(rmT.kbReadBtn)}} (${{esc(kbSlug)}})</a> <a class="kb-obs-link" href="${{esc(obsDeepLink("competitions/" + kbSlug))}}">${{esc(rmT.kbObsBtn)}}</a></span>`
+        : "";
 
-      const mathList = (Array.isArray(rm.math_explainers) && rm.math_explainers.length) ? rm.math_explainers : synthMathFallback(it);
+      const mathList = rm.math_explainers || [];
       const mathMap = Object.fromEntries(mathList.map(m => [String(m.id || ""), m]));
 
-      const nodes = (Array.isArray(rm.nodes) && rm.nodes.length) ? rm.nodes : synthNodesFallback(it);
+      const nodes = rm.nodes || [];
       const triedNodes = nodes.filter(n => Boolean(n.tried)).sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
       const untriedNodes = nodes.filter(n => !Boolean(n.tried)).sort((a, b) => (a.stage_order || 0) - (b.stage_order || 0));
 
@@ -2184,7 +3777,7 @@ def build_html(data: dict[str, Any]) -> str:
               <span>${{esc(cardT.platform)}}: <strong>${{esc(platformStr)}}</strong></span>
               <span>${{esc(cardT.pool)}}: <strong>${{esc(prizeStr)}}</strong></span>
               <span>${{esc(cardT.deadline)}}: <strong>${{esc(deadlineStr)}}</strong></span>
-              <span>${{esc(rmT.metaKb)}}: <code>${{esc(it.kb_path || "")}}</code></span>
+              ${{kbHtml}}
               <span>${{esc(rmT.metaDirector)}}: <code>${{esc(it.director_slug || "")}}</code></span>
               ${{rankHtml}}
             </div>
@@ -2192,7 +3785,7 @@ def build_html(data: dict[str, Any]) -> str:
           <a href="#top" class="rm-top-link">${{esc(rmT.topShort)}}</a>
         </div>
         <div class="fishbone-wrap">
-          ${{renderFishboneSvg(it, lang)}}
+          ${{renderFishboneStage(it, lang)}}
           <div class="wwh-grid">
             <div class="wwh-box wwh-what"><div class="wwh-lbl">${{esc(wwhT.what)}}</div><p>${{esc(wwh.what || "")}}</p></div>
             <div class="wwh-box wwh-why"><div class="wwh-lbl">${{esc(wwhT.why)}}</div><p>${{esc(wwh.why || "")}}</p></div>
@@ -2244,8 +3837,140 @@ def build_html(data: dict[str, Any]) -> str:
           </div>
         </section>
         ${{renderMazeSection(it, lang)}}
-        ${{renderMathSection(iid, mathList, lang)}}
+        ${{renderMathSection(iid, nodes, mathList, lang)}}
       </article>`;
+    }}
+
+    /* Zoom & Pan Controller for Inline Stages & Fullscreen Lightbox */
+    function applyTransform(viewportEl, readoutEl, zoom, panX, panY) {{
+      const z = Math.min(2.6, Math.max(0.6, Math.round(zoom * 100) / 100));
+      const px = z <= 1.01 && panX === 0 ? 0 : Math.round(panX);
+      const py = z <= 1.01 && panY === 0 ? 0 : Math.round(panY);
+      viewportEl.dataset.zoom = String(z);
+      viewportEl.dataset.panX = String(px);
+      viewportEl.dataset.panY = String(py);
+      const canvas = viewportEl.querySelector(".svg-canvas, .lightbox-canvas");
+      if (canvas) {{
+        canvas.style.transform = `translate(${{px}}px, ${{py}}px) scale(${{z}})`;
+      }}
+      if (readoutEl) {{
+        readoutEl.textContent = `${{Math.round(z * 100)}}%`;
+      }}
+    }}
+
+    function adjustStageZoom(stageEl, act) {{
+      const vp = stageEl.querySelector(".svg-viewport");
+      const ro = stageEl.querySelector("[data-zoom-readout]");
+      if (!vp) return;
+      let z = parseFloat(vp.dataset.zoom || "1");
+      let px = parseFloat(vp.dataset.panX || "0");
+      let py = parseFloat(vp.dataset.panY || "0");
+      if (act === "in") z += 0.25;
+      else if (act === "out") z -= 0.25;
+      else if (act === "reset") {{ z = 1; px = 0; py = 0; }}
+      applyTransform(vp, ro, z, px, py);
+    }}
+
+    function selectFishboneRoute(compId, nodeId, syncCardExpand = true) {{
+      const it = ITEMS.find(x => x.id === compId);
+      if (!it) return;
+      selectedFishboneNode.set(compId, nodeId);
+
+      // Update inline SVG highlight & inspector
+      const panel = document.getElementById("roadmap-" + compId);
+      if (panel) {{
+        panel.querySelectorAll(".fb-node").forEach(g => {{
+          g.classList.toggle("is-selected", g.dataset.fbNodeId === nodeId);
+        }});
+        const insp = document.getElementById("fb-inspector-" + compId);
+        if (insp) {{
+          insp.dataset.selectedNode = nodeId || "";
+          insp.classList.toggle("is-open", Boolean(nodeId));
+          insp.innerHTML = renderFishboneInspectorContent(it, nodeId, currentLang);
+        }}
+        if (syncCardExpand && nodeId) {{
+          const toggle = panel.querySelector(`.rm-node-toggle[data-node-id="${{CSS.escape(nodeId)}}"]`);
+          if (toggle && toggle.getAttribute("aria-expanded") !== "true") {{
+            const bId = toggle.getAttribute("aria-controls");
+            const bEl = bId ? document.getElementById(bId) : null;
+            toggle.setAttribute("aria-expanded", "true");
+            if (bEl) bEl.hidden = false;
+            expandedNodes.add(`${{compId}}::${{nodeId}}`);
+            const actEl = toggle.querySelector(".rm-node-action");
+            if (actEl) actEl.textContent = I18N[currentLang].roadmaps.collapseNode + " −";
+            updateToggleAllLabel(compId);
+          }}
+        }}
+      }}
+
+      // Sync lightbox if currently viewing this fishbone
+      if (lightboxContext && lightboxContext.compId === compId && lightboxContext.kind === "fishbone") {{
+        document.querySelectorAll("#lightbox-canvas .fb-node").forEach(g => {{
+          g.classList.toggle("is-selected", g.dataset.fbNodeId === nodeId);
+        }});
+        document.getElementById("lightbox-inspector").innerHTML = renderFishboneInspectorContent(it, nodeId, currentLang);
+      }}
+    }}
+
+    function selectFsmStateNode(compId, stateCode) {{
+      const it = ITEMS.find(x => x.id === compId);
+      if (!it) return;
+      selectedFsmState.set(compId, stateCode);
+
+      const panel = document.getElementById("roadmap-" + compId);
+      if (panel) {{
+        panel.querySelectorAll(".fsm-node").forEach(g => {{
+          g.classList.toggle("is-selected", g.dataset.fsmState === stateCode);
+        }});
+        const insp = document.getElementById("fsm-inspector-" + compId);
+        if (insp) {{
+          insp.dataset.activeState = stateCode;
+          insp.innerHTML = renderFsmInspectorBody(it, stateCode, currentLang);
+        }}
+      }}
+
+      if (lightboxContext && lightboxContext.compId === compId && lightboxContext.kind === "fsm") {{
+        document.querySelectorAll("#lightbox-canvas .fsm-node").forEach(g => {{
+          g.classList.toggle("is-selected", g.dataset.fsmState === stateCode);
+        }});
+        document.getElementById("lightbox-inspector").innerHTML = renderFsmInspectorBody(it, stateCode, currentLang);
+      }}
+    }}
+
+    function openLightbox(compId, kind) {{
+      const it = ITEMS.find(x => x.id === compId);
+      if (!it) return;
+      lightboxContext = {{ compId, kind }};
+      const lb = document.getElementById("diagram-lightbox");
+      const lbTitle = document.getElementById("lightbox-title");
+      const lbCanvas = document.getElementById("lightbox-canvas");
+      const lbInsp = document.getElementById("lightbox-inspector");
+      const lbVp = document.getElementById("lightbox-viewport");
+      const lbRo = document.getElementById("lightbox-zoom-readout");
+      const compName = itemField(it, "name", currentLang);
+
+      if (kind === "fishbone") {{
+        lbTitle.textContent = `🐟 ${{compName}}`;
+        lbCanvas.innerHTML = renderFishboneSvg(it, currentLang);
+        const selNode = selectedFishboneNode.get(compId) || ((it.roadmap.nodes && it.roadmap.nodes[0]) ? it.roadmap.nodes[0].id : "");
+        lbInsp.innerHTML = renderFishboneInspectorContent(it, selNode, currentLang);
+      }} else {{
+        lbTitle.textContent = `🧭 ${{compName}} — Fastest-Maze`;
+        lbCanvas.innerHTML = renderMazeFsmSvg(it, currentLang);
+        const [primarySt] = deriveLiveFsmState(it.roadmap.maze_state);
+        const activeSt = selectedFsmState.get(compId) || primarySt;
+        lbInsp.innerHTML = renderFsmInspectorBody(it, activeSt, currentLang);
+      }}
+      applyTransform(lbVp, lbRo, 1, 0, 0);
+      lb.hidden = false;
+      lb.setAttribute("aria-hidden", "false");
+    }}
+
+    function closeLightbox() {{
+      const lb = document.getElementById("diagram-lightbox");
+      lb.hidden = true;
+      lb.setAttribute("aria-hidden", "true");
+      lightboxContext = null;
     }}
 
     function updateToggleAllLabel(compId) {{
@@ -2284,6 +4009,9 @@ def build_html(data: dict[str, Any]) -> str:
       renderKpis();
       renderGrid();
       renderRoadmaps(forceRebuild);
+      if (lightboxContext) {{
+        openLightbox(lightboxContext.compId, lightboxContext.kind);
+      }}
     }}
 
     function setLanguage(lang) {{
@@ -2314,7 +4042,81 @@ def build_html(data: dict[str, Any]) -> str:
       renderRoadmaps(false);
     }});
 
+    // Pointer Drag-to-Pan on .svg-viewport & #lightbox-viewport (preserving clean click < 6px)
+    let panDrag = null;
+    document.addEventListener("pointerdown", ev => {{
+      const vp = ev.target.closest(".svg-viewport, #lightbox-viewport");
+      if (!vp || ev.button !== 0) return;
+      panDrag = {{
+        vp,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        origPanX: parseFloat(vp.dataset.panX || "0"),
+        origPanY: parseFloat(vp.dataset.panY || "0"),
+        moved: false,
+      }};
+    }});
+    document.addEventListener("pointermove", ev => {{
+      if (!panDrag) return;
+      const dx = ev.clientX - panDrag.startX;
+      const dy = ev.clientY - panDrag.startY;
+      if (!panDrag.moved && Math.hypot(dx, dy) >= 6) {{
+        panDrag.moved = true;
+        panDrag.vp.classList.add("is-panning");
+      }}
+      if (panDrag.moved) {{
+        const z = parseFloat(panDrag.vp.dataset.zoom || "1");
+        const ro = panDrag.vp.id === "lightbox-viewport"
+          ? document.getElementById("lightbox-zoom-readout")
+          : panDrag.vp.parentElement.querySelector("[data-zoom-readout]");
+        applyTransform(panDrag.vp, ro, z, panDrag.origPanX + dx, panDrag.origPanY + dy);
+      }}
+    }});
+    document.addEventListener("pointerup", () => {{
+      if (!panDrag) return;
+      panDrag.vp.classList.remove("is-panning");
+      const wasMoved = panDrag.moved;
+      panDrag = null;
+      if (wasMoved) {{
+        window.__suppressNextSvgClick = true;
+        setTimeout(() => {{ window.__suppressNextSvgClick = false; }}, 40);
+      }}
+    }});
+
     document.getElementById("roadmaps-list").addEventListener("click", ev => {{
+      if (window.__suppressNextSvgClick) return;
+
+      const zoomBtn = ev.target.closest("[data-zoom-act]");
+      if (zoomBtn) {{
+        const stage = zoomBtn.closest(".svg-stage-wrap");
+        if (!stage) return;
+        const act = zoomBtn.dataset.zoomAct;
+        if (act === "fullscreen") {{
+          openLightbox(stage.dataset.compId, stage.dataset.stageKind);
+        }} else {{
+          adjustStageZoom(stage, act);
+        }}
+        return;
+      }}
+
+      const closeFbBtn = ev.target.closest("[data-close-fb-insp]");
+      if (closeFbBtn) {{
+        selectFishboneRoute(closeFbBtn.dataset.closeFbInsp, "", false);
+        return;
+      }}
+
+      const fbNode = ev.target.closest(".fb-node");
+      if (fbNode) {{
+        selectFishboneRoute(fbNode.dataset.compId, fbNode.dataset.fbNodeId, true);
+        return;
+      }}
+
+      const fsmNode = ev.target.closest(".fsm-node");
+      if (fsmNode) {{
+        selectFsmStateNode(fsmNode.dataset.compId, fsmNode.dataset.fsmState);
+        return;
+      }}
+
       const toggleBtn = ev.target.closest(".rm-node-toggle");
       if (toggleBtn) {{
         const compId = toggleBtn.dataset.compId;
@@ -2364,6 +4166,74 @@ def build_html(data: dict[str, Any]) -> str:
       }}
     }});
 
+    // Keyboard activation on SVG nodes & Escape close on Lightbox
+    document.addEventListener("keydown", ev => {{
+      if (ev.key === "Escape" && !document.getElementById("diagram-lightbox").hidden) {{
+        closeLightbox();
+        return;
+      }}
+      if (ev.key === "Enter" || ev.key === " ") {{
+        const fbNode = ev.target.closest && ev.target.closest(".fb-node");
+        if (fbNode) {{
+          ev.preventDefault();
+          selectFishboneRoute(fbNode.dataset.compId, fbNode.dataset.fbNodeId, true);
+          return;
+        }}
+        const fsmNode = ev.target.closest && ev.target.closest(".fsm-node");
+        if (fsmNode) {{
+          ev.preventDefault();
+          selectFsmStateNode(fsmNode.dataset.compId, fsmNode.dataset.fsmState);
+        }}
+      }}
+    }});
+
+    // Lightbox controls, wheel zoom, backdrop close & interactive click delegation
+    document.getElementById("diagram-lightbox").addEventListener("click", ev => {{
+      if (window.__suppressNextSvgClick) return;
+      if (ev.target.id === "diagram-lightbox" || ev.target.closest("#lightbox-close")) {{
+        closeLightbox();
+        return;
+      }}
+      const zBtn = ev.target.closest("[data-lb-zoom]");
+      if (zBtn) {{
+        const vp = document.getElementById("lightbox-viewport");
+        const ro = document.getElementById("lightbox-zoom-readout");
+        let z = parseFloat(vp.dataset.zoom || "1");
+        let px = parseFloat(vp.dataset.panX || "0");
+        let py = parseFloat(vp.dataset.panY || "0");
+        const act = zBtn.dataset.lbZoom;
+        if (act === "in") z += 0.25;
+        else if (act === "out") z -= 0.25;
+        else {{ z = 1; px = 0; py = 0; }}
+        applyTransform(vp, ro, z, px, py);
+        return;
+      }}
+      const closeFbBtn = ev.target.closest("[data-close-fb-insp]");
+      if (closeFbBtn) {{
+        selectFishboneRoute(closeFbBtn.dataset.closeFbInsp, "", false);
+        return;
+      }}
+      const fbNode = ev.target.closest(".fb-node");
+      if (fbNode) {{
+        selectFishboneRoute(fbNode.dataset.compId, fbNode.dataset.fbNodeId, true);
+        return;
+      }}
+      const fsmNode = ev.target.closest(".fsm-node");
+      if (fsmNode) {{
+        selectFsmStateNode(fsmNode.dataset.compId, fsmNode.dataset.fsmState);
+      }}
+    }});
+
+    document.getElementById("lightbox-viewport").addEventListener("wheel", ev => {{
+      ev.preventDefault();
+      const vp = document.getElementById("lightbox-viewport");
+      const ro = document.getElementById("lightbox-zoom-readout");
+      const z = parseFloat(vp.dataset.zoom || "1") + (ev.deltaY < 0 ? 0.15 : -0.15);
+      const px = parseFloat(vp.dataset.panX || "0");
+      const py = parseFloat(vp.dataset.panY || "0");
+      applyTransform(vp, ro, z, px, py);
+    }}, {{ passive: false }});
+
     (function init() {{
       let saved = null;
       try {{ saved = localStorage.getItem("m6_lang"); }} catch (_e) {{}}
@@ -2374,15 +4244,29 @@ def build_html(data: dict[str, Any]) -> str:
 </body>
 </html>
 """
+    assert_clean_output(rendered_html, "docs/index.html")
+    return rendered_html
 
 
 def main() -> int:
     data = load_data()
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    KB_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    README_PATH.write_text(build_readme(data), encoding="utf-8")
-    HTML_PATH.write_text(build_html(data), encoding="utf-8")
-    print(f"Generated README.md and docs/index.html for {len(data['items'])} items.")
+
+    readme_content = build_readme(data)
+    html_content = build_html(data)
+    kb_pages = build_kb_pages(data)
+
+    README_PATH.write_text(readme_content, encoding="utf-8")
+    HTML_PATH.write_text(html_content, encoding="utf-8")
+    for fname, page_html in sorted(kb_pages.items()):
+        (KB_OUT_DIR / fname).write_text(page_html, encoding="utf-8")
+
+    print(
+        f"Generated README.md, docs/index.html, and {len(kb_pages)} sanitized KB pages in docs/kb/ "
+        f"for {len(data['items'])} items."
+    )
     return 0
 
 

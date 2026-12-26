@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>IEEE IES 生成式 AI 挑战赛 2027 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-ies-genai-2027">← 返回该赛题路线图看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fieee-ies-genai-2027">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>IEEE IES 生成式 AI 挑战赛 2027</h1>
+      <div class="kb-sub">Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>竞赛 ID:</strong> ieee-ies-genai-2027</span><span class="kb-chip"><strong>知识库 Slug:</strong> ieee-ies-genai-2027</span><span class="kb-chip"><strong>平台:</strong> IEEE IES</span><span class="kb-chip"><strong>奖金池:</strong> $9,000 + IRAI 2027 论文发表</span><span class="kb-chip"><strong>迷宫节点:</strong> R1_SHORTLIST_REVIEW_PENDING</span><span class="kb-chip"><strong>主力分支:</strong> P_CLOSED_LOOP_DRC_SURROGATE_GENAI</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26T14:10:00+08:00</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>IEEE IES Generative AI Challenge 2027（\$9,000 + IRAI 2027）</h1>
+<ul><li>链接：<a href="https://ai.ieee-ies.org/" target="_blank" rel="noopener">IEEE IES 官网</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED_IN_REVIEW</code>（20%，单人队伍与 200 词 Proposal 已提交等待 <code>2027-01</code> 初筛入围通知，本地沙盒验证加速 <code>118.1×–7,398.3×</code>）。</li></ul>
+<div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-01</code> 获选入围后推进至 3–6 页初稿与 6 页 IEEE 双栏 IRAI 2027 正文，发表面向工业硬件与嵌入式设计的“验证引导生成式 AI”方法并竞逐 <code>\$9,000</code> 奖金。<br />- <strong>Why</strong>：纯神经代理或开环 GenAI 会在硬设计规则（DRC）边界附近产生物理不可行幻觉；将 GenAI 耦合进确定性闭环 DRC + 物理验证器才能建立 IEEE 同行评审认可的科学有效性。<br />- <strong>How</strong>：以可复现闭环 DRC + 物理代理基准实验支撑 6 页 IEEE 双栏对比消融（<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>）；若入围审稿反馈质疑神经代理跨领域方差，立即收束为纯确定性形式化 DRC 守卫 RAG/Agent 验证协议（<code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code>）。</div></div>
+<h2>1. 赛制要求与允许语言/工具</h2>
+<ul><li><strong>赛制与里程碑</strong>：</li><li>三阶段里程碑：200 词 Proposal（报名 <code>2026-12-31</code>）→ <code>3–6</code> 页 Draft → <code>6</code> 页 IEEE 双栏终稿（IRAI 2027 通道）。</li><li>强制要求透明的 GenAI/AI 使用声明与可复现结果基准。</li><li>评审权重：技术深度与原创性、结果有效性、合规与 AI 披露、IEEE 同行评议质量。</li><li><strong>允许语言/工具</strong>：<code>Python + C++17</code> 闭环 DRC/物理验证套件、IEEE LaTeX 双栏模板、确定性代理误差上界与 DRC 可行性校验器。</li><li><strong>硬限制与禁用项</strong>：</li><li>终稿严格不超过 <code>6 页</code> IEEE 双栏；零专有硬件 IP 暴露（仅使用可公开复现基准）。</li><li>严禁未披露的 AI 生成结论或不可复现的私有指标；严禁跳过 <code class="kb-math-inline">g_{\text{DRC}}(x) \ge 0</code> 硬校验直接采信生成输出。</li></ul>
+<h2>2. 题目物理/业务含义与考察内容</h2>
+<ul><li><strong>物理/业务含义</strong>：工业嵌入式与硬件协同设计中的闭环验证引导生成式 AI——让生成式模型在硬物理定律与几何/电气设计规则（DRC）反例反馈驱动下迭代生成合法设计。</li><li><strong>核心考察内容</strong>：</li><li><strong>生成式提案与确定性 DRC/物理可行域硬门禁的耦合机制</strong>；</li><li><strong>神经代理近似误差 <code class="kb-math-inline">|\hat{f}(x) - f_{\text{exact}}(x)|</code> 相对于真实仿真的不确定性边界控制</strong>；</li><li><strong>消融实验严谨性与合规 AI 披露透明度</strong>。</li></ul>
+<h2>3. 前沿方法、显式公式与理论极限</h2>
+<ul><li><strong>物理约束生成可行域与代理误差上界</strong>： $$\min_{x}\ \hat{f}(x)\quad \text{s.t.}\quad g_{\text{DRC}}(x) \ge 0,\quad |\hat{f}(x) - f_{\text{exact}}(x)| \le \varepsilon_{\text{surr}}$$</li><li>理论极限：近激活 DRC 约束边界的候选采纳率受限于代理函数的 Lipschitz 近似误差 <code class="kb-math-inline">\varepsilon_{\text{surr}}</code>。</li><li><strong>验证引导的“规格→反例”闭环反馈循环（沙盒 <code>118.1×–7,398.3×</code> 加速）</strong>： $$x_{k+1} = \text{GenAI}\big(x_k,\, \text{DRC\_counterexample}(x_k)\big)$$</li><li>理论极限：当反例能够精确定位违约约束子集时，迭代在凸/分段线性 DRC 流形上单调收敛。</li><li><strong>纯形式化 DRC 守卫 RAG 与 Agent 验证协议（Fallback）</strong>： $$\text{PassRate} = P\big(g_{\text{DRC}}(x_{\text{final}}) \ge 0 \mid \text{counterexample\_loop}\big)$$</li><li>理论极限：将神经模型彻底限制为候选修补提议器，所有通过/失败均由 <code>100%</code> 确定性规则裁决，消除代理漂移争议。</li></ul>
+<h2>4. 下一轮假设 A 及依据</h2>
+<ul><li><strong>Hypothesis A（<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>）</strong>：围绕“开环 GenAI vs 闭环 DRC + 不确定性门控物理代理验证”搭建可复现嵌入式设计基准消融实验，撰写入围 6 页 IEEE 双栏论文。</li><li><strong>依据</strong>：同时交出 <code>100%</code> 零 DRC 违约输出与本地验证的 <code>118.1×–7,398.3×</code> 加速比，直接切中 IEEE IES 对科学有效性与工程可扩展性的双重要求。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：入围后所有终稿候选设计 <code>100%</code> 满足 <code class="kb-math-inline">g_{\text{DRC}}(x) \ge 0</code> 且所有图表数值由可公开脚本一键复现。</li><li><code>Kill</code>：入围评委质疑神经代理在跨任务上的泛化误差方差。</li></ul>
+<h2>5. 假设 A 失败回退方案及依据</h2>
+<ul><li><strong>Fallback Plan（<code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code>）</strong>：若初筛反馈要求更严苛的确定性消融或质疑代理精度，将论文范围收敛至纯精确规则/DRC 守卫 Agent 验证与反例自动修复协议。</li><li><strong>依据</strong>：剔除近似神经代理的判决权重后，每一组实验指标均具备 <code>100%</code> 确定性可审计性，极易通过 IEEE 同行评议。</li></ul>
+<h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td>提案基准检查 (<code>2026-12-26</code>)</td><td>神经代理预测 <code>0</code> 违约候选可行</td><td>约束边界微扰在精确 DRC/物理检查下失效（$</td><td>\hat{f} - f</td><td>&gt; \varepsilon_{\text{surr}}$）</td><td>无硬门禁时假可行率 <code>3%–12%</code></td><td>神经代理平滑化模糊了阶跃跳变的硬设计规则阈值</td><td>在搜索内环强制施加 <code class="kb-math-inline">g_{\text{DRC}}(x) \ge 0</code> 硬过滤器与不确定性阈值回退，高不确定性边界候选直连精确仿真器</td></tr></tbody></table></div>
+<h2>7. Fastest-Maze 状态与分支指针</h2>
+<ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: false</code>, <code>direction: higher</code>）</li><li><strong>Current Node</strong>：<code>R1_SHORTLIST_REVIEW_PENDING</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code></li><li><strong>Pruned Dead Ends</strong>：<code>OPEN_LOOP_GENAI_NO_DRC</code>, <code>PROPRIETARY_UNREPRODUCIBLE_BENCH</code></li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
+<h2>问题拆解与可行性预研摘要（同步自 Status Map）</h2>
+<ul><li><strong>WHAT（具体问题）</strong>：围绕「验证引导的工业嵌入式生成式 AI」冲击 2027 年 1 月 IEEE IES 入围评审，随后完成 6 页双栏 IRAI 2027 学术论文与 100% 公开可复现实验基准。</li><li><strong>WHY（核心瓶颈）</strong>：纯生成式 AI 与平滑神经代理在硬性设计规则（DRC/物理守恒）边界存在 3%–12% 假可行幻觉，造出来直接报废；同时 IEEE 同行评议严禁引用审稿人无法重跑的私有芯片基准。</li><li><strong>HOW（破局机制）</strong>：在完全公开隔离的基准上搭建「物理代理粗筛 + 贴近边界切换精确 DRC 反例修复」闭环（沙盒实测加速 118.1×–7,398.3×、100% 零违规）；若入围评委质疑神经代理跨领域泛化，则切纯精确规则护栏 RAG + 反例修复协议。</li></ul>
+<h3>各路线可行性预研与结论一览</h3>
+<ul><li><code>OPEN_LOOP_GENAI_NO_DRC</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 边界3-12%假可行违规）：预研基线审计实测：不接精确 DRC 校验时，生成式模型与平滑代理在边界处违规率达 3%–12%，达不到工业设计零违规底线。</li><li><code>PROPRIETARY_UNREPRODUCIBLE_BENCH</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 不可复现+触碰IP红线）：预研核对 IEEE IES 征稿规则与公司 IP 红线：审稿人无法复现的数据会被直接拒稿且严禁泄露专有设计文件，彻底阻断。</li><li><code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>（<strong>ACTIVE</strong> · 可行性 <code>FEASIBLE</code> · 主力备战：已交提案待入围）：预研已在公开沙盒实测通过：不确定性门控代理实现 118.1×–7,398.3× 加速且最终闭环输出 100% 满足 g_DRC &gt;= 0，200 词提案已成功提交。</li><li><code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code>（<strong>OPEN</strong> · 可行性 <code>FEASIBLE</code> · 预研可行，零近似误差备选）：预研证实纯规范 RAG + 确定性 DRC 反例修复完全不依赖代理误差假设，可直接复用公开基准并消除审稿争议。</li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
+    </article>
+  </main>
+</body>
+</html>

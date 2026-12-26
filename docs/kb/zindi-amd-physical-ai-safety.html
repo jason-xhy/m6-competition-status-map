@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Zindi / AMD — 全球物理 AI 行为安全挑战赛 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmap-zindi-amd-physical-ai-safety">← 返回该赛题路线图看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fzindi-amd-physical-ai-safety">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Zindi / AMD — 全球物理 AI 行为安全挑战赛</h1>
+      <div class="kb-sub">Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>竞赛 ID:</strong> zindi-amd-physical-ai-safety</span><span class="kb-chip"><strong>知识库 Slug:</strong> zindi-amd-physical-ai-safety</span><span class="kb-chip"><strong>平台:</strong> Zindi / AMD</span><span class="kb-chip"><strong>奖金池:</strong> $10,000</span><span class="kb-chip"><strong>迷宫节点:</strong> R0_SAFETY_RISK_BOOTSTRAP</span><span class="kb-chip"><strong>主力分支:</strong> P_RGBD_SPATIOTEMPORAL_KINEMATIC_STACK</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26T14:10:00+08:00</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>Zindi / AMD — Global Physical AI Behavioral Safety Challenge（\$10,000）</h1>
+<ul><li>链接：<a href="https://zindi.world/competitions/amd-global-physical-ai-safety-challenge" target="_blank" rel="noopener">Zindi 赛页</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED</code>（10%，<code>0 subs / 339 active</code>；Phase 1 截止 <code>2027-02-15</code>，Top 40 晋级 Phase 2 闭环仿真）。</li></ul>
+<div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 Phase 1（<code>2027-02-15</code>）为 <code>2,160</code> 个 RGB-D 场景片段预测 9 个校准安全风险概率（<code>1s/2s/3s × continue/slow 35%/stop</code>），冲刺 Top 40 晋级 Phase 2 闭环仿真。<br />- <strong>Why</strong>：评分同时考察判别精度与概率校准度，纯视觉分类器在 30% 公榜 / 70% 私榜跨场景划分下易发生过拟合与概率漂移。<br />- <strong>How</strong>：融合时空 RGB-D 骨干与物理制动时间-碰撞（TTC）运动学特征进入 <code>GroupKFold</code> GBDT 栈并施以跨视野单调保序校准；若视频骨干过拟合 30% 公榜或受 ROCm 环境制约，回退至纯深度投影 + 光流生存模型。</div></div>
+<h2>1. 赛制要求与允许语言/工具</h2>
+<ul><li><strong>赛制与配额</strong>：</li><li>Phase 1（<code>2026-11-09</code>..<code>2027-02-14</code>，截止 <code>2027-02-15</code> GMT+8）：提交 <code>2,160 IDs × 9</code> 风险概率 CSV（30% 公榜 / 70% 私榜），前 40 名晋级 Phase 2 闭环仿真赛。</li><li>配额上限：<code>10 次/日</code>，全程总计 <code>200</code> 次提交。</li><li><strong>强制合规资格</strong>：须加入 AMD AI Developer Program（含 <code>\$100</code> Instinct GPU 云额度机会）、完成 AMD ROCm Associate 认证并证明使用了 AMD 硬件/软件栈。</li><li><strong>允许语言/工具</strong>：<code>PyTorch / ROCm</code>（AMD Instinct GPU 云算力）、OpenCV / 深度投影运动学、LightGBM / CatBoost / XGBoost、<code>scikit-learn</code> 等渗（isotonic）与温度缩放校准器。</li><li><strong>硬限制与禁用项</strong>：</li><li>全部 9 列风险预测必须严格落在 <code class="kb-math-inline">[0, 1]</code> 且满足跨场景无帧泄漏划分。</li><li>严禁对同一视频片段的相邻帧做随机 K-Fold 划分；严禁遗漏 AMD ROCm 认证与软硬件合规证明。</li></ul>
+<h2>2. 题目物理/业务含义与考察内容</h2>
+<ul><li><strong>物理/业务含义</strong>：面向物理 AI / 自动驾驶与移动机器人的反事实行为安全风险预测——在给定三种候选自车动作（维持速度 <code>continue</code>、减速 35% <code>slow</code>、急停 <code>stop</code>）条件下，预测未来 <code>1s</code>、<code>2s</code>、<code>3s</code> 内发生碰撞或安全越界的条件概率。</li><li><strong>核心考察内容</strong>：</li><li><strong>三维深度障碍物轨迹与物理制动距离约束</strong>；</li><li><strong>动作-时间双维度单调一致性</strong>（常规制动下 <code>stop &lt;= slow &lt;= continue</code> 且 <code>p(1s) &lt;= p(2s) &lt;= p(3s)</code>）；</li><li><strong>未见物理环境（30% -&gt; 70% 划分）下的严格概率校准度</strong>。</li></ul>
+<h2>3. 前沿方法、显式公式与理论极限</h2>
+<ul><li><strong>动作-视野单调严格评分目标（Proper Scoring Rule）</strong>： $$\mathcal{L} = \sum_{h \in \{1,2,3\}}\sum_{a \in \{\text{cont, slow, stop}\}} \text{Brier/LogLoss}(y_{h,a}, p_{h,a}),\quad \text{s.t.}\ p_{1,a} \le p_{2,a} \le p_{3,a}$$</li><li>理论极限：任意严格评分规则的不可约下界受限于随机遮挡与他车意图熵 <code class="kb-math-inline">H(Y \mid X_{\le t})</code>。</li><li><strong>刚体制动与碰撞时间（TTC）物理特征</strong>： $$\text{TTC} = \frac{d_{\text{rel}}}{\max(v_{\text{rel}}, \varepsilon)},\qquad d_{\text{stop}}(a) = v_0 \tau_{\text{react}} + \frac{v_0^2}{2 \mu g \cdot \text{decel}(a)}$$</li><li>理论极限：在匀减速刚体假设下精确刻画硬碰撞边界，残差部分反映非刚体或被遮挡智能体的变向机动。</li><li><strong>纯深度投影 + 光流生存基线（Fallback）</strong>： $$P(\text{collision} \le t \mid a) = \sigma\big(w_a^\top \phi_{\text{TTC}}(\text{depth}, \text{flow}, t) + b_{t,a}\big)$$</li><li>理论极限：对表面纹理与光照域偏移不敏感，跨 30%/70% 场景方差极低。</li></ul>
+<h2>4. 下一轮假设 A 及依据</h2>
+<ul><li><strong>Hypothesis A（<code>P_RGBD_SPATIOTEMPORAL_KINEMATIC_STACK</code>）</strong>：在 AMD ROCm 上训练轻量时空 RGB-D 编码器提取视觉意图特征，与 3D 深度运动学 TTC/制动裕度特征共同送入按片段/场景分组的 <code>GroupKFold</code> GBDT 栈，并施加嵌套等渗单调校准。</li><li><strong>依据</strong>：视觉线索捕捉遮挡行人/转向意图，物理 TTC 特征锚定硬动力学边界，嵌套折外校准消除 30%/70% 场景切换时的对数几率过自信。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：<code>GroupKFold</code> OOF 校准误差 <code>ECE &lt; 0.025</code> 且 9 目标零跨视野单调反转后执行首次 Zindi 上传。</li><li><code>Kill</code>：视频骨干出现明显过拟合（train–val 差距 <code>&gt; 0.08</code>）或超出 ROCm 运行预算。</li></ul>
+<h2>5. 假设 A 失败回退方案及依据</h2>
+<ul><li><strong>Fallback Plan（<code>P_KINEMATIC_DEPTH_OPTICAL_FLOW_SURVIVAL</code>）</strong>：若时空 RGB-D 视频骨干在 30% 公榜过拟合或 ROCm 训练受阻，退回纯深度投影 + 光流散度运动学特征 + 多输出 LightGBM/CatBoost 生存校准模型。</li><li><strong>依据</strong>：深度运动学特征天然剥离 RGB 纹理噪声，在任意 ROCm 节点数分钟内即可收敛并稳健泛化至 70% 私榜新场景。</li></ul>
+<h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td><code>R0</code> 划分设计审计 (<code>2026-12-26</code>)</td><td>帧级随机划分假设样本独立同分布</td><td><code>30%/70%</code> 隔离未见场景引发概率校准严重漂移</td><td>未分组时校准误差可达 <code>-0.05..-0.12</code></td><td>同一场景相邻帧背景与轨迹高度相关导致随机 CV 泄漏</td><td>强制按片段/场景实施 <code>GroupKFold</code> 并以嵌套折外校准损失作为唯一调参标准</td></tr></tbody></table></div>
+<h2>7. Fastest-Maze 状态与分支指针</h2>
+<ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: false</code>, <code>direction: higher</code>）</li><li><strong>Current Node</strong>：<code>R0_SAFETY_RISK_BOOTSTRAP</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_RGBD_SPATIOTEMPORAL_KINEMATIC_STACK</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_KINEMATIC_DEPTH_OPTICAL_FLOW_SURVIVAL</code></li><li><strong>Pruned Dead Ends</strong>：<code>RANDOM_FRAME_KFOLD_LEAK</code>, <code>UNSCALED_RAW_LOGIT_SUBMISSION</code></li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
+<h2>问题拆解与可行性预研摘要（同步自 Status Map）</h2>
+<ul><li><strong>WHAT（具体问题）</strong>：给定 2,160 段驾驶/物理场景 RGB-D 视频片段，预测未来 1/2/3 秒在「继续行驶、减速 35%、紧急停车」三种动作下的 9 项校准碰撞风险概率，冲进第一阶段前 40 名晋级闭环仿真决赛。</li><li><strong>WHY（核心瓶颈）</strong>：核心难点有二：① 评测看概率校准而非粗暴 0/1 分类，未校准网络在 70% 未见新场景上喊出 99.9% 却错一次就会被对数损失重罚；② 纯视频网络抓不准真实物理距离与速度，而纯物理公式看不懂行人回头等意图线索。</li><li><strong>HOW（破局机制）</strong>：强制按视频片段做 GroupKFold 彻底防相邻帧泄漏 → 在 AMD ROCm 上融合轻量时空 RGB-D 视觉编码器与 3D 深度碰撞时间（TTC）物理特征，叠加折外温度缩放与跨 1/2/3 秒单调校准；若视频主干过拟合则切低方差纯深度/光流生存模型。</li></ul>
+<h3>各路线可行性预研与结论一览</h3>
+<ul><li><code>RANDOM_FRAME_KFOLD_LEAK</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 相邻帧泄题，CV虚高0.05-0.12）：预研切分审计证实：视频相邻帧高度自相关，随机帧切分会把同一路口的前后帧同时放进训练与验证集，违背 70% 未见私榜规则。</li><li><code>UNSCALED_RAW_LOGIT_SUBMISSION</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 过度自信爆扣分+时域倒挂）：预研校准分析证实：深度网络裸 softmax 普遍存在 ECE 过高与跨时域单调违例，直接提交在概率评分下毫无竞争力。</li><li><code>P_RGBD_SPATIOTEMPORAL_KINEMATIC_STACK</code>（<strong>ACTIVE</strong> · 可行性 <code>FEASIBLE</code> · 主力推进：视觉+物理双锚点）：预研确认 AMD ROCm 环境合规、Zindi 提交通道畅通、且视觉意图与刚体 TTC 物理特征天然互补。</li><li><code>P_KINEMATIC_DEPTH_OPTICAL_FLOW_SURVIVAL</code>（<strong>OPEN</strong> · 可行性 <code>FEASIBLE</code> · 预研可行，低方差物理备选）：预研证实纯深度聚类 + 光流散度 GBDT 数分钟即可跑通，对光照/天气/贴图变化高度免疫，适合作为防过拟合保底方案。</li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
+    </article>
+  </main>
+</body>
+</html>

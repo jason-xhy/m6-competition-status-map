@@ -723,3 +723,51 @@ def test_sync_against_all_12_live_director_competitions(tmp_path: pathlib.Path) 
     for forbidden in ("/Users/", "@gmail.com", "176", "186"):
         assert forbidden not in raw
     assert IP_FILENAME_RE.findall(raw) == []
+
+
+def test_sync_feasibility_status_notes_and_fail_closed_validation(tmp_path: pathlib.Path) -> None:
+    comp_file, dir_root, _ = _setup_temp_env(
+        tmp_path,
+        target_comp_id="frontieror-challenge",
+        maze_state_overrides={
+            "edges": [
+                {
+                    "edge_id": "EDGE_ACTIVE",
+                    "feasibility_notes_i18n": {
+                        "zh": "自定义中文可行性结论",
+                        "en": "Custom EN feasibility note",
+                    },
+                }
+            ]
+        },
+    )
+
+    maze_payload = _base_maze()
+    maze_payload["edges"]["EDGE_ACTIVE"]["feasibility_status"] = "FEASIBLE"
+    maze_payload["edges"]["EDGE_ACTIVE"]["feasibility_notes"] = "Verified via /Users/alice/bench/log.txt"
+    maze_payload["edges"]["EDGE_OPEN"]["feasibility_status"] = "UNVERIFIED"
+    maze_payload["edges"]["EDGE_OPEN"]["feasibility_notes"] = ""
+    _write_director_fixture(dir_root, "frontieror", maze_payload)
+
+    res = _run_sync(comp_file, dir_root)
+    assert res.returncode == 0, res.stderr
+    synced_edges = {
+        e["edge_id"]: e
+        for e in _get_item(comp_file, "frontieror-challenge")["roadmap"]["maze_state"]["edges"]
+    }
+    assert synced_edges["EDGE_ACTIVE"]["feasibility_status"] == "FEASIBLE"
+    assert "/Users/" not in synced_edges["EDGE_ACTIVE"]["feasibility_notes"]
+    assert synced_edges["EDGE_ACTIVE"]["feasibility_notes_i18n"] == {
+        "zh": "自定义中文可行性结论",
+        "en": "Custom EN feasibility note",
+    }
+    assert synced_edges["EDGE_OPEN"]["feasibility_status"] == "UNVERIFIED"
+    assert synced_edges["EDGE_OPEN"]["feasibility_notes_i18n"]["zh"] == "待完成选路前可行性预研。"
+
+    # Invalid feasibility_status must fail closed without corrupting competitions.json
+    before = comp_file.read_text(encoding="utf-8")
+    maze_payload["edges"]["EDGE_OPEN"]["feasibility_status"] = "BOGUS_STATUS"
+    _write_director_fixture(dir_root, "frontieror", maze_payload)
+    bad = _run_sync(comp_file, dir_root)
+    assert bad.returncode != 0
+    assert comp_file.read_text(encoding="utf-8") == before

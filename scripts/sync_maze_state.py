@@ -33,6 +33,7 @@ VALID_EDGE_STATUSES = {
     "BACKTRACKED",
     "PRUNED_DEAD_END",
 }
+VALID_FEASIBILITY_STATUSES = {"UNVERIFIED", "FEASIBLE", "INFEASIBLE"}
 
 FORBIDDEN_SUBSTRINGS = ("/Users/", "@gmail.com", "176", "186")
 IP_FILENAME_RE = re.compile(r"\b[\w-]+\.(?:v|sv|vhd|gbr|epro|bit)\b")
@@ -350,12 +351,25 @@ def sync_single_maze(
         desc = str(raw_edge.get("description") or "")
         go_gate = str(raw_edge.get("go_gate") or "")
         kill_gate = str(raw_edge.get("kill_gate") or "")
+        raw_feas = raw_edge.get("feasibility_status")
+        if raw_feas is None:
+            feas_status = "INFEASIBLE" if status == "PRUNED_DEAD_END" else ("FEASIBLE" if status in {"ACTIVE", "VERIFIED_ADVANCE"} else "UNVERIFIED")
+        else:
+            feas_status = str(raw_feas).upper()
+        if feas_status not in VALID_FEASIBILITY_STATUSES:
+            raise ValueError(f"Invalid feasibility_status {feas_status!r} for edge {eid!r} in {slug!r}")
+        feas_notes = str(raw_edge.get("feasibility_notes") or "")
         prev_e = existing_edges_by_id.get(eid, {})
 
         desc_i18n = _pick_i18n(
             prev_e.get("description_i18n"),
             f"{desc}" if desc else f"分支 {eid}",
             desc or eid,
+        )
+        feas_notes_i18n = _pick_i18n(
+            prev_e.get("feasibility_notes_i18n"),
+            f"可行性预研：{feas_notes}" if feas_notes else "待完成选路前可行性预研。",
+            feas_notes or "Pending pre-selection feasibility study.",
         )
         go_i18n = _pick_i18n(
             prev_e.get("go_gate_i18n"),
@@ -380,6 +394,9 @@ def sync_single_maze(
                 "description": desc,
                 "description_i18n": desc_i18n,
                 "status": status,
+                "feasibility_status": feas_status,
+                "feasibility_notes": feas_notes,
+                "feasibility_notes_i18n": feas_notes_i18n,
                 "expected_gain": _sanitize_float(metrics["expected_gain"]),
                 "estimated_cost": _sanitize_float(metrics["estimated_cost"]),
                 "risk_penalty": _sanitize_float(metrics["risk_penalty"]),

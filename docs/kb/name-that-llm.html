@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Kaggle — 识别大模型归属 (Name That LLM) — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmap-kaggle-name-that-llm">← 返回该赛题路线图看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fname-that-llm">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Kaggle — 识别大模型归属 (Name That LLM)</h1>
+      <div class="kb-sub">Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>竞赛 ID:</strong> kaggle-name-that-llm</span><span class="kb-chip"><strong>知识库 Slug:</strong> name-that-llm</span><span class="kb-chip"><strong>平台:</strong> Kaggle</span><span class="kb-chip"><strong>奖金池:</strong> $50,000</span><span class="kb-chip"><strong>迷宫节点:</strong> R19_BICLUSTER_STACK</span><span class="kb-chip"><strong>主力分支:</strong> P_BICLUSTER_MULTI_READER_STACK</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26T14:10:00+08:00</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>Kaggle — Name That LLM（\$50,000）</h1>
+<ul><li>链接：<a href="https://www.kaggle.com/competitions/name-that-llm" target="_blank" rel="noopener">Kaggle 赛页</a> | 解法复盘：<span class="kb-wikilink-ref">sol-name-that-llm</span> | Playbook：<span class="kb-wikilink-ref">llm_authorship</span> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span></li><li>本地工作区：<code>[local-path]</code></li><li>实时榜单（<code>2026-12-26</code> Kaggle Bearer API 实查）：</li><li><strong>Live #1</strong>：<code>Xiaoh = 0.862</code>（总参赛队 <code>11,557</code>）</li><li><strong>我方在线最佳</strong>：<code>#60094733 = 0.407</code>（<strong><code>#9,011 / 11,557</code></strong>，本地 5-Fold <code>StratifiedGroupKFold</code> OOF BA <code>0.4508</code>，gap <code>-0.455</code>）</li><li><strong>我方本地未提交 SOTA v1 &amp; Toy Probe 储备</strong>：锁定 SOTA v1 <code>MEAN_4L = 0.77463</code>（<code>A_18_even = 0.80434</code>, <code>D_1_dir1 = 0.76289</code>）；叠加诚实 5 折 <code>e11b</code>（<code>X257 + PB115 + Kimi-4ref LLR + FabGLM 3-way</code>）实测跃升至 <strong><code>MEAN_4L = 0.78861</code>（<code>+139.8 bps</code>）</strong> / <strong><code>Singleton = 0.78248</code>（<code>+211.2 bps</code>）</strong>。</li><li><strong>Round 1 双引擎独立 Deep Research + 零历史交叉验证定案（<code>2026-12-26</code> 全部完稿归档）</strong>：</li><li><a href="https://drive.google.com/drive/folders/1j7eYcRkm6hIw0DbotjWw5BdjbM49jP6e" target="_blank" rel="noopener">Drive 赛事目录</a></li><li><strong>AWS Quick DR R1（386.3 KB / 33 引用）</strong>：<a href="https://drive.google.com/file/d/1QMOiNzGYR5lzGQ9-gCxRtjUqMyJsNtBc/view" target="_blank" rel="noopener">Google Drive</a> | 本地 <code>work/NameThatLLM_DR_R1_AWSQuick_20261226.md</code></li><li><strong>Gemini Web DR R1（55.1 KB / 120 引用）</strong>：<a href="https://drive.google.com/file/d/1n9FwVpTzDs946870ngBklRY2yLKfOtJa/view" target="_blank" rel="noopener">Google Drive</a> | 本地 <code>work/NameThatLLM_DR_R1_Gemini_20261226.md</code></li><li><strong>Independent Cross-Verification R1（33.4 KB 定案）</strong>：<a href="https://drive.google.com/file/d/1fviJMTwasTRLTcev9NSMelOYXSxmvQVw/view" target="_blank" rel="noopener">Google Drive</a> | 本地 <code>work/NameThatLLM_DR_R1_CrossVerification_20261226.md</code></li><li><strong>定案主攻路线（Exp 1–5）</strong>：① 修复 <code>benchmark_4layouts_v2.py</code> 跨子集预聚类泄漏/Gemini <code>—</code> <code>-7.0</code> 软惩罚/统一 <code>canonical_folds_2699.npy</code> + C++17 <code>libntl_forensics.so</code> 多代理逐 Token 解析曲率/DFT/7-Tokenizer BPE 指纹与成对路由；② 边偏置 Set Transformer（SetNorm）+ KL-UOT 后处理；③ Modal A100 5-Fold 4 家族 Packed Bi-Cluster 阅读器（<code>Qwen3-14B</code>, <code>Mistral-24B</code>, <code>Phi-4-14B</code>, 层裁剪 <code>Gemma-4-27B/31B</code>）+ Cavity 留一残差头 + 2-pass 乱序 TTA；④ 去污外部语料分片生死门 + Balanced HCL &amp; 同门边距专家头；⑤ 激活全 18 类 <code>ClassLM (MAX_LEN=1024, p_full)</code> 与漏挂的 <code>ATLAS</code> Gemini 队列，经零配额 <code>FAST_COMMIT</code> T4 探针（避开 Triton 3.3 Turing MMA 退化与 Marlin/bf16 禁区）与 <code>cforge gate</code> 冲破 <code>#1 = 0.862</code> 并锁定 <code>&gt;= 0.870</code> 本地缓冲。</li><li><strong>2026-12-26 Grill 纠偏说明</strong>：该赛于 <code>2026-12-19</code> 提交 <code>#60094733</code> 后因未注册进 <code>Compete-Forge/00-Home.md</code> 与 <code>dual_track_obligations_ledger.json</code> 导致停摆 7 天；现已补齐唯一事实源、完成 Phase-0 签字（<code>81bb6178</code>）与 R1 双引擎独立 DR + 独立零历史交叉验证定案，并派生云端 GPU 执行会话进入 Step 3 实盘冲顶。</li></ul>
+<h2>Structured What/Why/How Roadmap &amp; Fastest-Maze State</h2>
+<div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-01</code> 截止前于 Kaggle Dual-T4 零联网推理约束下以 <strong>18 类 Balanced Accuracy <code>&gt;= 0.870–0.880</code></strong> 超越实时榜 1（<code>Xiaoh = 0.862</code>）。<br />- <strong>Why</strong>：线上 <code>#60094733 = 0.407</code>（<code>#9,011 / 11,557</code>）仅使用表面统计特征，而本地诚实 5 折 SOTA v1 + <code>e11b</code> 已达 <code>MEAN_4L = 0.78861</code>，且 <code>&gt;72%</code> 残余误差集中在同实验室/蒸馏兄弟簇内（Top-3 Bayes 召回率已达 <code>0.9481</code>）。<br />- <strong>How</strong>：执行 <code>P_BICLUSTER_MULTI_READER_STACK</code>（Exp 1–5）：无泄漏 4 布局 <code>StratifiedGroupKFold</code>（<code>canonical_folds_2699.npy</code>）+ C++17 <code>libntl_forensics.so</code> 曲率/DFT/BPE 特征 + Modal A100 5 折 4 家族 Packed Bi-Cluster 阅读器与 Cavity 留一头 + 2-pass TTA；若平台期 <code>&lt;0.865</code> 则回退至 <code>P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER</code>。</div></div>
+<h3>1. 赛制要求与允许语言/工具</h3>
+<ul><li><strong>赛制与约束</strong>：</li><li>评估指标为 18 类 <strong>Balanced Accuracy</strong>；测试集 <code>test.csv</code> 仅提供 <code>[id, text]</code>（隐藏 <code>prompt_id</code>）。</li><li>每日限提 <code>5 次/日</code>，必须零联网 Kaggle Notebook 重跑（Dual-T4 <code>2 × 14.56 GiB VRAM</code>，<code>&lt;= 9.0h</code> 墙钟）；提交前强制过零配额 <code>FAST_COMMIT</code> 探针与 4 布局无泄漏 OOF 门禁。</li><li><strong>允许语言/工具</strong>：Kaggle Dual-T4 PyTorch（<code>Cutlass mem_efficient_sdp</code>、<code>bitsandbytes NF4 + fp16</code>）、Modal A100（离线 5 折微调与 LoRA 训练）、C++17 <code>libntl_forensics.so</code>（<code>ctypes</code>）、GBDT / Ridge / MLP / Set Transformer。</li><li><strong>硬限制与禁用项</strong>：</li><li>Turing <code>sm_75</code>（T4）硬件硬限制：<strong>禁止 <code>bf16</code>、<code>TF32</code>、<code>FP8</code>、<code>Marlin</code> 核</strong>，规避 <code>Triton &gt;= 3.3</code> Turing MMA <code>15×</code> prefill 劣化。</li><li><code>p95 = 1,469</code> 字符，序列覆盖需 <code>max_len &gt;= 640</code> 且 5 折 Dual-T4 推理总耗时 <code>&lt;= 3,750s</code>（<code>&lt; 13.5 GiB/GPU</code>）。</li><li>严禁全集传导式预聚类（<code>QWEN_CLUSTERS_FULL</code> 泄漏）、严禁同一 <code>prompt_id</code> 跨折泄漏、严禁未门控强行应用 <code>18/p</code> Hungarian 分配。</li></ul>
+<h3>2. 题目物理/业务含义与考察内容</h3>
+<ul><li><strong>任务本质</strong>：18 路大语言模型文体溯源与统计/对数概率归因（Authorship Attribution），在未知测试簇密度混合分布（<code>18/p</code> 满簇、<code>4/p</code>、<code>2/p</code> 与 <code>1/p</code> 孤立单样本）下精确识别文本生成源。</li><li><strong>核心考察内容</strong>：</li><li><strong>同门与蒸馏兄弟模型细粒度区分</strong>：如 <code>gemini-3.7</code> vs <code>3.8</code>、<code>gpt-5.6-luna/sol/terra</code>、<code>claude-fable-5</code> vs <code>glm-5.3*</code>、<code>gpt-5.5</code> vs <code>kimi-k3</code>；</li><li><strong>跨簇密度校准鲁棒性</strong>：在 <code>MEAN_4L</code>（<code>18/p</code>、<code>4/p</code>、<code>2/p</code>、<code>1/p</code>）均衡评估下既要榨干同簇互斥信息，又不能破坏 <code>1/p</code> 单样本精度；</li><li><strong>多模型家族表征融合</strong>：结合开源基座条件困惑度/曲率评分与判别式 Bi-Cluster 上下文阅读器。</li></ul>
+<h3>3. 前沿方法、显式公式与理论极限</h3>
+<ul><li><strong>Balanced Accuracy 与 <code>22.5511 bit</code> 互斥信息守恒（<code>NTL-BND-01</code>）</strong>： $$\text{BA} = \frac{1}{18}\sum_{c=1}^{18}\frac{\text{TP}_c}{N_c},\qquad \Delta H = 18\log_2(18) - \log_2(18!) = 22.5511\text{ bits/prompt}$$</li><li>理论极限：训练集满足每 <code>prompt</code> 每模型恰好 1 篇（100% 互斥）；无泄漏簇恢复 + Sinkhorn/KL-UOT 可在 <code>18/p</code> 上恢复 <code>+430 bps</code> 而避免损伤 <code>1/p</code> 单样本。</li><li><strong>兄弟簇贝叶斯可分性与 Fast-DetectGPT 解析曲率（<code>NTL-BND-02</code>）</strong>： $$d_{\text{curv}}(x) = \frac{\log p_\theta(x) - \sum_t \mathbb{E}_{y\sim p}[\log p(y_t)]}{\sqrt{\sum_t \text{Var}(\log p(y_t))}}$$</li><li>理论极限：<code>&gt;72%</code> 误差集中在同门兄弟模型内部，而当前 Top-3 Bayes 召回率已达 <code>0.9481</code>（贝叶斯理论上限 <code>&gt; 0.90</code>）。</li><li><strong>4 家族 Packed Bi-Cluster 阅读器 + Leave-One-Out Cavity 残差头（Exp 3）</strong>： $$P_{\text{cavity}}(y_i \mid x_i, X_{-i}) = \text{softmax}\big(z_\theta(x_i) + W_{\text{cav}}\cdot \text{pool}(X_{-i})\big)$$</li><li>理论极限（<code>NTL-BND-03</code>）：<code>Qwen3-14B</code>、<code>Mistral-24B</code>、<code>Phi-4-14B</code> 与层裁剪 <code>Gemma-4</code> + 2-pass 乱序 TTA 可严格装入 Dual-T4 <code>&lt;= 3,750s</code> / <code>&lt; 13.5 GiB/GPU</code> 预算。</li><li><strong>置换等变 Set-Transformer + KL-UOT 联合分配（Exp 2 / Fallback）</strong>： $$\min_{P \ge 0}\ \langle P, -\log Q\rangle + \varepsilon\,\text{KL}(P \| a b^\top) + \tau\big(\text{KL}(P\mathbf{1}\|a) + \text{KL}(P^\top\mathbf{1}\|b)\big)$$</li><li>理论极限：当恢复簇大小 <code class="kb-math-inline">m=1</code> 时自动平滑退化为精确单样本推理。</li></ul>
+<h3>4. 下一轮假设 A 及依据</h3>
+<ul><li><strong>Hypothesis A（<code>P_BICLUSTER_MULTI_READER_STACK</code> — Exp 1–5）</strong>：修复子集局部聚类与 <code>canonical_folds_2699.npy</code>，编译 C++17 <code>libntl_forensics.so</code> 提取多代理逐 Token 曲率/DFT/7-Tokenizer BPE 指纹，在 Modal A100 训练 5 折 4 家族 Packed Bi-Cluster 阅读器 + Cavity 头 + Balanced HCL 兄弟专家 + 全 18 类 <code>ClassLM (MAX_LEN=1024)</code> 后部署 Kaggle Dual-T4。</li><li><strong>依据</strong>：诚实 5 折 <code>e11b</code> 探针已将 <code>MEAN_4L</code> 从 <code>0.77463</code> 推升至 <code>0.78861</code>（<code>+139.8 bps</code>），<code>Singleton</code> 升至 <code>0.78248</code>（<code>+211.2 bps</code>）；多家族对数概率 + Cavity 留一对比直击 <code>&gt;72%</code> 兄弟簇混淆瓶颈，且理论 Bayes 上限 <code>&gt; 0.90</code>。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：无泄漏 5 折 <code>MEAN_4L &gt;= 0.8680</code> 且 Dual-T4 <code>FAST_COMMIT</code> 耗时 <code>&lt;= 7.5h</code>、<code>0</code> OOM/NaN。</li><li><code>Kill</code>：Exp 1–5 结束后 <code>MEAN_4L</code> 停滞于 <code>&lt; 0.8650</code> 或 Dual-T4 超出 <code>8.2h</code> 安全缓冲。</li></ul>
+<h3>5. 假设 A 失败回退方案及依据</h3>
+<ul><li><strong>Fallback Plan（<code>P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER</code>）</strong>：若 <code>P_BICLUSTER_MULTI_READER_STACK</code> 在 <code>MEAN_4L &lt; 0.8650</code> 停滞或触发 <code>K=2 STALLED</code>，切换至置换等变跨响应 <code>Set-Transformer</code>（<code>SetNorm / ISAB</code>）+ 对比兄弟 LoRA + 自适应 KL-UOT。</li><li><strong>依据</strong>：端到端集合注意力直接在恢复的伪 Prompt 邻域内学习跨响应对比与互斥边际，并用 <code class="kb-math-inline">m=1</code> dropout 增强避免对启发式 Sinkhorn 参数的脆弱依赖。</li></ul>
+<h3>6. 预测与实际偏差追踪及模型优化闭环</h3>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td><code>#60094733</code> (<code>2026-12-19</code>)</td><td>OOF BA <code>0.4508</code></td><td>线上 LB <code>0.407</code> (<code>#9,011/11,557</code>)</td><td><code>-0.0438</code></td><td>纯表面统计/TF-IDF 特征遭遇隐蔽测试域 Prompt 分布漂移</td><td>剪枝 <code>P_STAT_STYLOMETRY_ONLY</code>，转向开源 LLM 困惑度曲率与 Bi-Cluster 阅读器栈</td></tr><tr><td><code>gsq120k</code> &amp; Hungarian 审计 (<code>2026-12-26</code>)</td><td><code>gsq120k</code> OOF <code>0.7966</code>; <code>18/p</code> Hungarian <code>+14.0 pts</code></td><td>线上 <code>0.758</code> (<code>-390 bps</code>); Hungarian <code>-12.5 pts</code></td><td><code>-0.0386</code> / <code>-0.2650</code></td><td><code>QWEN_CLUSTERS_FULL</code> 全集预聚类泄漏测试簇规模；刚性 <code>18/p</code> Hungarian 在 <code>1/p..4/p</code> 稀疏布局崩溃</td><td>在 <code>MEAN_4L</code> OOF 强制非传导逐子集聚类、施加 <code>-7.0 nats</code> <code>—</code> 软惩罚并启用自适应 KL-UOT</td></tr></tbody></table></div>
+<h3>7. Fastest-Maze 状态与分支指针</h3>
+<ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: true</code>, <code>direction: higher</code>, <code>best_verified_score: 0.407</code>, <code>target_score: 0.88</code>）</li><li><strong>Current Node</strong>：<code>R19_BICLUSTER_STACK</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_BICLUSTER_MULTI_READER_STACK</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER</code></li><li><strong>Pruned Dead Ends</strong>：<code>P_STAT_STYLOMETRY_ONLY</code></li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
+<h2>问题拆解与可行性预研摘要（同步自 Status Map）</h2>
+<ul><li><strong>WHAT（具体问题）</strong>：在 Kaggle 双 T4 离线（断网、单次推理 &lt;=3,750 秒）环境下，识别文本出自 18 个现代前沿大模型中的哪一个，评测指标为 18 类平衡准确率（当前线上基线 0.407，本地无泄漏 4 布局 CV 已达 0.78861，目标破榜一 0.862 并冲 0.875+）。</li><li><strong>WHY（核心瓶颈）</strong>：拆解错题发现两个关键真相：① 同公司前后代/蒸馏模型（如 gemini-3.7/3.8、gpt-5.6 三兄弟）的表面词频与标点几乎重叠，占总错误的 72% 以上，所以浅层文体特征永远卡在 0.41；② 线上同时存在 18/题、4/题、2/题、1/题 四种密度布局，早期全量聚类验证造成 -0.0438 虚高泄漏。</li><li><strong>HOW（破局机制）</strong>：先用 4 布局无泄漏分组 CV 校准本地裁判尺子 → 编译 C++17 曲率/DFT/BPE 底层取证库，在 Modal A100 训练 4 家族 5 折双簇微调阅读器 + Cavity 上下文残差头，经双 T4 零配额探针验真后冲击榜一；若堆叠停滞在 &lt;0.865 则切换置换等变 Set-Transformer 集合推理。</li></ul>
+<h3>各路线可行性预研与结论一览</h3>
+<ul><li><code>P_STAT_STYLOMETRY_ONLY</code>（<strong>SATURATED</strong> · 可行性 <code>SATURATED</code> · 线上仅0.407，分不清同门模型）：预研与线上首提 #60094733 实证：表面文体特征在同实验室大模型上分布严重重叠，上限 &lt;0.62，绝无可能追近榜一 0.862。</li><li><code>N_NTL_MUTUAL_EXCLUSION_SINKHORN</code>（<strong>VERIFIED_ADVANCE</strong> · 可行性 <code>FEASIBLE</code> · 已推进：无泄漏+139.8 bps）：预研证实全量聚类造成 -0.0438 线上落差后，立即设计子集独立聚类 + 4 密度均值裁判，5 折实测单样本 1/p 同步提升 +211.2 bps。</li><li><code>P_BICLUSTER_MULTI_READER_STACK</code>（<strong>ACTIVE</strong> · 可行性 <code>FEASIBLE</code> · 主力推进：直攻72%孪生错题）：预研证实 3 项关键条件：① Top-3 召回已达 0.9481 证明 0.87+ 可达；② C++17 特征库毫秒级提取；③ 双 T4 FP16/NF4 量化实测显存 &lt;13.5 GiB 且总耗时 &lt;=3,750s。</li><li><code>P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER</code>（<strong>OPEN</strong> · 可行性 <code>FEASIBLE</code> · 预研可行，队列待命备选）：预研确认架构可行：在冻结的 4 家族特征上叠加轻量 SetNorm/ISAB 仅占极少显存，且通过强制 m=1 采样可确保孤立样本不退化。</li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
+    </article>
+  </main>
+</body>
+</html>

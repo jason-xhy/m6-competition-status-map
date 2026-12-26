@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>IEEE 赋能十亿生命挑战赛 IV (EBL 2027) — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-ebl-2027">← 返回该赛题路线图看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fieee-ebl-2027">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>IEEE 赋能十亿生命挑战赛 IV (EBL 2027)</h1>
+      <div class="kb-sub">Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>竞赛 ID:</strong> ieee-ebl-2027</span><span class="kb-chip"><strong>知识库 Slug:</strong> ieee-ebl-2027</span><span class="kb-chip"><strong>平台:</strong> IEEE PELS</span><span class="kb-chip"><strong>奖金池:</strong> $535,000</span><span class="kb-chip"><strong>迷宫节点:</strong> R1_TASK_A7_CONCEPT_DRAFTED</span><span class="kb-chip"><strong>主力分支:</strong> P_TASK_A7_MICROGRID_DISPATCH_CONCEPT</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26T14:10:00+08:00</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>IEEE Empower a Billion Lives IV（EBL 2027 · \$535,000）</h1>
+<ul><li>链接：<a href="https://empowerabillionlives.org/" target="_blank" rel="noopener">IEEE EBL 官网</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>CONCEPT_DRAFTED</code>（45%，Smartsheet 团队报名 <code>XIE HONGYU AI Lab</code> Enabling Technology 赛道已确认，Task A7 Concept 已起草，Concept 截稿 <code>2027-02-01</code>，Full Proposal <code>2027-05-01</code>）。</li></ul>
+<div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-02-01</code> 前定稿并提交 3 页 Task A7 Concept Paper（Enabling Technology 赛道），晋级 <code>2027-05-01</code> Full Proposal 竞逐 <code>\$535,000</code> 奖金池。<br />- <strong>Why</strong>：EBL 评审硬性要求满足联合国 Tier 2 及以上供电标准（<code>&gt;= 50W</code>, <code>&gt;= 200 Wh/day/户</code>）、可银行融资的经济可行性（LCOE）与 <code>1000×</code> 规模化路径，不能仅停留在理想仿真加速比。<br />- <strong>How</strong>：将已验证的 CPU（<code>120.35×–405.18×</code>）/ NVIDIA L4 GPU（<code>89.67×–925.57×</code>）微电网调度与 <code>191</code> 项 L1–L5 零违约安全断言结合蒙特卡洛 LCOE 敏感性模型写入 Concept；若多村实地验证合作方未能在 <code>1-20</code> 前确认，立即聚焦模块化改造边缘控制器 + 开源验证工具包范围。</div></div>
+<h2>1. 赛制要求与允许语言/工具</h2>
+<ul><li><strong>赛制与评审</strong>：</li><li>Milestone 1：3 页 Concept Paper 截止 <code>2027-02-01</code>；Milestone 2：Full Proposal 截止 <code>2027-05-01</code>。</li><li>赛道：Enabling Technology（已获官方 Smartsheet 收据确认）。</li><li>技术底线：每户电力可达性必须 <code>&gt;= UN Tier 2</code>（峰值功率 <code>&gt;= 50W</code>，日供电量 <code>&gt;= 200 Wh/day</code>）；围绕技术创新、经济可行性、社会/健康影响与 <code>1000×</code> 可扩展性评分。</li><li><strong>允许语言/工具</strong>：<code>C/C++</code> 与 <code>NVIDIA L4 CUDA</code> 微电网调度及安全验证引擎、<code>LaTeX / Markdown + Mermaid</code> 架构图、<code>191</code> 项 L1–L5 安全与能量守恒测试框架。</li><li><strong>硬限制与禁用项</strong>：</li><li>Concept Paper 严格限制在 <code>3 页</code> 以内（含图表）；所有功率与能量调度必须严格满足蓄电池 SoC 守恒与逆变器效率物理定律。</li><li>严禁未经 <code>191</code> 项 L1–L5 断言日志背书的虚高可靠性声明；严禁低于 UN Tier 2（<code>&lt; 200 Wh/day</code>）的减配系统设计。</li></ul>
+<h2>2. 题目物理/业务含义与考察内容</h2>
+<ul><li><strong>物理/业务含义</strong>：面向能源匮乏地区的高可扩展 AI 验证微电网控制与容错能量调度——以极低边缘硬件成本保障恶劣故障/阴雨工况下不掉电与低度电成本（LCOE）。</li><li><strong>核心考察内容</strong>：</li><li><strong>光伏/储能动态平衡下的蓄电池荷电状态（SoC）与功率流守恒</strong>；</li><li><strong>涵盖 CapEx、OpEx、电池寿命折损与农村馈线故障率的 LCOE 单位经济性</strong>；</li><li><strong>L1–L5 形式化安全不变量对过放损伤与级联棕断（brownout）的物理阻断</strong>。</li></ul>
+<h2>3. 前沿方法、显式公式与理论极限</h2>
+<ul><li><strong>微电网 SoC 能量守恒与平准化度电成本（LCOE）物理下界</strong>： $$\text{SoC}_{t+1} = \text{SoC}_t + \eta_c P_{c,t} - \frac{P_{d,t}}{\eta_d},\qquad \text{LCOE} = \frac{\text{CapEx} + \sum_{t} \frac{\text{OpEx}_t}{(1+r)^t}}{\sum_{t} \frac{E_t}{(1+r)^t}}$$</li><li>理论极限：充放电往返效率 <code class="kb-math-inline">\eta_c\eta_d &lt; 1</code> 与电池循环寿命衰减共同决定了 CapEx–LCOE 不可逾越的 Pareto 前沿。</li><li><strong>L1–L5 闭环断言验证实时微电网 MPC 调度（CPU / L4）</strong>： $$\min \sum_t C_{\text{op}}(P_t) + \lambda_{\text{unmet}} E_{\text{unmet},t}\quad \text{s.t.}\quad 191\text{ 项 L1–L5 安全不变量 } = 0\text{ 违约}$$</li><li>理论极限：已验证 CPU <code>120.35×–405.18×</code> 与 L4 GPU <code>89.67×–925.57×</code> 加速使高阶 MPC 可下沉至低成本边缘 MCU 实时运行。</li><li><strong>模块化边缘控制器 + 开源验证工具包定位（Fallback）</strong>： $$\text{Value} = \frac{\Delta \text{Reliability}}{\text{Edge\_BOM\_Cost}}$$</li><li>理论极限：将软件/控制器的 <code>1000×</code> 可扩展性与单站重资产土建 EPC 周期物理剥离。</li></ul>
+<h2>4. 下一轮假设 A 及依据</h2>
+<ul><li><strong>Hypothesis A（<code>P_TASK_A7_MICROGRID_DISPATCH_CONCEPT</code>）</strong>：完成 3 页 Task A7 Concept Paper 定稿，将已验证的 CPU/L4 调度性能表、<code>191</code> 项 L1–L5 零违约断言日志及耦合农村馈线故障压力测试的蒙特卡洛 LCOE 对比模型合入正文。</li><li><strong>依据</strong>：Enabling Technology 赛道评委优先青睐同时具备可量化供电可靠性增益、LCOE 显著低于柴油微电网且路径清晰的 <code>1000×</code> 方案。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：3 页 PDF 严格过页数上限、UN Tier 2 算术审计与 <code>191/191</code> L1–L5 断言复核后按期提交（<code>&lt;= 2027-02-01</code>）。</li><li><code>Kill</code>：多村物理实地合作方在 <code>2027-01-20</code> 前仍未确认接入。</li></ul>
+<h2>5. 假设 A 失败回退方案及依据</h2>
+<ul><li><strong>Fallback Plan（<code>P_MODULAR_EDGE_CONTROLLER_TOOLKIT_SCOPE</code>）</strong>：若多村实地试点后勤在 <code>2027-01-20</code> 前未落定，将 Concept Paper 范围收束至即插即用改造边缘控制器（<code>&lt; \$25/节点</code> BOM）+ 面向存量第三方微电网的开源 L1–L5 故障穿越验证工具包。</li><li><strong>依据</strong>：Enabling Technology 赛道明确奖励可快速改造存量微电网实现 <code>1000×</code> 规模化的使能控制器，无需受制于定制土建周期。</li></ul>
+<h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td>Concept A7 压力审计 (<code>2026-12-26</code>)</td><td>晴空合成负载下实现 <code>99.8%</code> Tier 2 供电率</td><td>真实农村馈线存在集聚性非计划故障（<code class="kb-math-inline">N_{\text{faults}}</code>）与连续阴雨尾部</td><td>缺乏故障备用裕度时供电率下降 <code>-4%..-9%</code></td><td>均值晴空模型低估相关多日气候与故障长尾</td><td>将最坏情况 <code class="kb-math-inline">N_{\text{faults}}</code> 故障备用约束与蓄电池 SoC 下限缓冲写入 MPC 调度定容与 <code>P95</code> LCOE 扫描</td></tr></tbody></table></div>
+<h2>7. Fastest-Maze 状态与分支指针</h2>
+<ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: false</code>, <code>direction: higher</code>）</li><li><strong>Current Node</strong>：<code>R1_TASK_A7_CONCEPT_DRAFTED</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_TASK_A7_MICROGRID_DISPATCH_CONCEPT</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_MODULAR_EDGE_CONTROLLER_TOOLKIT_SCOPE</code></li><li><strong>Pruned Dead Ends</strong>：<code>CLEAR_SKY_ONLY_BATTERY_SIZING</code>, <code>UNVERIFIED_SPEEDUP_CLAIMS</code></li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
+<h2>问题拆解与可行性预研摘要（同步自 Status Map）</h2>
+<ul><li><strong>WHAT（具体问题）</strong>：在 2027-02-01 前交付 3 页 Task A7 赋能技术概念论文，证明离网微电网智能调度方案可稳定满足联合国二级用电（户均 &gt;=50W、&gt;=200 Wh/天）、低于柴油发电度电成本（LCOE）并具备千倍推广潜能，冲击 $535k 复赛。</li><li><strong>WHY（核心瓶颈）</strong>：EBL 评委极度警惕两类纸上谈兵：① 按晴天平均值配电池，一遇连阴天和馈线故障供电率立跌 4%–9%；② 只晒百倍算力加速却不给物理安全断言日志，电力工程评审直接打回。</li><li><strong>HOW（破局机制）</strong>：将已实测的 C/L4 微电网调度加速表（CPU 120.4×–405.2× / L4 89.7×–925.6×）与 191/191 条 L1–L5 零违规安全日志、P95 极端故障压力测试及蒙特卡洛 LCOE 对比浓缩进 3 页论文；若多村实地试点伙伴档期延误，则切轻资产 &lt;$25 边缘改造控制器路线。</li></ul>
+<h3>各路线可行性预研与结论一览</h3>
+<ul><li><code>CLEAR_SKY_ONLY_BATTERY_SIZING</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 连阴/故障供电率跌4-9%）：预研压力审计证实：晴天均值曲线掩盖了多日连阴雨与馈线集群断电风险，实地可用率下滑 4%–9%，不满足 EBL 工程评审要求。</li><li><code>UNVERIFIED_SPEEDUP_CLAIMS</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 无安全日志加速比评委不认）：预研核查 IEEE 评审维度与交付门禁：所有算力加速表必须绑定确定性安全断言零违规日志，裸速度宣称直接拦截。</li><li><code>P_TASK_A7_MICROGRID_DISPATCH_CONCEPT</code>（<strong>ACTIVE</strong> · 可行性 <code>FEASIBLE</code> · 主力定稿：191断言+LCOE冲A7）：预研已备齐全部核心硬证据：191/191 安全断言 0 违规、CPU 120.4×–405.2× / L4 89.7×–925.6× 实测表及概念书初稿已就绪。</li><li><code>P_MODULAR_EDGE_CONTROLLER_TOOLKIT_SCOPE</code>（<strong>OPEN</strong> · 可行性 <code>FEASIBLE</code> · 预研可行，零土建风险备选）：预研证实赋能技术赛道天然鼓励可插拔改造件，&lt;$25 边缘控制器 + 开源 L1–L5 套件无需土建排期即可按时交卷。</li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
+    </article>
+  </main>
+</body>
+</html>

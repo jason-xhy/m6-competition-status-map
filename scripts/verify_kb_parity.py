@@ -173,6 +173,28 @@ def _extract_maze_edge_statuses(raw_edges: Any) -> dict[str, str]:
     return out
 
 
+def _extract_maze_edge_feasibility(raw_edges: Any) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if isinstance(raw_edges, dict):
+        for eid, edata in raw_edges.items():
+            if not isinstance(edata, dict):
+                continue
+            status = str(edata.get("status") or "OPEN")
+            feas = edata.get("feasibility_status")
+            if feas is None:
+                feas = "INFEASIBLE" if status == "PRUNED_DEAD_END" else ("FEASIBLE" if status in {"ACTIVE", "VERIFIED_ADVANCE"} else "UNVERIFIED")
+            out[str(eid)] = str(feas).upper()
+    elif isinstance(raw_edges, list):
+        for edata in raw_edges:
+            if isinstance(edata, dict) and edata.get("edge_id"):
+                status = str(edata.get("status") or "OPEN")
+                feas = edata.get("feasibility_status")
+                if feas is None:
+                    feas = "INFEASIBLE" if status == "PRUNED_DEAD_END" else ("FEASIBLE" if status in {"ACTIVE", "VERIFIED_ADVANCE"} else "UNVERIFIED")
+                out[str(edata["edge_id"])] = str(feas).upper()
+    return out
+
+
 def _extract_pruned_ids(raw_pruned: Any) -> list[str]:
     out: list[str] = []
     for entry in raw_pruned or []:
@@ -301,6 +323,12 @@ def check_deep_maze_parity(
         if item_edges != expected_edges:
             errors.append(
                 f"maze edges status map mismatch: {expected_edges!r} != {item_edges!r}"
+            )
+        expected_feas = _extract_maze_edge_feasibility(maze_data.get("edges"))
+        item_feas = _extract_maze_edge_feasibility(raw_item_edges)
+        if item_feas != expected_feas:
+            errors.append(
+                f"maze edges feasibility_status mismatch: {expected_feas!r} != {item_feas!r}"
             )
 
     expected_disc_count = len(maze_data.get("discrepancies") or [])

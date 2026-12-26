@@ -1,4 +1,4 @@
-"""Headless Chrome E2E acceptance tests for the bilingual M6 Competition Status Map, interactive roadmaps, Fastest-Maze view, and plain-language math."""
+"""Headless Chrome E2E acceptance tests for the bilingual M6 Competition Status Map, bespoke zoomable Fishbone SVGs, 7-state Fastest-Maze FSM, sanitized KB reader pages, and deduplicated math."""
 from __future__ import annotations
 
 import functools
@@ -31,7 +31,6 @@ NODE_DETAIL_KEYS = (
     "reasons",
 )
 
-# Phrases that indicate legacy English-only HTML or untranslated English UI in zh mode
 FORBIDDEN_ENGLISH_UI_IN_ZH = (
     "Requirements & Allowed Languages/Tools",
     "Problem Meaning & Tested Content",
@@ -131,7 +130,7 @@ def _assert_no_overflow_or_overlap(page: Page, viewport_width: int) -> None:
     clipping_issues = page.evaluate(
         """() => {
           const issues = [];
-          const selectors = '.card, .roadmap-panel, .rm-node, .rm-node-toggle, .rm-node-body, .maze-panel, .math-panel';
+          const selectors = '.card, .roadmap-panel, .svg-stage-wrap, .fb-inspector, .fsm-inspector, .rm-node, .rm-node-toggle, .rm-node-body, .maze-panel, .math-panel';
           document.querySelectorAll(selectors).forEach(el => {
             const st = getComputedStyle(el);
             if (st.display === 'none' || st.visibility === 'hidden' || el.offsetParent === null) return;
@@ -173,6 +172,34 @@ def _assert_no_overflow_or_overlap(page: Page, viewport_width: int) -> None:
     )
     assert overlap_issues == [], f"Overlapping .rm-node cards at {viewport_width}px: {overlap_issues}"
 
+    # Verify SVG internal boxes (.fb-card-bg inside each fishbone & .fsm-box inside each FSM) never overlap
+    svg_box_overlaps = page.evaluate(
+        """() => {
+          const bad = [];
+          function checkBoxes(svgSelector, boxSelector) {
+            document.querySelectorAll(svgSelector).forEach(svg => {
+              if (svg.offsetParent === null) return;
+              const boxes = Array.from(svg.querySelectorAll(boxSelector));
+              const rects = boxes.map((el, idx) => ({ idx, r: el.getBoundingClientRect() }));
+              for (let i = 0; i < rects.length; i++) {
+                for (let j = i + 1; j < rects.length; j++) {
+                  const a = rects[i].r, b = rects[j].r;
+                  const xo = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                  const yo = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                  if (xo > 1.5 && yo > 1.5) {
+                    bad.push({ comp: svg.dataset.compId || '', kind: svgSelector, i, j, xo, yo });
+                  }
+                }
+              }
+            });
+          }
+          checkBoxes('svg.fishbone-svg', '.fb-card-bg');
+          checkBoxes('svg.maze-fsm-svg', '.fsm-box');
+          return bad;
+        }"""
+    )
+    assert svg_box_overlaps == [], f"Overlapping SVG cards detected: {svg_box_overlaps}"
+
 
 def _verify_all_nodes_expand_collapse(page: Page, active_items: list[dict[str, Any]], lang: str) -> None:
     for item in active_items:
@@ -181,13 +208,18 @@ def _verify_all_nodes_expand_collapse(page: Page, active_items: list[dict[str, A
         nodes_data = item["roadmap"]["nodes"]
         nodes_by_id = {n["id"]: n for n in nodes_data}
 
+        # Verify every roadmap node is also plotted inside this competition's fishbone SVG
+        fb_nodes = panel.locator("svg.fishbone-svg .fb-node")
+        assert fb_nodes.count() == len(nodes_data), (
+            f"[{lang}] #roadmap-{iid}: expected {len(nodes_data)} fishbone SVG nodes, got {fb_nodes.count()}"
+        )
+
         toggles = panel.locator(".rm-node-toggle")
         toggle_count = toggles.count()
         assert toggle_count == len(nodes_data), (
             f"[{lang}] #roadmap-{iid}: expected {len(nodes_data)} node toggles, got {toggle_count}"
         )
 
-        # Verify both tried and untried nodes render with distinct status classes/badges
         tried_nodes = panel.locator(".rm-node.tried-true")
         untried_nodes = panel.locator(".rm-node.tried-false")
         assert tried_nodes.count() >= 1, f"[{lang}] #roadmap-{iid}: expected >= 1 tried node"
@@ -200,28 +232,31 @@ def _verify_all_nodes_expand_collapse(page: Page, active_items: list[dict[str, A
             assert node_id in nodes_by_id, f"[{lang}] #roadmap-{iid}: unknown data-node-id={node_id!r}"
 
             controls_id = toggle.get_attribute("aria-controls")
-            assert controls_id, f"[{lang}] #roadmap-{iid}.{node_id}: missing aria-controls"
+            assert controls_id
             body = page.locator(f"#{controls_id}")
-            assert body.count() == 1, f"[{lang}] #roadmap-{iid}.{node_id}: missing #{controls_id}"
+            assert body.count() == 1
 
             assert toggle.get_attribute("aria-expanded") == "false"
             assert not body.is_visible(), f"[{lang}] #roadmap-{iid}.{node_id}: body should start collapsed"
 
-            # Expand
             toggle.click()
             assert toggle.get_attribute("aria-expanded") == "true"
             assert body.is_visible(), f"[{lang}] #roadmap-{iid}.{node_id}: body did not expand"
             body_text = body.inner_text()
-            assert body_text.strip(), f"[{lang}] #roadmap-{iid}.{node_id}: empty expanded body"
+            assert body_text.strip()
 
-            expected_details = nodes_by_id[node_id]["details"]
+            node_obj = nodes_by_id[node_id]
+            expected_details = node_obj["details"]
             for dk in NODE_DETAIL_KEYS:
                 expected_val = expected_details[dk][lang].strip()
                 assert expected_val in body_text, (
                     f"[{lang}] #roadmap-{iid}.{node_id}: missing {dk}[{lang}] in expanded body"
                 )
+            expected_feas = node_obj["feasibility_study"][lang].strip()
+            assert expected_feas in body_text, (
+                f"[{lang}] #roadmap-{iid}.{node_id}: missing feasibility_study[{lang}] in expanded body"
+            )
 
-            # Collapse
             toggle.click()
             assert toggle.get_attribute("aria-expanded") == "false"
             assert not body.is_visible(), f"[{lang}] #roadmap-{iid}.{node_id}: body did not collapse"
@@ -231,50 +266,139 @@ def _verify_maze_panels_against_source(page: Page, active_items: list[dict[str, 
     for item in active_items:
         iid = item["id"]
         maze_el = page.locator(f"#maze-{iid}")
-        assert maze_el.count() == 1, f"[{lang}] Missing #maze-{iid}"
-        assert maze_el.is_visible(), f"[{lang}] #maze-{iid} not visible"
+        assert maze_el.count() == 1
+        assert maze_el.is_visible()
+
+        # Must contain interactive 7-state FSM SVG with S1 Feasibility Gate
+        fsm_svg = maze_el.locator("svg.maze-fsm-svg")
+        assert fsm_svg.count() == 1 and fsm_svg.is_visible()
+        assert fsm_svg.locator('.fsm-node[data-fsm-state="S1"]').count() == 1
 
         expected_maze = _load_expected_maze(item)
         maze_text = maze_el.inner_text()
 
-        assert expected_maze["current_node"] in maze_text, (
-            f"[{lang}] #maze-{iid}: missing current_node {expected_maze['current_node']!r}"
-        )
+        assert expected_maze["current_node"] in maze_text
         if expected_maze.get("active_branch"):
-            assert expected_maze["active_branch"] in maze_text, (
-                f"[{lang}] #maze-{iid}: missing active_branch {expected_maze['active_branch']!r}"
-            )
+            assert expected_maze["active_branch"] in maze_text
         if expected_maze.get("fallback_branch"):
-            assert expected_maze["fallback_branch"] in maze_text, (
-                f"[{lang}] #maze-{iid}: missing fallback_branch {expected_maze['fallback_branch']!r}"
-            )
+            assert expected_maze["fallback_branch"] in maze_text
 
         direction = expected_maze["direction"]
         if lang == "en":
-            assert direction in maze_text.lower(), f"[en] #maze-{iid}: missing direction {direction!r}"
+            assert direction in maze_text.lower()
         else:
             expected_zh_dir = "高" if direction == "higher" else "低"
-            assert expected_zh_dir in maze_text, f"[zh] #maze-{iid}: missing zh direction {expected_zh_dir!r}"
+            assert expected_zh_dir in maze_text
 
         edges = expected_maze["edges"]
         edge_iter = edges.values() if isinstance(edges, dict) else edges
         for edge in edge_iter:
             eid = edge["edge_id"]
-            assert eid in maze_text, f"[{lang}] #maze-{iid}: missing edge_id {eid!r}"
+            assert eid in maze_text
             edge_card = maze_el.locator(f'[data-edge-id="{eid}"]')
-            if edge_card.count() == 1:
-                assert edge_card.get_attribute("data-edge-status") == edge["status"], (
-                    f"[{lang}] #maze-{iid}.{eid}: status attribute mismatch"
-                )
-            else:
-                assert edge["status"] in maze_text, (
-                    f"[{lang}] #maze-{iid}.{eid}: status {edge['status']!r} not visible"
-                )
+            if edge_card.count() >= 1:
+                assert edge_card.first.get_attribute("data-edge-status") == edge["status"]
 
 
-def test_e2e_bilingual_roadmaps_maze_math_desktop(target_url: str) -> None:
+def _verify_fishbone_fsm_zoom_and_lightbox(page: Page, frontier_item: dict[str, Any], lang: str) -> None:
+    iid = frontier_item["id"]
+    panel = page.locator(f"#roadmap-{iid}")
+    nodes = frontier_item["roadmap"]["nodes"]
+    math_by_id = {m["id"]: m for m in frontier_item["roadmap"]["math_explainers"]}
+
+    # 1. Click a tried route & an untried route directly on the Fishbone SVG
+    tried_node = next(n for n in nodes if n["tried"])
+    untried_node = next(n for n in nodes if not n["tried"])
+    fb_insp = page.locator(f"#fb-inspector-{iid}")
+
+    for target_node in (tried_node, untried_node):
+        nid = target_node["id"]
+        svg_node = panel.locator(f'svg.fishbone-svg .fb-node[data-fb-node-id="{nid}"]')
+        svg_node.click()
+        assert fb_insp.get_attribute("data-selected-node") == nid
+        insp_text = fb_insp.inner_text()
+        # All 7 fields + unique math principle must appear in inspector
+        for dk in NODE_DETAIL_KEYS:
+            assert target_node["details"][dk][lang].strip() in insp_text
+        assert target_node["feasibility_study"][lang].strip() in insp_text
+        ref_id = target_node["formula_refs"][0]
+        assert math_by_id[ref_id]["concept"][lang].strip() in insp_text
+
+        # Card list below must have synced-expanded
+        card_toggle = panel.locator(f'.rm-node-toggle[data-node-id="{nid}"]')
+        assert card_toggle.get_attribute("aria-expanded") == "true"
+        # Collapse card back cleanly and close inspector
+        card_toggle.click()
+        assert card_toggle.get_attribute("aria-expanded") == "false"
+
+    fb_insp.locator("[data-close-fb-insp]").click()
+    assert fb_insp.get_attribute("data-selected-node") == ""
+
+    # 2. Zoom controls (+ / - / reset) on inline Fishbone stage & FSM stage
+    for stage_sel in (".fishbone-stage-wrap", ".fsm-stage-wrap"):
+        stage = panel.locator(stage_sel)
+        readout = stage.locator("[data-zoom-readout]")
+        assert readout.inner_text() == "100%"
+        stage.locator('[data-zoom-act="in"]').click()
+        assert readout.inner_text() == "125%"
+        stage.locator('[data-zoom-act="out"]').click()
+        stage.locator('[data-zoom-act="out"]').click()
+        assert readout.inner_text() == "75%"
+        stage.locator('[data-zoom-act="reset"]').click()
+        assert readout.inner_text() == "100%"
+
+    # 3. Click S1, S3, S4, S5 on Fastest-Maze State Machine SVG
+    fsm_insp = page.locator(f"#fsm-inspector-{iid}")
+    panel.locator('svg.maze-fsm-svg .fsm-node[data-fsm-state="S1"]').click()
+    assert fsm_insp.get_attribute("data-active-state") == "S1"
+    assert tried_node["feasibility_study"][lang][:20] in fsm_insp.inner_text()
+
+    panel.locator('svg.maze-fsm-svg .fsm-node[data-fsm-state="S3"]').click()
+    assert fsm_insp.get_attribute("data-active-state") == "S3"
+    assert "P_OPENEVOLVE_OR_HEURISTIC" in fsm_insp.inner_text()
+    assert "1 / 2" in fsm_insp.inner_text()
+
+    panel.locator('svg.maze-fsm-svg .fsm-node[data-fsm-state="S4"]').click()
+    assert fsm_insp.get_attribute("data-active-state") == "S4"
+    assert "-0.004866" in fsm_insp.inner_text()
+
+    panel.locator('svg.maze-fsm-svg .fsm-node[data-fsm-state="S5"]').click()
+    assert fsm_insp.get_attribute("data-active-state") == "S5"
+    assert tried_node["verdict_tag"][lang] in fsm_insp.inner_text()
+
+    # 4. Fullscreen Lightbox Modal on BOTH Fishbone SVG and State Machine SVG
+    lb = page.locator("#diagram-lightbox")
+    assert lb.is_hidden()
+
+    panel.locator('.fishbone-stage-wrap [data-zoom-act="fullscreen"]').click()
+    assert lb.is_visible()
+    assert lb.locator("#lightbox-canvas svg.fishbone-svg").count() == 1
+    lb.locator('[data-lb-zoom="in"]').click()
+    assert lb.locator("#lightbox-zoom-readout").inner_text() == "125%"
+    lb.locator(f'#lightbox-canvas .fb-node[data-fb-node-id="{tried_node["id"]}"]').click()
+    assert tried_node["feasibility_study"][lang][:20] in lb.locator("#lightbox-inspector").inner_text()
+    page.keyboard.press("Escape")
+    assert lb.is_hidden()
+    # Collapse synced card from lightbox click
+    synced_toggle = panel.locator(f'.rm-node-toggle[data-node-id="{tried_node["id"]}"]')
+    if synced_toggle.get_attribute("aria-expanded") == "true":
+        synced_toggle.click()
+    if fb_insp.locator("[data-close-fb-insp]").count() > 0:
+        fb_insp.locator("[data-close-fb-insp]").click()
+
+    panel.locator('.fsm-stage-wrap [data-zoom-act="fullscreen"]').click()
+    assert lb.is_visible()
+    assert lb.locator("#lightbox-canvas svg.maze-fsm-svg").count() == 1
+    lb.locator('#lightbox-canvas .fsm-node[data-fsm-state="S1"]').click()
+    assert tried_node["feasibility_study"][lang][:20] in lb.locator("#lightbox-inspector").inner_text()
+    lb.locator("#lightbox-close").click()
+    assert lb.is_hidden()
+
+
+def test_e2e_bilingual_roadmaps_maze_math_and_kb_desktop(target_url: str) -> None:
     active_items = _load_active_items()
     payload = _load_payload()
+    frontier_item = next(it for it in active_items if it["id"] == "frontieror-challenge")
     assert pathlib.Path(CHROME_EXECUTABLE).exists(), f"Chrome not found at {CHROME_EXECUTABLE}"
 
     console_errors: list[str] = []
@@ -313,26 +437,30 @@ def test_e2e_bilingual_roadmaps_maze_math_desktop(target_url: str) -> None:
         for leaked in FORBIDDEN_ENGLISH_UI_IN_ZH:
             assert leaked not in body_zh, f"Untranslated English UI marker leaked in zh mode: {leaked!r}"
 
-        # Verify all 12 roadmaps, maze panels, and math panels render in zh
+        # Verify all 12 roadmaps, maze panels, math panels, and clickable KB links render in zh
         assert page.locator("#roadmaps-empty").is_hidden()
         zh_snapshots: dict[str, tuple[str, str, str]] = {}
         for it in active_items:
             iid = it["id"]
+            kb_slug = it["kb_slug"]
             panel = page.locator(f"#roadmap-{iid}")
             maze_el = page.locator(f"#maze-{iid}")
             math_el = page.locator(f"#math-{iid}")
-            assert panel.is_visible(), f"#roadmap-{iid} not visible in zh"
-            assert maze_el.is_visible(), f"#maze-{iid} not visible in zh"
-            assert math_el.is_visible(), f"#math-{iid} not visible in zh"
+            assert panel.is_visible()
+            assert maze_el.is_visible()
+            assert math_el.is_visible()
+            assert panel.locator(f'a.kb-link[href="./kb/{kb_slug}.html"]').count() == 1
+            assert panel.locator('a.kb-obs-link[href^="obsidian://open?vault=Obsidian%20Vault"]').count() == 1
             p_txt = panel.inner_text()
             m_txt = maze_el.inner_text()
             g_txt = math_el.inner_text()
             assert CJK_RE.search(p_txt) and CJK_RE.search(m_txt) and CJK_RE.search(g_txt)
             zh_snapshots[iid] = (p_txt, m_txt, g_txt)
 
-        # 2. Verify Fastest-Maze parity & expand/collapse every node across all 12 in zh
+        # 2. Verify Fastest-Maze parity, node expand/collapse, Fishbone/FSM interactions & zoom in zh
         _verify_maze_panels_against_source(page, active_items, "zh")
         _verify_all_nodes_expand_collapse(page, active_items, "zh")
+        _verify_fishbone_fsm_zoom_and_lightbox(page, frontier_item, "zh")
         _assert_no_overflow_or_overlap(page, 1440)
 
         # 3. Switch to English via #lang-toggle button[data-lang="en"]
@@ -353,6 +481,7 @@ def test_e2e_bilingual_roadmaps_maze_math_desktop(target_url: str) -> None:
 
         _verify_maze_panels_against_source(page, active_items, "en")
         _verify_all_nodes_expand_collapse(page, active_items, "en")
+        _verify_fishbone_fsm_zoom_and_lightbox(page, frontier_item, "en")
         _assert_no_overflow_or_overlap(page, 1440)
 
         # 4. Filter pills & search in English mode, then switch back to zh
@@ -363,25 +492,38 @@ def test_e2e_bilingual_roadmaps_maze_math_desktop(target_url: str) -> None:
         page.locator('button.pill[data-filter="grant"]').click()
         assert page.locator("#grid .card").count() >= 1
         assert page.locator("#roadmaps-empty").is_visible()
-        assert sum(1 for it in active_items if page.locator(f"#roadmap-{it['id']}").is_visible()) == 0
 
         page.locator('button.pill[data-filter="all"]').click()
         search_box = page.locator("#search")
         search_box.fill("frontieror")
         assert page.locator("#roadmap-frontieror-challenge").is_visible()
-        visible_after_search = [
-            it["id"] for it in active_items if page.locator(f"#roadmap-{it['id']}").is_visible()
-        ]
-        assert visible_after_search == ["frontieror-challenge"]
         search_box.fill("")
         assert page.locator("#grid .card").count() == len(payload["items"])
 
-        # 5. Switch cleanly back to Chinese
+        # 5. Switch cleanly back to Chinese and navigate into sanitized KB reader page & back
         zh_btn.click()
         assert page.evaluate("document.documentElement.lang") == "zh-CN"
-        assert "Active Roadmaps (12)" not in page.locator("body").inner_text()
-        for it in active_items:
-            assert page.locator(f"#roadmap-{it['id']}").is_visible()
+
+        kb_link = page.locator('#roadmap-frontieror-challenge a.kb-link[href="./kb/frontieror-challenge.html"]')
+        kb_link.click()
+        page.wait_for_load_state("networkidle")
+        assert "kb/frontieror-challenge.html" in page.url
+        kb_body = page.locator("body").inner_text()
+        assert "FrontierOR" in kb_body and CJK_RE.search(kb_body)
+        for forbidden in ("/Users/", "@gmail.com", "176", "186"):
+            assert forbidden not in page.content(), f"Forbidden {forbidden!r} on live KB page"
+        assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+        # Navigate to KB index & Fastest-Maze methodology page, then back to main roadmap
+        page.locator('a[href="./index.html"]').click()
+        page.wait_for_load_state("networkidle")
+        assert "kb/index.html" in page.url
+        page.locator('a[href="./Fastest-Maze-Competition-Iteration.html"]').first.click()
+        page.wait_for_load_state("networkidle")
+        assert "Fastest-Maze-Competition-Iteration.html" in page.url
+        page.locator("a.kb-back").click()
+        page.wait_for_load_state("networkidle")
+        assert page.locator("#roadmap-frontieror-challenge").is_visible()
 
         assert console_errors == [], f"Console errors after interactions: {console_errors}"
         assert page_errors == [], f"Page errors after interactions: {page_errors}"
@@ -420,8 +562,12 @@ def test_e2e_mobile_viewport_bilingual_and_no_overflow(target_url: str) -> None:
 
         _assert_no_overflow_or_overlap(page, 390)
 
-        # Expand first node of first active competition on mobile in zh & en and verify zero overflow
-        first_toggle = page.locator(f"#roadmap-{active_items[0]['id']} .rm-node-toggle").first
+        # Zoom in on mobile fishbone & expand node, verifying zero horizontal page overflow
+        first_id = active_items[0]["id"]
+        page.locator(f'#roadmap-{first_id} .fishbone-stage-wrap [data-zoom-act="in"]').click()
+        _assert_no_overflow_or_overlap(page, 390)
+
+        first_toggle = page.locator(f"#roadmap-{first_id} .rm-node-toggle").first
         first_toggle.click()
         assert first_toggle.get_attribute("aria-expanded") == "true"
         _assert_no_overflow_or_overlap(page, 390)

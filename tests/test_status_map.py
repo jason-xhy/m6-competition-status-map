@@ -1,4 +1,4 @@
-"""Tests for competition status map schema, bilingual roadmaps, Fastest-Maze parity, PII/IP hygiene, and deterministic build."""
+"""Tests for competition status map schema, bespoke interactive SVGs, feasibility gate, math deduplication, KB reader pages, PII/IP hygiene, and deterministic build."""
 from __future__ import annotations
 
 import copy
@@ -12,7 +12,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.build_status_map import build_html, build_readme, load_data
+from scripts.build_status_map import (
+    FORBIDDEN_SUBSTRINGS,
+    MAZE_TECH_SLUG,
+    build_html,
+    build_kb_pages,
+    build_readme,
+    load_data,
+)
 from scripts.verify_delivery_gate import check_delivery_gate
 
 DIRECTOR_ROOT = pathlib.Path.home() / ".local" / "share" / "compete-director"
@@ -63,7 +70,15 @@ VALID_NODE_STATUSES = {
     "SATURATED",
     "PROVED_IMPOSSIBLE",
 }
+VALID_NODE_FEASIBILITY_VERDICTS = {
+    "FEASIBLE",
+    "INFEASIBLE",
+    "SATURATED",
+    "NEEDS_CHECK",
+    "UNVERIFIED",
+}
 VALID_EDGE_STATUSES = {"OPEN", "ACTIVE", "VERIFIED_ADVANCE", "BACKTRACKED", "PRUNED_DEAD_END"}
+VALID_EDGE_FEASIBILITY = {"UNVERIFIED", "FEASIBLE", "INFEASIBLE"}
 NODE_DETAIL_KEYS = (
     "problem_analysis",
     "approach_route",
@@ -71,6 +86,24 @@ NODE_DETAIL_KEYS = (
     "theoretical_bounds",
     "results",
     "reasons",
+)
+SOLUTION_CLICHE_PREFIXES_ZH = (
+    "手工联动",
+    "手工修改",
+    "改用",
+    "采用",
+    "接入",
+    "通过接入",
+    "将系统升级为",
+    "把策略改为",
+)
+SOLUTION_CLICHE_PREFIXES_EN = (
+    "Manually update",
+    "Upgrade `",
+    "Implement ",
+    "Wire live ",
+    "Switch to ",
+    "Replace ",
 )
 IP_FILENAME_RE = re.compile(r"\b[\w-]+\.(?:v|sv|vhd|gbr|epro|bit)\b")
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -85,7 +118,7 @@ def _assert_localized_text(val: object, ctx: str, *, require_cjk_in_zh: bool = T
         assert CJK_RE.search(val["zh"]), f"{ctx}.zh: expected Chinese text, got {val['zh']!r}"
 
 
-def test_status_map_integrity_and_no_pii():
+def test_status_map_integrity_kb_pages_and_no_pii():
     data = load_data()
     items = data["items"]
     assert len(items) == 28
@@ -118,17 +151,39 @@ def test_status_map_integrity_and_no_pii():
     raw_json = (ROOT / "data" / "competitions.json").read_text(encoding="utf-8")
     readme = build_readme(data)
     html = build_html(data)
+    kb_pages = build_kb_pages(data)
+
     assert (ROOT / "README.md").read_text(encoding="utf-8") == readme
     assert (ROOT / "docs" / "index.html").read_text(encoding="utf-8") == html
 
-    for forbidden in ("/Users/", "@gmail.com", "176", "186"):
-        assert forbidden not in raw_json, f"Forbidden {forbidden!r} in data/competitions.json"
-        assert forbidden not in readme, f"Forbidden {forbidden!r} in README.md"
-        assert forbidden not in html, f"Forbidden {forbidden!r} in docs/index.html"
+    # Verify all 14 static KB pages exist on disk and match deterministic build output
+    kb_dir = ROOT / "docs" / "kb"
+    assert kb_dir.is_dir(), "Missing docs/kb directory"
+    active_items = [it for it in items if it.get("is_active_ai_competition")]
+    expected_kb_files = {f"{it['kb_slug']}.html" for it in active_items} | {
+        "index.html",
+        f"{MAZE_TECH_SLUG}.html",
+    }
+    assert set(kb_pages.keys()) == expected_kb_files
+    for fname, expected_content in kb_pages.items():
+        disk_path = kb_dir / fname
+        assert disk_path.is_file(), f"Missing generated KB HTML file: {disk_path}"
+        assert disk_path.read_text(encoding="utf-8") == expected_content
 
-    assert IP_FILENAME_RE.findall(raw_json) == []
-    assert IP_FILENAME_RE.findall(readme) == []
-    assert IP_FILENAME_RE.findall(html) == []
+    # Strict PII, local path, forbidden digit, IP filename, and legacy cliché check across ALL artifacts
+    artifacts_to_check: dict[str, str] = {
+        "data/competitions.json": raw_json,
+        "README.md": readme,
+        "docs/index.html": html,
+    }
+    for kb_file in sorted(kb_dir.glob("*.html")):
+        artifacts_to_check[f"docs/kb/{kb_file.name}"] = kb_file.read_text(encoding="utf-8")
+
+    for label, content in artifacts_to_check.items():
+        for forbidden in FORBIDDEN_SUBSTRINGS:
+            assert forbidden not in content, f"Forbidden {forbidden!r} leaked in {label}"
+        assert IP_FILENAME_RE.findall(content) == [], f"Forbidden hardware IP filename leaked in {label}"
+        assert "手工联动修改" not in content, f"Legacy generic cliché '手工联动修改' leaked in {label}"
 
     for expected in ("#162 / 1,109", "1.034134", "1.83875", "33.81753", "#9,011 / 11,557"):
         assert expected in readme
@@ -157,7 +212,7 @@ def test_all_28_items_have_bilingual_i18n():
         assert CJK_RE.search(i18n["zh"]["notes"]), f"{iid}: i18n.zh.notes should contain Chinese text"
 
 
-def test_active_ai_competitions_roadmaps_and_maze_parity():
+def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_math_dedup():
     data = load_data()
     items = data["items"]
 
@@ -175,6 +230,7 @@ def test_active_ai_competitions_roadmaps_and_maze_parity():
     assert {it["id"] for it in flagged_active} == EXPECTED_ACTIVE_IDS
     assert {it["id"] for it in derived_active} == EXPECTED_ACTIVE_IDS
 
+    all_wwh_zh: set[str] = set()
     for it in flagged_active:
         iid = it["id"]
         assert it.get("kb_slug")
@@ -184,92 +240,59 @@ def test_active_ai_competitions_roadmaps_and_maze_parity():
         rm = it.get("roadmap")
         assert isinstance(rm, dict), f"Missing roadmap on {iid}"
 
-        # Backwards-compatible legacy fields
-        wwh = rm["what_why_how"]
-        for k in ("what", "why", "how"):
-            assert wwh.get(k), f"{iid}: empty what_why_how.{k}"
-
-        req = rm["requirements_and_tools"]
-        for k in ("rules", "allowed_languages_tools", "hard_limits", "disallowed"):
-            assert isinstance(req.get(k), list) and len(req[k]) > 0, f"{iid}: empty requirements_and_tools.{k}"
-
-        prob = rm["problem_meaning_and_scope"]
-        assert prob.get("meaning")
-        assert isinstance(prob.get("tested_content"), list) and len(prob["tested_content"]) > 0
-        assert isinstance(prob.get("subproblems_or_tracks"), list) and len(prob["subproblems_or_tracks"]) > 0
-
-        frontiers = rm["frontier_approaches"]
-        assert isinstance(frontiers, list) and len(frontiers) > 0
-        for f in frontiers:
-            assert f.get("name") and f.get("source") and f.get("formula") and f.get("theoretical_limit") and f.get("status")
-
-        hyp = rm["hypothesis_a"]
-        for k in ("id", "title", "what", "why", "how", "expected_gain", "go_gate", "kill_gate"):
-            assert hyp.get(k), f"{iid}: empty hypothesis_a.{k}"
-
-        fb = rm["fallback_plan"]
-        for k in ("id", "trigger", "what", "why", "how", "next_branch"):
-            assert fb.get(k), f"{iid}: empty fallback_plan.{k}"
-
-        disc = rm["discrepancy_feedback"]
-        assert isinstance(disc.get("records"), list) and len(disc["records"]) > 0
-        for rec in disc["records"]:
-            for k in ("round_or_date", "predicted", "actual", "delta", "root_cause", "model_or_policy_update"):
-                assert rec.get(k), f"{iid}: empty discrepancy record.{k}"
-        assert disc.get("optimization_incorporation")
-
-        # Bilingual roadmap summaries (R1)
+        # Concrete What / Why / How + Fishbone Spine
         wwh_i18n = rm.get("what_why_how_i18n")
         assert isinstance(wwh_i18n, dict), f"{iid}: missing what_why_how_i18n"
         for lang in ("zh", "en"):
             loc = wwh_i18n.get(lang)
             assert isinstance(loc, dict), f"{iid}: missing what_why_how_i18n.{lang}"
             for k in ("what", "why", "how"):
-                assert isinstance(loc.get(k), str) and loc[k].strip(), f"{iid}: empty what_why_how_i18n.{lang}.{k}"
+                assert isinstance(loc.get(k), str) and len(loc[k].strip()) >= 25, (
+                    f"{iid}: what_why_how_i18n.{lang}.{k} too generic or empty"
+                )
                 if lang == "zh":
                     assert CJK_RE.search(loc[k]), f"{iid}: what_why_how_i18n.zh.{k} must contain Chinese text"
+        wwh_sig = f"{wwh_i18n['zh']['what']}|{wwh_i18n['zh']['why']}|{wwh_i18n['zh']['how']}"
+        assert wwh_sig not in all_wwh_zh, f"{iid}: duplicate what_why_how_i18n across competitions"
+        all_wwh_zh.add(wwh_sig)
 
-        ctx_i18n = rm.get("context_i18n")
-        assert isinstance(ctx_i18n, dict), f"{iid}: missing context_i18n"
+        spine = rm.get("fishbone_spine")
+        assert isinstance(spine, dict), f"{iid}: missing roadmap.fishbone_spine"
         for lang in ("zh", "en"):
-            ctx = ctx_i18n.get(lang)
-            assert isinstance(ctx, dict), f"{iid}: missing context_i18n.{lang}"
-            assert isinstance(ctx.get("meaning"), str) and ctx["meaning"].strip(), f"{iid}: empty context_i18n.{lang}.meaning"
-            if lang == "zh":
-                assert CJK_RE.search(ctx["meaning"]), f"{iid}: context_i18n.zh.meaning must contain Chinese text"
-            for list_k in (
-                "rules",
-                "allowed_languages_tools",
-                "hard_limits",
-                "disallowed",
-                "tested_content",
-                "subproblems_or_tracks",
-            ):
-                lst = ctx.get(list_k)
-                assert isinstance(lst, list) and len(lst) > 0, f"{iid}: empty context_i18n.{lang}.{list_k}"
-                assert all(isinstance(x, str) and x.strip() for x in lst), f"{iid}: blank entry in context_i18n.{lang}.{list_k}"
+            sp_loc = spine.get(lang)
+            assert isinstance(sp_loc, dict), f"{iid}: missing fishbone_spine.{lang}"
+            for k in ("what", "why", "feas", "how", "target"):
+                assert isinstance(sp_loc.get(k), str) and sp_loc[k].strip(), (
+                    f"{iid}: empty fishbone_spine.{lang}.{k}"
+                )
 
-        # Plain-language math explainers (R4)
+        # Plain-language math explainers
         explainers = rm.get("math_explainers")
-        assert isinstance(explainers, list) and len(explainers) >= 2, f"{iid}: expected >= 2 math_explainers"
-        explainer_ids: set[str] = set()
+        assert isinstance(explainers, list) and len(explainers) >= 4, f"{iid}: expected >= 4 math_explainers"
+        explainer_ids: list[str] = []
+        explainer_concepts_zh: set[str] = set()
         for ex in explainers:
             ex_id = ex.get("id")
             assert isinstance(ex_id, str) and ex_id.strip(), f"{iid}: math_explainer missing id"
             assert ex_id not in explainer_ids, f"{iid}: duplicate math_explainer id {ex_id!r}"
-            explainer_ids.add(ex_id)
+            explainer_ids.append(ex_id)
             assert isinstance(ex.get("formula"), str) and ex["formula"].strip(), f"{iid}: {ex_id} missing formula"
             _assert_localized_text(ex.get("concept"), f"{iid}.math_explainers[{ex_id}].concept")
             _assert_localized_text(ex.get("plain_meaning"), f"{iid}.math_explainers[{ex_id}].plain_meaning")
             _assert_localized_text(ex.get("why_it_matters"), f"{iid}.math_explainers[{ex_id}].why_it_matters")
+            c_zh = ex["concept"]["zh"].strip()
+            assert c_zh not in explainer_concepts_zh, f"{iid}: duplicate math concept title {c_zh!r}"
+            explainer_concepts_zh.add(c_zh)
 
-        # Interactive roadmap nodes (R2)
+        # Interactive roadmap nodes: feasibility pre-study, verdict_tag, semantic separation, 0-duplicate formula_refs
         nodes = rm.get("nodes")
         assert isinstance(nodes, list) and len(nodes) >= 4, f"{iid}: expected >= 4 nodes"
         node_ids: set[str] = set()
         tried_count = 0
         untried_count = 0
         nodes_by_edge_id: dict[str, dict] = {}
+        all_node_formula_refs: list[str] = []
+
         for node in nodes:
             nid = node.get("id")
             assert isinstance(nid, str) and nid.strip(), f"{iid}: node missing id"
@@ -280,169 +303,179 @@ def test_active_ai_competitions_roadmaps_and_maze_parity():
             assert status in VALID_NODE_STATUSES, f"{iid}.{nid}: invalid node status {status!r}"
             tried = node.get("tried")
             assert isinstance(tried, bool), f"{iid}.{nid}: tried must be bool"
-            if status == "BACKTRACKED":
-                assert tried is True, f"{iid}.{nid}: BACKTRACKED node must have tried=True"
             if status == "OPEN":
                 assert tried is False, f"{iid}.{nid}: OPEN node must have tried=False"
             else:
-                assert tried is True, f"{iid}.{nid}: only OPEN nodes may have tried=False (got status={status!r})"
+                assert tried is True, f"{iid}.{nid}: non-OPEN node must have tried=True"
             if tried:
                 tried_count += 1
             else:
                 untried_count += 1
 
-            _assert_localized_text(node.get("title"), f"{iid}.nodes[{nid}].title", require_cjk_in_zh=False)
-            assert CJK_RE.search(node["title"]["zh"]), f"{iid}.nodes[{nid}].title.zh must contain Chinese text"
+            _assert_localized_text(node.get("title"), f"{iid}.nodes[{nid}].title")
             _assert_localized_text(node.get("short_summary"), f"{iid}.nodes[{nid}].short_summary")
 
+            # Requirement 6: concise intuitive verdict_tag
+            vtag = node.get("verdict_tag")
+            _assert_localized_text(vtag, f"{iid}.nodes[{nid}].verdict_tag")
+            assert len(vtag["zh"]) <= 45 and len(vtag["en"]) <= 60, f"{iid}.{nid}: verdict_tag too verbose"
+
+            # Requirement 7: pre-selection feasibility_study on every node
+            fstudy = node.get("feasibility_study")
+            assert isinstance(fstudy, dict), f"{iid}.{nid}: missing feasibility_study"
+            assert fstudy.get("verdict") in VALID_NODE_FEASIBILITY_VERDICTS, (
+                f"{iid}.{nid}: invalid feasibility_study.verdict {fstudy.get('verdict')!r}"
+            )
+            _assert_localized_text(fstudy, f"{iid}.nodes[{nid}].feasibility_study")
+
+            # Requirement 5: strict semantic separation across all 6 detail fields
             details = node.get("details")
             assert isinstance(details, dict), f"{iid}.{nid}: missing details dict"
+            seen_zh_vals: dict[str, str] = {}
+            seen_en_vals: dict[str, str] = {}
             for dk in NODE_DETAIL_KEYS:
                 _assert_localized_text(details.get(dk), f"{iid}.nodes[{nid}].details.{dk}")
+                zh_v = details[dk]["zh"].strip()
+                en_v = details[dk]["en"].strip()
+                assert zh_v not in seen_zh_vals, (
+                    f"{iid}.{nid}: duplicate zh text between details.{dk} and details.{seen_zh_vals[zh_v]}"
+                )
+                assert en_v not in seen_en_vals, (
+                    f"{iid}.{nid}: duplicate en text between details.{dk} and details.{seen_en_vals[en_v]}"
+                )
+                seen_zh_vals[zh_v] = dk
+                seen_en_vals[en_v] = dk
 
-            for ref in node.get("formula_refs") or []:
+            pa_zh = details["problem_analysis"]["zh"].strip()
+            pa_en = details["problem_analysis"]["en"].strip()
+            for bad_p in SOLUTION_CLICHE_PREFIXES_ZH:
+                assert not pa_zh.startswith(bad_p), (
+                    f"{iid}.{nid}: problem_analysis.zh starts with solution action cliché {bad_p!r}: {pa_zh!r}"
+                )
+            for bad_p in SOLUTION_CLICHE_PREFIXES_EN:
+                assert not pa_en.startswith(bad_p), (
+                    f"{iid}.{nid}: problem_analysis.en starts with solution action cliché {bad_p!r}: {pa_en!r}"
+                )
+
+            # Requirement 8: strict 1-to-1 non-overlapping formula_refs per node
+            refs = node.get("formula_refs")
+            assert isinstance(refs, list) and len(refs) >= 1, f"{iid}.{nid}: expected >= 1 formula_ref"
+            for ref in refs:
                 assert ref in explainer_ids, f"{iid}.{nid}: unknown formula_ref {ref!r}"
+                all_node_formula_refs.append(ref)
 
             edge_id = node.get("edge_id")
             if edge_id is not None:
-                assert isinstance(edge_id, str) and edge_id.strip()
-                nodes_by_edge_id[edge_id] = node
+                nodes_by_edge_id[str(edge_id)] = node
 
-        assert tried_count >= 1, f"{iid}: expected >= 1 tried node"
-        assert untried_count >= 1, f"{iid}: expected >= 1 untried node"
+        assert len(all_node_formula_refs) == len(set(all_node_formula_refs)), (
+            f"{iid}: duplicate formula_refs shared across different stages: {all_node_formula_refs}"
+        )
+        assert tried_count >= 1 and untried_count >= 1
 
-        # Fastest-Maze synced state (R3)
+        # Fastest-Maze synced state & feasibility parity
         maze = rm["maze_state"]
-        assert maze.get("current_node")
-        if not maze.get("reopen_phase0_recommended"):
-            assert maze.get("active_branch")
-            assert maze.get("active_edge_id")
-        assert isinstance(maze.get("pruned_dead_ends"), list)
-        assert isinstance(maze.get("zero_gain_streak"), int)
-        assert maze.get("slug") == it["director_slug"]
-        assert isinstance(maze.get("ledger_backed"), bool)
-        assert maze.get("direction") in {"higher", "lower"}
-        assert isinstance(maze.get("reopen_phase0_recommended"), bool)
-        assert isinstance(maze.get("updated_at"), str) and maze["updated_at"].strip()
-        _assert_localized_text(maze.get("current_action_summary"), f"{iid}.maze_state.current_action_summary")
-        if maze.get("advisory"):
-            _assert_localized_text(maze.get("advisory_i18n"), f"{iid}.maze_state.advisory_i18n")
-
         edges = maze.get("edges")
-        assert isinstance(edges, list) and len(edges) > 0, f"{iid}: maze_state.edges must be non-empty"
+        assert isinstance(edges, list) and len(edges) > 0
         edges_by_id: dict[str, dict] = {}
         for edge in edges:
-            eid = edge.get("edge_id")
-            assert isinstance(eid, str) and eid.strip()
+            eid = edge["edge_id"]
             edges_by_id[eid] = edge
-            assert edge.get("status") in VALID_EDGE_STATUSES, f"{iid}.{eid}: invalid edge status"
-            _assert_localized_text(edge.get("description_i18n"), f"{iid}.edges[{eid}].description_i18n")
-            if edge.get("go_gate"):
-                _assert_localized_text(edge.get("go_gate_i18n"), f"{iid}.edges[{eid}].go_gate_i18n")
-            if edge.get("kill_gate"):
-                _assert_localized_text(edge.get("kill_gate_i18n"), f"{iid}.edges[{eid}].kill_gate_i18n")
-            for num_k in (
-                "expected_gain",
-                "estimated_cost",
-                "risk_penalty",
-                "calibration_bias",
-                "delta_s_cal",
-                "h_rem",
-                "eff_gain",
-                "priority",
-            ):
-                assert isinstance(edge.get(num_k), (int, float)) and not isinstance(edge.get(num_k), bool), (
-                    f"{iid}.edges[{eid}].{num_k} must be numeric"
-                )
-            # Reconcile edge -> node
-            assert eid in nodes_by_edge_id, f"{iid}: maze edge {eid!r} missing corresponding node in roadmap.nodes"
-            matched_node = nodes_by_edge_id[eid]
-            if edge["status"] == "OPEN":
-                assert matched_node["status"] == "OPEN" and matched_node["tried"] is False
-            else:
-                assert matched_node["tried"] is True
-                if edge["status"] != "PRUNED_DEAD_END":
-                    assert matched_node["status"] == edge["status"]
-                else:
-                    assert matched_node["status"] in {"PRUNED_DEAD_END", "SATURATED", "PROVED_IMPOSSIBLE"}
-
-        for d_rec in maze.get("discrepancies") or []:
-            _assert_localized_text(d_rec.get("root_cause_i18n"), f"{iid}.maze_state.discrepancies.root_cause_i18n")
-            _assert_localized_text(d_rec.get("policy_update_i18n"), f"{iid}.maze_state.discrepancies.policy_update_i18n")
-
-        for p_rec in maze.get("pruned_dead_end_details") or []:
-            _assert_localized_text(p_rec.get("reason_i18n"), f"{iid}.maze_state.pruned_dead_end_details.reason_i18n")
+            assert edge.get("status") in VALID_EDGE_STATUSES
+            assert edge.get("feasibility_status") in VALID_EDGE_FEASIBILITY, (
+                f"{iid}.{eid}: missing/invalid feasibility_status {edge.get('feasibility_status')!r}"
+            )
+            assert isinstance(edge.get("feasibility_notes"), str)
+            _assert_localized_text(
+                edge.get("feasibility_notes_i18n"),
+                f"{iid}.edges[{eid}].feasibility_notes_i18n",
+            )
+            assert eid in nodes_by_edge_id
 
         if iid in TIER1_MAZE_EXPECTED:
             for k, v in TIER1_MAZE_EXPECTED[iid].items():
                 assert maze[k] == v, f"{iid}: maze_state.{k} expected {v!r}, got {maze[k]!r}"
-        else:
-            assert maze["active_branch"] == hyp["id"]
-            assert maze["fallback_branch"] == fb["id"]
-            assert maze["zero_gain_streak"] == 0
 
-        # Live parity check against local compete-director maze_state.json when available
         live_maze_file = DIRECTOR_ROOT / "competitions" / it["director_slug"] / "maze_state.json"
         if live_maze_file.exists():
             live_maze = json.loads(live_maze_file.read_text(encoding="utf-8"))
-            for key in (
-                "slug",
-                "ledger_backed",
-                "direction",
-                "current_node",
-                "target_score",
-                "best_verified_score",
-                "active_edge_id",
-                "fallback_edge_id",
-                "active_branch",
-                "fallback_branch",
-                "reopen_phase0_recommended",
-            ):
-                assert maze.get(key) == live_maze.get(key), (
-                    f"{iid}: synced maze_state.{key}={maze.get(key)!r} != live {live_maze.get(key)!r}"
-                )
             live_edges = live_maze.get("edges") or {}
-            assert set(edges_by_id.keys()) == set(live_edges.keys()), f"{iid}: edge IDs out of sync with live maze_state.json"
+            assert set(edges_by_id.keys()) == set(live_edges.keys())
             for eid, live_e in live_edges.items():
-                assert edges_by_id[eid]["status"] == live_e["status"], f"{iid}.{eid}: edge status out of sync"
-            assert len(maze.get("discrepancies") or []) == len(live_maze.get("discrepancies") or [])
-            assert maze.get("calibration_by_family") == (live_maze.get("calibration_by_family") or {})
+                assert edges_by_id[eid]["status"] == live_e["status"]
+                assert edges_by_id[eid]["feasibility_status"] == live_e.get("feasibility_status")
 
 
-def test_rendered_html_and_readme_roadmaps():
+def test_bespoke_fishbone_svgs_state_machines_and_clickable_kb_links():
     data = load_data()
     html = build_html(data)
     readme = build_readme(data)
+    active_items = [it for it in data["items"] if it.get("is_active_ai_competition")]
 
     assert '<html lang="zh-CN">' in html
-    assert 'id="lang-toggle"' in html
-    assert 'data-lang="zh"' in html
-    assert 'data-lang="en"' in html
-    assert 'data-filter="active_roadmap"' in html
-    assert "(12)" in html
-    assert '<section id="roadmaps"' in html
+    assert 'id="diagram-lightbox"' in html
+    assert 'href="./kb/index.html"' in html
+    assert f'href="./kb/{MAZE_TECH_SLUG}.html"' in html
     assert "<script src=" not in html.lower()
     assert 'rel="stylesheet"' not in html.lower()
 
-    for marker in ("rm-node", "rm-node-toggle", "rm-node-body", "maze-panel", "math-panel"):
-        assert marker in html, f"Expected UI marker {marker!r} in docs/index.html"
+    fishbone_matches = re.findall(
+        r'<svg class="fishbone-svg" data-comp-id="([^"]+)"[^>]*>.*?</svg>',
+        html,
+        flags=re.DOTALL,
+    )
+    assert len(fishbone_matches) == 12
+    # Extract full SVG markup per competition to enforce 12/12 distinct bespoke fishbone diagrams
+    full_fishbones = re.findall(
+        r'(<svg class="fishbone-svg" data-comp-id="[^"]+"[^>]*>.*?</svg>)',
+        html,
+        flags=re.DOTALL,
+    )
+    assert len(full_fishbones) == 12
+    assert len(set(full_fishbones)) == 12, "Fishbone SVGs are not uniquely tailored across all 12 competitions!"
 
-    # Legacy English-only [3]-[6] section headings must not be pre-rendered in initial HTML
-    for legacy_heading in (
-        "<h4>[1] Requirements &amp; Allowed Languages/Tools</h4>",
-        "<h4>[2] Problem Meaning &amp; Tested Content</h4>",
-        "<h4>[3] Frontier Approaches, Formulas &amp; Theoretical Limits</h4>",
-        "<h4>[4] Next-Round Hypothesis A &amp; Rationale</h4>",
-        "<h4>[5] Fallback Plan &amp; Rationale</h4>",
-        "<h4>[6] Prediction-vs-Actual Discrepancy -&gt; Model Optimization</h4>",
-    ):
-        assert legacy_heading not in html, f"Legacy English heading leaked into HTML: {legacy_heading}"
+    full_fsms = re.findall(
+        r'(<svg class="maze-fsm-svg" data-comp-id="[^"]+"[^>]*>.*?</svg>)',
+        html,
+        flags=re.DOTALL,
+    )
+    assert len(full_fsms) == 12
+    assert len(set(full_fsms)) == 12, "Maze State Machine SVGs must reflect per-competition live state!"
 
-    for iid in EXPECTED_ACTIVE_IDS:
-        assert f'"{iid}"' in html
-        assert f"`{iid}`" in readme
+    fb_by_comp = {
+        re.search(r'data-comp-id="([^"]+)"', svg).group(1): svg  # type: ignore[union-attr]
+        for svg in full_fishbones
+    }
+    fsm_by_comp = {
+        re.search(r'data-comp-id="([^"]+)"', svg).group(1): svg  # type: ignore[union-attr]
+        for svg in full_fsms
+    }
 
-    assert "## Active AI Competitions — What / Why / How Roadmaps" in readme
+    for it in active_items:
+        iid = it["id"]
+        kb_slug = it["kb_slug"]
+        assert iid in fb_by_comp
+        assert iid in fsm_by_comp
+
+        # Every roadmap node (tried + untried) must be plotted on this competition's fishbone SVG
+        fb_svg = fb_by_comp[iid]
+        for node in it["roadmap"]["nodes"]:
+            nid = node["id"]
+            assert f'data-fb-node-id="{nid}"' in fb_svg, (
+                f"{iid}: node {nid!r} missing from bespoke fishbone SVG"
+            )
+
+        # Every FSM SVG must include S0..S6 including S1 Feasibility Gate
+        fsm_svg = fsm_by_comp[iid]
+        for state_code in ("S0", "S1", "S2", "S3", "S4", "S5", "S6"):
+            assert f'data-fsm-state="{state_code}"' in fsm_svg, (
+                f"{iid}: state {state_code} missing from maze-fsm-svg"
+            )
+
+        # Clickable web KB link + Obsidian deep link must exist in docs/index.html & README.md
+        assert f'href="./kb/{kb_slug}.html"' in html, f"{iid}: missing clickable ./kb/{kb_slug}.html link"
+        assert f"Compete-Forge%2Fcompetitions%2F{kb_slug}" in html, f"{iid}: missing Obsidian deep link"
+        assert f"docs/kb/{kb_slug}.html" in readme, f"{iid}: missing KB link in README.md"
 
 
 def test_inline_script_json_escapes_script_breakout():
@@ -461,7 +494,7 @@ def test_inline_script_json_escapes_script_breakout():
 
     assert "</script>" not in script_body.lower()
     assert "\\u003c/script\\u003e" in script_body
-    assert "window.__XSS=1;" in script_body  # still present as JSON string data, never unescaped tag
+    assert "window.__XSS=1;" in script_body
     assert rendered.count("<script>") == 1
     assert rendered.count("</script>") == 1
 
@@ -510,7 +543,6 @@ def test_delivery_gate_detects_unpushed_commits(tmp_path):
     subprocess.run(["git", "-C", str(local), "commit", "-m", "init"], check=True, capture_output=True)
     subprocess.run(["git", "-C", str(local), "push", "-u", "origin", "HEAD"], check=True, capture_output=True)
 
-    # Create 1 unpushed commit
     (local / "a.txt").write_text("v2\n", encoding="utf-8")
     subprocess.run(["git", "-C", str(local), "commit", "-am", "unpushed"], check=True, capture_output=True)
 

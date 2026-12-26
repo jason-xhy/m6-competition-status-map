@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Compete-Forge 竞赛知识库总览目录 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html">← 返回 M6 竞赛进度总看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Compete-Forge 竞赛知识库总览目录</h1>
+      <div class="kb-sub">12 场现役 AI 竞赛完整技术档案与 Fastest-Maze 迭代方法论（支持网页直读与 Obsidian 桌面深链）</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>现役赛题文档:</strong> 12 篇</span><span class="kb-chip"><strong>核心方法论:</strong> 1 篇</span><span class="kb-chip"><strong>脱敏校验:</strong> 已通过零路径/零隐私门禁</span></div>
+    </header>
+    <article class="kb-article">
+      <div class="kb-index-grid"><div class="kb-idx-card">
+          <h3>🧭 Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论</h3>
+          <div class="kb-idx-meta"><span>核心方法论</span> · <span>7 态闭环 + S1 可行性预研门禁</span></div>
+          <div class="kb-idx-links">
+            <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">📖 阅读方法论</a>
+            <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Ftechniques%2FFastest-Maze-Competition-Iteration">Obsidian ↗</a>
+          </div>
+        </div><div class="kb-idx-card">
+              <h3>魔搭 AI 公开赛 2027（赛道 4.3 长程递归自改进）</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>ModelScope 魔搭</strong></span>
+                <span>奖金: <strong>奖金 + 算力 + Token 补贴</strong></span>
+                <span>节点: <code>R1_BENCH_48TASK_ZERO_FORGETTING</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./modelscope-2027.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-modelscope-2027">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fmodelscope-2027">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>IEEE HOST 2027 — GhostGate 硬件安全挑战赛</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>PilotCrew / IEEE HOST</strong></span>
+                <span>奖金: <strong>&gt;$5,000（三赛道）</strong></span>
+                <span>节点: <code>R1_LOCAL_AST_5_OF_5_READY</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./ieee-host-2027.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-host-2027">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fieee-host-2027">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Tindie × PCBWay AI 硬件创意挑战赛 2026</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Tindie</strong></span>
+                <span>奖金: <strong>$2,500</strong></span>
+                <span>节点: <code>R1_IP_GATE_ZERO_VIOLATIONS</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./tindie-ai-hardware-2026.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-tindie-ai-hardware-2026">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Ftindie-ai-hardware-2026">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>FrontierOR 智能体运筹优化挑战赛</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>FrontierOR</strong></span>
+                <span>奖金: <strong>$21,000</strong></span>
+                <span>节点: <code>R30_P_OPENEVOLVE_PIVOT</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./frontieror-challenge.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-frontieror-challenge">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Ffrontieror-challenge">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Google Quantum AI — 可验证量子电路编译挑战赛</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Kaggle</strong></span>
+                <span>奖金: <strong>$150,000</strong></span>
+                <span>节点: <code>R42_P_DQI_EVOLVE_PIVOT</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./google-verifiable-quantum-circuit-compilation.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-kaggle-quantum-circuit">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fgoogle-verifiable-quantum-circuit-compilation">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Kaggle — 识别大模型归属 (Name That LLM)</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Kaggle</strong></span>
+                <span>奖金: <strong>$50,000</strong></span>
+                <span>节点: <code>R19_BICLUSTER_STACK</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./name-that-llm.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-kaggle-name-that-llm">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fname-that-llm">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Kaggle — 正方形装箱挑战赛 (Squares in Squares)</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Kaggle</strong></span>
+                <span>奖金: <strong>$50,000（含季度里程碑奖）</strong></span>
+                <span>节点: <code>R0_SQUARE_PACKING_BOOTSTRAP</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./kaggle-squares-in-squares.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-kaggle-squares-in-squares">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fkaggle-squares-in-squares">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Zindi / AMD — 全球物理 AI 行为安全挑战赛</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Zindi / AMD</strong></span>
+                <span>奖金: <strong>$10,000</strong></span>
+                <span>节点: <code>R0_SAFETY_RISK_BOOTSTRAP</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./zindi-amd-physical-ai-safety.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-zindi-amd-physical-ai-safety">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fzindi-amd-physical-ai-safety">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Zindi / ITU — 无线接入网 AI 智能体挑战赛</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Zindi / ITU</strong></span>
+                <span>奖金: <strong>€30,000 + MWC 2027 差旅</strong></span>
+                <span>节点: <code>R0_RAN_AGENT_BOOTSTRAP</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./zindi-itu-ai-agents-ran.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-zindi-itu-ai-agents-ran">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fzindi-itu-ai-agents-ran">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>Twilio 实时语音 AI 黑客松</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>Devpost</strong></span>
+                <span>奖金: <strong>$30,000</strong></span>
+                <span>节点: <code>R1_LOCAL_MVP_8_OF_8_VERIFIED</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./twilio-voice-ai-hackathon.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-twilio-voice-ai-hackathon">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Ftwilio-voice-ai-hackathon">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>IEEE 赋能十亿生命挑战赛 IV (EBL 2027)</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>IEEE PELS</strong></span>
+                <span>奖金: <strong>$535,000</strong></span>
+                <span>节点: <code>R1_TASK_A7_CONCEPT_DRAFTED</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./ieee-ebl-2027.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-ebl-2027">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fieee-ebl-2027">Obsidian ↗</a>
+              </div>
+            </div><div class="kb-idx-card">
+              <h3>IEEE IES 生成式 AI 挑战赛 2027</h3>
+              <div class="kb-idx-meta">
+                <span>平台: <strong>IEEE IES</strong></span>
+                <span>奖金: <strong>$9,000 + IRAI 2027 论文发表</strong></span>
+                <span>节点: <code>R1_SHORTLIST_REVIEW_PENDING</code></span>
+              </div>
+              <div class="kb-idx-links">
+                <a class="kb-nav-btn" href="./ieee-ies-genai-2027.html">📖 阅读知识库</a>
+                <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-ies-genai-2027">🐟 路线图与状态机</a>
+                <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fieee-ies-genai-2027">Obsidian ↗</a>
+              </div>
+            </div></div>
+    </article>
+  </main>
+</body>
+</html>

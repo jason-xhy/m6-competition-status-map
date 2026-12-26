@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回路线图总览看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Ftechniques%2FFastest-Maze-Competition-Iteration">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论</h1>
+      <div class="kb-sub">包含 S1 选路前可行性预研门禁、A* 校准增益选路、EWMA 乐观偏差修正与 K=2 防空转剪枝回退</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>类型:</strong> 核心方法论 (Technique)</span><span class="kb-chip"><strong>状态:</strong> verified</span><span class="kb-chip"><strong>适用范围:</strong> 全部 12 场现役 AI 竞赛</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论</h1>
+<div class="kb-callout kb-callout-abstract"><div class="kb-callout-title">一句话结论</div><div class=kb-callout-body>将每日 AI 竞赛迭代建模为有向分支图 <code class="kb-math-inline">G=(V,E)</code> 上的 <code class="kb-math-inline">A^*</code> 启发式最短路径搜索：<strong>用统一改善符号的预测-实际残差校准家族代理乐观偏差</strong>，按单位风险成本优先级动态选择 <strong>Hypothesis A</strong> 与 <strong>Fallback</strong>，一旦遭遇门禁失败即<strong>立即剪枝死路并合法回溯</strong>（严禁跳回 <code>STALLED</code>/<code>PROVED_IMPOSSIBLE</code> 范式，必要时触发 <code>reopen-phase0</code>）。</div></div>
+<h2>1. 解决的核心痛点</h2>
+<ol><li><strong>死胡同空转</strong>：在已被数学证伪或饱和的邻域内反复微调（与 <span class="kb-wikilink-ref">First-Principles-Feasibility-And-Anti-Spinning-Director</span> 的 <code>K=2</code> 熔断器深度协同）。</li><li><strong>未校准的代理乐观偏差</strong>：本地 CV/局部阶段估计（如 <code>FrontierOR R24</code> 本地 <code>1.0390</code> vs 线上 <code>1.034134</code>，或 <code>QuantumAI R41-&gt;R42</code> 局部 <code>263.33B</code> vs 全阶段 <code>427.52B</code>）系统性高估收益。</li><li><strong>无序回退</strong>：当 Hypothesis A 失败时误退回已经 <code>STALLED</code> 的旧分支，违反 <code>state_machine.py</code> 合法跃迁约束。</li></ol>
+<h2>2. 数学模型与分支选择公式（<code>director/maze.py</code>）</h2>
+<ol><li><strong>统一改善符号的预测-实际偏差（Improvement-Signed Residual）</strong>： $$\text{signed\_delta} = \begin{cases} S_{\text{actual}} - S_{\text{predicted}} &amp; \text{if direction}=\text{higher} \\ S_{\text{predicted}} - S_{\text{actual}} &amp; \text{if direction}=\text{lower} \end{cases}$$ 无论赛事指标越高越好还是越低越好，<strong><code class="kb-math-inline">\text{signed\_delta} &lt; 0</code> 恒代表本地代理过度乐观</strong>；按 <code>family_or_lever</code> 以 EWMA（<code class="kb-math-inline">\alpha = 0.5</code>）更新偏差估计 <code class="kb-math-inline">\hat{b}_f \leftarrow (1-\alpha)\hat{b}_f + \alpha\cdot\text{signed\_delta}</code>。</li></ol>
+<ol><li><strong>非截断校准增益与归一化剩余距离 <code class="kb-math-inline">h_{\text{rem}}(e) \in [0, 1]</code></strong>： $$\Delta S_{\text{cal}}(e) = \Delta \hat{S}(e) + \hat{b}_{f(e)}$$ （不截断负值，使严重高估分支单调沉底）；当已知 <code>best_verified_score</code> 与 <code>target_score</code> 时： $$h_{\text{rem}}(e) = \text{clip}\!\left(\frac{\text{gap\_to\_target} - \Delta S_{\text{cal}}(e)}{\max(\text{gap\_to\_target},\, \varepsilon)},\ 0.0,\ 1.0\right),\quad \varepsilon = 10^{-9}$$ 缺失基线或目标值时退化为 <code class="kb-math-inline">h_{\text{rem}}(e) = 0.0</code>（<code class="kb-math-inline">\Delta S_{\text{cal}} &gt; 0</code>）或 $1.0$（否则）。</li></ol>
+<ol><li><strong>单位风险成本优先级排序</strong>： $$\text{eff\_gain}(e) = \frac{\Delta S_{\text{cal}}(e)}{\max(c(e),\varepsilon)\cdot\big(1 + \max(0, \text{risk\_penalty}(e))\big)},\qquad \text{Priority}(e) = \text{eff\_gain}(e) - 0.25\, h_{\text{rem}}(e)$$ 对所有可行前沿边（<code>OPEN | ACTIVE</code>，且在 <code>ledger_backed=true</code> 下未被 <code>state.json</code> 置为 <code>STALLED/SATURATED/PROVED_IMPOSSIBLE/BLOCKED_EXTERNAL</code>）按 <code class="kb-math-inline">(\Delta S_{\text{cal}} &gt; 0,\, \text{Priority}(e),\, -c(e),\, \text{edge\_id})</code> 降序选出 <strong>Hypothesis A</strong> 与 <strong>Fallback</strong>。</li></ol>
+<h2>3. 失败剪枝、回溯与双初始化模式</h2>
+<ul><li><strong>双模式覆盖全 12 场现役竞赛</strong>：</li><li><strong>Tier-1 账本绑定模式（<code>--from-ledger</code>）</strong>：用于 <code>frontieror</code>、<code>quantumai</code>、<code>name-that-llm</code>，直接同步 <code>feasibility_ledger.yaml</code> 与 <code>state.json</code> 中的死路状态；</li><li><strong>Tier-2 看板引导模式（<code>--from-status-map data/competitions.json</code>）</strong>：在无 <code>feasibility_ledger.yaml</code> 时直接由 What/Why/How 路线图引导生成 <code>maze_state.json</code>。</li><li><strong>失败立即剪枝与回溯</strong>：<code>director maze step --failed</code> 仍会记录 <code>DiscrepancyRecord</code> 与更新 <code class="kb-math-inline">\hat{b}_f</code>，随即把失败边标为 <code>PRUNED_DEAD_END</code> 并切换至最优合法备选分支（若无合法替代或命中 <code>requires_phase0_reopen</code>，建议执行 <code>director transition &lt;slug&gt; --to reopen-phase0</code>）。</li></ul>
+<h2>4. 常用 CLI 操作</h2>
+<pre data-lang="bash"><code># 查看 Fastest-Maze 当前节点、Hypothesis A、Fallback 与家族偏差
+[local-path] maze status frontieror
+
+# 记录实测结果（自动更新 signed_delta、EWMA 校准并推进节点或剪枝回溯）
+[local-path] maze step quantumai \
+  --edge P_DQI_EVOLVE_SYNTHESIS --round R43_v2 \
+  --predicted 214.95 --actual 427.52 --failed --notes &quot;Cost_B stalled&quot;
+
+# 从看板 JSON 引导 Tier-2 赛事迷宫状态
+[local-path] maze init squares-in-squares \
+  --from-status-map data/competitions.json</code></pre>
+    </article>
+  </main>
+</body>
+</html>

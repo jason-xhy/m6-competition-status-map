@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Kaggle — 正方形装箱挑战赛 (Squares in Squares) — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmap-kaggle-squares-in-squares">← 返回该赛题路线图看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Fkaggle-squares-in-squares">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Kaggle — 正方形装箱挑战赛 (Squares in Squares)</h1>
+      <div class="kb-sub">Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>竞赛 ID:</strong> kaggle-squares-in-squares</span><span class="kb-chip"><strong>知识库 Slug:</strong> kaggle-squares-in-squares</span><span class="kb-chip"><strong>平台:</strong> Kaggle</span><span class="kb-chip"><strong>奖金池:</strong> $50,000（含季度里程碑奖）</span><span class="kb-chip"><strong>迷宫节点:</strong> R0_SQUARE_PACKING_BOOTSTRAP</span><span class="kb-chip"><strong>主力分支:</strong> P_CPP_MULTISTART_SA_LBFGS_INTERVAL</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26T14:10:00+08:00</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>Kaggle — Squares in Squares（\$50,000）</h1>
+<ul><li>链接：<a href="https://www.kaggle.com/competitions/squares-in-squares" target="_blank" rel="noopener">Kaggle 赛页</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED</code>（10%，<code>0 subs / 3,611 teams</code>，Live <code>#1 = 22.0205</code>；首个季度 <code>\$5k</code> 里程碑 <code>2027-01-17 UTC</code> / 北京 <code>2027-01-18</code>）。</li></ul>
+<div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code class="kb-math-inline">n = 1 \dots 1{,}000</code> 全部 1,000 个谜题中无重叠装箱单位正方形，最小化归一化边长浪费总和 <code class="kb-math-inline">\sum_{n=1}^{1000}\left(\frac{L_n}{\sqrt{n}} - 1\right)</code>（当前 <code>#1 = 22.0205</code>）。<br />- <strong>Why</strong>：官方允许部分提交，但缺失或被区间算术判重失败的 <code class="kb-math-inline">n</code> 会退化惩罚为 <code class="kb-math-inline">\lceil\sqrt{n}\rceil/\sqrt{n}-1</code>；普通 <code>float64</code> 容差（<code>1e-9</code>）在旋转角点处极易被线上严格区间算术拒绝。<br />- <strong>How</strong>：构建 <code>C++17</code> 多起点模拟退火 + L-BFGS / 增广拉格朗日排斥求解器（结合晶格块与双斜率斜条初始化），并以本地外扩区间算术验证器作为唯一门禁；若中小规模 <code class="kb-math-inline">n \le 64</code> 陷入局部旋转陷阱，回退至精确 MILP/CP-SAT 离散角度初始化 + 连续精修。</div></div>
+<h2>1. 赛制要求与允许语言/工具</h2>
+<ul><li><strong>赛制与配额</strong>：</li><li>共 <code>1,000</code> 道谜题（<code class="kb-math-inline">n = 1 \dots 1{,}000</code> 单位正方形），允许部分提交；<code>10 次/日</code> 提交上限，最终选定 1 份提交计分。</li><li>奖项结构：总池 <code>\$50,000</code>（<code>\$12k/\$10k/\$8k/\$5k/\$5k</code> + <code>2027-01-17</code> 与 <code>2027-04-18 23:59 UTC</code> 两个 <code>\$5k</code> 季度里程碑）；Entry <code>2027-07-12</code>，Final <code>2027-07-19</code>。</li><li>严格区间算术判重与边界校验：任意一对正方形存在重叠或越界即判该题无效并回退惩罚为 <code class="kb-math-inline">\lceil\sqrt{n}\rceil/\sqrt{n}-1</code>。</li><li><strong>允许语言/工具</strong>：<code>C++17</code> / <code>C++20</code> 原生多线程随时优化器（主计算核）、Python CSV 导出与外扩区间算术分离轴验证器、<code>OR-Tools CP-SAT</code> / <code>HiGHS</code>（小规模 <code class="kb-math-inline">n \le 64</code> 精确构造种子）。</li><li><strong>硬限制与禁用项</strong>：</li><li>所有中心与倾角须平移归一化至 <code class="kb-math-inline">[0, L_n]^2</code> 内且成对分离轴严格非交。</li><li>严禁未经外扩区间算术安全裕度校验的裸 <code>float64</code> 方案提交；严禁在几何碰撞内循环使用慢速纯 Python。</li></ul>
+<h2>2. 题目物理/业务含义与考察内容</h2>
+<ul><li><strong>物理/数学含义</strong>：经典的 Erdős–Graham 组合几何装箱问题——通过连续平移与任意角旋转，将 <code class="kb-math-inline">n</code> 个单位正方形紧凑嵌入最小轴对齐大正方形 <code class="kb-math-inline">[0, L_n]^2</code>。</li><li><strong>核心考察内容</strong>：</li><li><strong>非凸多边形排斥势能优化</strong>：在大量旋转接触边界中逃离局部极小值；</li><li><strong>跨尺度构造体制切换</strong>：</li><li>小规模 <code class="kb-math-inline">n \in [1, 64]</code>：单题权重 <code class="kb-math-inline">L_n/\sqrt{n}-1</code> 敏感度极高，旋转缝隙（rotational pockets）主导；</li><li>中规模 <code class="kb-math-inline">n \in [65, 300]</code>：正交块晶格与双斜率斜条（two-slope tilted strip）拼贴相变；</li><li>大规模 <code class="kb-math-inline">n \in [301, 1000]</code>：渐近浪费标度 <code class="kb-math-inline">O(n^{0.55})</code> 下的分块 + 边界贪心填缝；</li><li><strong>严格数值可验证性</strong>：浮点几何求解与向外舍入区间算术认证之间的零误差对齐。</li></ul>
+<h2>3. 前沿方法、显式公式与理论极限</h2>
+<ul><li><strong>归一化浪费目标函数与 Erdős–Graham 理论极限</strong>： $$\text{Score} = \sum_{n=1}^{1000}\left(\frac{L_n}{\sqrt{n}} - 1\right),\qquad L_n \ge \sqrt{n}$$</li><li>理论极限：理想面积下界为 <code class="kb-math-inline">0</code>（非完全平方数不可达）；Erdős–Graham 证明存在 <code class="kb-math-inline">\Omega(n^{1/4})</code> 浪费下界，Chung–Graham 构造给出一系列 <code class="kb-math-inline">O(n^{0.55})</code> 上界。</li><li><strong>增广拉格朗日平滑重叠排斥 + L-BFGS + 多起点 SA</strong>： $$\Phi(X, L) = L + \rho\sum_{i&lt;j}\text{AreaOverlap}(S_i, S_j)^2 + \eta\sum_i \text{OutOfBox}(S_i, L)^2$$</li><li>理论极限：当离散斜条/晶格拓扑就位后，连续 L-BFGS 可快速收敛至 KKT 局部极小点。</li><li><strong>小规模精确 MILP / CP-SAT 离散倾角与旋转精修（Fallback）</strong>： $$\min L_n \quad \text{s.t.}\quad \text{SeparatingAxis}(S_i, S_j) \ge 1 + \delta_{\text{IA}},\ \forall i &lt; j$$</li><li>理论极限：在 <code class="kb-math-inline">n \le 64</code> 范围可计算且能跳出 SA 局部旋转极小值。</li></ul>
+<h2>4. 下一轮假设 A 及依据</h2>
+<ul><li><strong>Hypothesis A（<code>P_CPP_MULTISTART_SA_LBFGS_INTERVAL</code>）</strong>：构建原生 <code>C++17</code> 随时优化引擎，融合晶格与双斜率斜条初始化、多起点模拟退火、L-BFGS 平滑排斥精修及外扩区间算术分离轴证书，批量覆盖 <code class="kb-math-inline">n=1 \dots 1{,}000</code> 并维护单调最优缓存库。</li><li><strong>依据</strong>：目标对每个 <code class="kb-math-inline">n</code> 等权求和，消除全部 1,000 题的回退罚分并统一引入双斜率斜条构造即可快速锁定首个强基线（目标 <code>&lt;= 23.0</code> -&gt; 冲击 <code>&lt; 22.0205</code>）。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：<code>1000/1000</code> 谜题全部通过本地严格区间算术验证器且总分 <code>&lt;= 23.5</code>。</li><li><code>Kill</code>：总分停滞 <code>&gt; 25.0</code> 或区间算术验证器拒绝超过 <code>1%</code> 的 L-BFGS 候选解。</li></ul>
+<h2>5. 假设 A 失败回退方案及依据</h2>
+<ul><li><strong>Fallback Plan（<code>P_EXACT_MILP_GRID_ROTATION_SMALL_N</code>）</strong>：若 <code>P_CPP_MULTISTART_SA_LBFGS_INTERVAL</code> 因小/中规模 <code class="kb-math-inline">n \le 64</code> 局部陷阱停滞在 <code>&gt; 23.5</code>，切换至针对 <code class="kb-math-inline">n \le 64</code> 的离散倾角集合 MILP/CP-SAT 播种 + 连续旋转精修。</li><li><strong>依据</strong>：<code class="kb-math-inline">n \le 64</code> 单题对 <code class="kb-math-inline">L_n/\sqrt{n}-1</code> 的相对贡献远高于大 <code class="kb-math-inline">n</code>；全局 MIP 分离轴求解可直接打破 SA 旋转角盆地锁定。</li></ul>
+<h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td><code>R0</code> 上线前审计 (<code>2026-12-26</code>)</td><td><code>float64</code> SAT 容差 <code>1e-9</code> 下零重叠</td><td>线上区间算术拒绝并回退至 <code class="kb-math-inline">\lceil\sqrt{n}\rceil/\sqrt{n}-1</code></td><td>每题 <code>+0.10..+0.41</code> 罚分（<code>lower</code> 方向劣化）</td><td>旋转角点浮点舍入破坏向外舍入区间非交谓词</td><td>将向外舍入区间算术 SAT 校验与膨胀安全裕度直接嵌入 C++17 优化器接受门禁，按精确区间验证后边长 <code class="kb-math-inline">L_n</code> 评分</td></tr></tbody></table></div>
+<h2>7. Fastest-Maze 状态与分支指针</h2>
+<ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: false</code>, <code>direction: lower</code>）</li><li><strong>Current Node</strong>：<code>R0_SQUARE_PACKING_BOOTSTRAP</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_CPP_MULTISTART_SA_LBFGS_INTERVAL</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_EXACT_MILP_GRID_ROTATION_SMALL_N</code></li><li><strong>Pruned Dead Ends</strong>：<code>NAIVE_FLOAT64_TOLERANCE_SUBMISSION</code>, <code>PURE_PYTHON_GEOMETRY_LOOP</code></li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
+<h2>问题拆解与可行性预研摘要（同步自 Status Map）</h2>
+<ul><li><strong>WHAT（具体问题）</strong>：针对 n = 1 到 1,000 这 1,000 道几何装箱题，把 n 个 1×1 单位正方形允许任意旋转、互不重叠地塞进边长 L_n 尽量小的正方形盒子里；总分累加每题的相对浪费 (L_n / √n - 1)，越低越好（目标破榜一 22.0205）。</li><li><strong>WHY（核心瓶颈）</strong>：有两个核心物理/裁判陷阱：① Kaggle 裁判使用严格向外舍入的区间算术验重叠，哪怕普通浮点差 1e-12 擦边也会整题作废并重罚 +0.10..+0.41；② n 达 1,000 时碰撞判定呈平方增长，慢速语言根本跑不出高密度多起点构型。</li><li><strong>HOW（破局机制）</strong>：用原生 C++17 空间网格构建「晶格/双斜率条带热启动 + 多起点模拟退火 + L-BFGS 光滑排斥」求解器，把严格区间算术不重叠证明器焊死在接收门内确保零罚分；若 n&lt;=64 高权重小题陷入局部死锁，则切入 CP-SAT/HiGHS 离散角度精修。</li></ul>
+<h3>各路线可行性预研与结论一览</h3>
+<ul><li><code>NAIVE_FLOAT64_TOLERANCE_SUBMISSION</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 浮点擦边即罚+0.10..+0.41）：预研核查官方区间算术裁判规则：cos/sin 双精度三角误差在相切构型必触发区间交叠，直接否决无证明裸提交。</li><li><code>PURE_PYTHON_GEOMETRY_LOOP</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 慢C++超100倍，搜不动1000题）：预研复杂度与吞吐测算：Python 循环评估 n=1000 速度比 C++17 空间网格慢 100 倍以上，无法在赛期内跑完百万步多起点退火。</li><li><code>P_CPP_MULTISTART_SA_LBFGS_INTERVAL</code>（<strong>ACTIVE</strong> · 可行性 <code>FEASIBLE</code> · 主力搭建：全1000题零罚分冲刺）：预研确认 C++17 空间网格单步 O(n) 高吞吐、L-BFGS 连续消除重叠，且内嵌区间证明器保证本地分与 Kaggle 线上 100% 一致。</li><li><code>P_EXACT_MILP_GRID_ROTATION_SMALL_N</code>（<strong>OPEN</strong> · 可行性 <code>FEASIBLE</code> · 预研可行，高权重小题备选）：预研证实 MILP/CP-SAT 仅在 n&lt;=64 时变量规模可控，且小题单毫米缝隙扣分权重是大题的 10 倍，性价比极高。</li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
+    </article>
+  </main>
+</body>
+</html>

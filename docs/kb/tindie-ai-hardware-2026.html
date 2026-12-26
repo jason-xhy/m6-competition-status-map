@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Tindie × PCBWay AI 硬件创意挑战赛 2026 — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
+    .kb-article li { margin-bottom:5px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
+    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+  </style>
+</head>
+<body>
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmap-tindie-ai-hardware-2026">← 返回该赛题路线图看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fcompetitions%2Ftindie-ai-hardware-2026">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>Tindie × PCBWay AI 硬件创意挑战赛 2026</h1>
+      <div class="kb-sub">Compete-Forge 脱敏静态知识库 · 与交互式鱼骨图及 Fastest-Maze 状态机实时联动</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>竞赛 ID:</strong> tindie-ai-hardware-2026</span><span class="kb-chip"><strong>知识库 Slug:</strong> tindie-ai-hardware-2026</span><span class="kb-chip"><strong>平台:</strong> Tindie</span><span class="kb-chip"><strong>奖金池:</strong> $2,500</span><span class="kb-chip"><strong>迷宫节点:</strong> R1_IP_GATE_ZERO_VIOLATIONS</span><span class="kb-chip"><strong>主力分支:</strong> P_IP_CLEAN_HIL_MEDIA_SHOWCASE</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-26T14:10:00+08:00</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>Tindie × PCBWay AI Hardware Creative Challenge 2026（\$2,500）</h1>
+<ul><li>链接：<a href="https://www.tindie.com/campaigns/ai-hardware-2026/" target="_blank" rel="noopener">Tindie 活动页</a> | 公开展示仓：<a href="https://github.com/jason-xhy/m6-platform-overview" target="_blank" rel="noopener">m6-platform-overview</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED</code>（85%，<code>tools/ip_boundary_gate.py --strict</code> 已过 0 违约审计，<code>TINDIE_SUBMISSION_PACKAGE.md</code> 定稿，截稿 <code>2027-01-31 PT</code>）。</li></ul>
+<div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-01-31 PT</code> 前交付完全合规、零专有 IP 泄漏的公开边缘 AI 硬件验证展示页（实物主图、SVG 架构框图、浏览器 HIL 故障注入截图与 <code>60–90s</code> 演示视频）。<br />- <strong>Why</strong>：严格安全红线禁止暴露任何专有 RTL、PCB Gerber、EasyEDA 工程或比特流文件，但硬件评审需要直观可信的实机台架证明与新克隆可复现的 HIL 遥测校验。<br />- <strong>How</strong>：对所有素材与 <code>m6-platform-overview</code> 仓库执行 <code>ip_boundary_gate.py --strict</code>（<code>0</code> 违约）与新克隆 HIL 校验后完成媒体采集提交（<code>P_IP_CLEAN_HIL_MEDIA_SHOWCASE</code>）；若外壳改版或摄影延期至 <code>1-25</code> 后，立即切换至脱敏丝印台架图 + Web-HIL + SHA-256 确定性回执验证展示（<code>P_WEB_HIL_SHA256_RECEIPT_SHOWCASE</code>）。</div></div>
+<h2>1. 赛制要求与允许语言/工具</h2>
+<ul><li><strong>赛制与合规</strong>：</li><li>截稿：<code>2027-01-31 PT</code>（Tindie × PCBWay AI Hardware Creative Challenge 2026，<code>\$2,500</code> 奖池）。</li><li>要求公开可访问的硬件+AI 项目页面、真实运行演示媒体与可复现软/硬件在环（HIL）代码仓。</li><li>强制经 <code>tools/ip_boundary_gate.py --strict</code> 零泄漏审计通过。</li><li><strong>允许语言/工具</strong>：公开仓 <code>jason-xhy/m6-platform-overview</code> + 浏览器 HIL 故障注入 UI、SVG 架构框图、确定性 SHA-256 回执验证器、自动化 IP 边界扫描器（<code>ip_boundary_gate.py --strict</code>）。</li><li><strong>硬限制与禁用项</strong>：</li><li>HIL 电源轨与热安全包络：<code>VCCINT 1.00V ±5%</code>、<code>VCCAUX 1.80V ±5%</code>、<code>VCCO_3V3 3.30V ±5%</code>、<code>VBUS_5V 5.00V ±5%</code>；热降频 <code>&gt;= 85°C</code>，硬件锁存故障 <code>&gt;= 100°C</code>。</li><li>公开仓库与媒体中严禁出现专有硬件源文件（Verilog/SystemVerilog/VHDL/Gerber/EasyEDA/bitstream）、未打码板卡丝印、内部主机名或个人邮箱/本地路径。</li></ul>
+<h2>2. 题目物理/业务含义与考察内容</h2>
+<ul><li><strong>物理/业务含义</strong>：面向边缘 AI 硬件的可复现健康监控与故障注入在环验证（HIL）平台——在不泄漏底层专有硅片/PCB 知识产权的前提下，向开发者与评审提供确定性遥测合法性校验能力。</li><li><strong>核心考察内容</strong>：</li><li><strong>多路电源轨电压容差监控与热降频/锁存故障状态机跃迁</strong>；</li><li><strong>新克隆环境下的确定性 SHA-256 HIL 回执复现（<code>M6-HIL-&lt;12HEX&gt;</code>）</strong>；</li><li><strong>软硬件协同系统架构的视觉清晰度与可复用性</strong>。</li></ul>
+<h2>3. 前沿方法、显式公式与理论极限</h2>
+<ul><li><strong>HIL 电源轨容差与热保护包络公式</strong>： $$|V_{\text{rail}} - V_{\text{nom}}| \le 0.05\, V_{\text{nom}},\qquad \text{Throttle} \iff T_{\text{die}} \ge 85^\circ\text{C},\qquad \text{LatchFault} \iff T_{\text{die}} \ge 100^\circ\text{C}$$</li><li>理论极限：安全保护确定性下界受限于片上 ADC 采样分辨率与硅片热时间常数。</li><li><strong>确定性 SHA-256 HIL 回执校验器</strong>： $$\text{Receipt} = \texttt{&quot;M6-HIL-&quot;} + \text{SHA256}(\text{canonical\_telemetry\_json})[:12].\text{upper}()$$</li><li>理论极限：提供抗篡改、跨任意新克隆客户端 <code>100%</code> 比特一致的验证凭据。</li><li><strong>纯 Web-HIL + 脱敏丝印台架兜底包（Fallback）</strong>： $$\text{Deliverable} = \text{WebHIL} + \text{ReceiptVerifier} + \text{ScrubbedBenchPhoto}$$</li><li>理论极限：完全解除机械外壳打样交期阻塞，同时保留 <code>100%</code> 功能实证证据。</li></ul>
+<h2>4. 下一轮假设 A 及依据</h2>
+<ul><li><strong>Hypothesis A（<code>P_IP_CLEAN_HIL_MEDIA_SHOWCASE</code>）</strong>：拍摄去敏实物主图、导出 SVG 系统框图、录制浏览器 HIL 故障注入交互截图与 <code>60–90s</code> 完整演示视频，全量过 <code>ip_boundary_gate.py --strict</code>（<code>0</code> 违约）及新克隆测试后在 <code>2027-01-31 PT</code> 前正式提交。</li><li><strong>依据</strong>：<code>TINDIE_SUBMISSION_PACKAGE.md</code> 与零 IP 违约公开仓均已就绪，补充高质量实机演示媒体即可最大化硬件赛评委直观得分。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：<code>ip_boundary_gate.py --strict</code> 对全部最终媒体与仓库资产返回 <code>exit 0</code> + 新克隆 HIL 验证全绿。</li><li><code>Kill</code>：物理外壳改版导致洁净主图拍摄滑档超过 <code>2027-01-25</code>。</li></ul>
+<h2>5. 假设 A 失败回退方案及依据</h2>
+<ul><li><strong>Fallback Plan（<code>P_WEB_HIL_SHA256_RECEIPT_SHOWCASE</code>）</strong>：若外壳或 PCB 拍照延迟至 <code>1-25</code> 后，直接提交 Web-HIL 故障注入仪表盘 + <code>M6-HIL-&lt;12HEX&gt;</code> 确定性回执校验 CLI + 丝印打码台架实拍图与 <code>60–90s</code> 录屏演示。</li><li><strong>依据</strong>：在零延误锁死截稿期限的同时 <code>100%</code> 守住 IP 红线与可复现功能验证证据。</li></ul>
+<h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td>IP 与新克隆审计 (<code>2026-12-26</code>)</td><td>本地 HIL 仿真 <code>100%</code> 通过电源/热检</td><td>外部硬件评审在缺乏内部上下文时高度看重台架视觉实证与新克隆开箱即用度</td><td>仅依赖 CLI 输出存在展示清晰度差距</td><td>硬件创意赛评审权重向可视演示与一键复现倾斜</td><td>将自动化 IP 脱敏图片核验表、<code>60–90s</code> 浏览器 HIL 实录与新克隆 SHA-256 回执校验纳入上传前强制清单</td></tr></tbody></table></div>
+<h2>7. Fastest-Maze 状态与分支指针</h2>
+<ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: false</code>, <code>direction: higher</code>）</li><li><strong>Current Node</strong>：<code>R1_IP_GATE_ZERO_VIOLATIONS</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_IP_CLEAN_HIL_MEDIA_SHOWCASE</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_WEB_HIL_SHA256_RECEIPT_SHOWCASE</code></li><li><strong>Pruned Dead Ends</strong>：<code>RAW_SILKSCREEN_UNSCRUBBED_PHOTOS</code>, <code>PROPRIETARY_DESIGN_FILE_DISCLOSURE</code></li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
+<h2>问题拆解与可行性预研摘要（同步自 Status Map）</h2>
+<ul><li><strong>WHAT（具体问题）</strong>：在 2027-01-31 PT 截止前，为 Tindie × PCBWay AI 硬件创意赛交付「硬件 + AI 边缘验证平台」公开展示包（脱敏实物主图、高层矢量框图、浏览器可玩的 HIL 故障注入演示与 60–90 秒实机视频）。</li><li><strong>WHY（核心瓶颈）</strong>：核心矛盾是「强视觉实证 vs 零 IP 泄密」：硬件评委需要直观看到实物工作台与可信测试数据，但严格知识产权边界严禁公开任何电路原理图、制板文件、未打码料号丝印或比特流。</li><li><strong>HOW（破局机制）</strong>：围绕 <code>m6-platform-overview</code> 对每张图片、视频帧与文档执行 <code>ip_boundary_gate.py --strict</code>（实测 0 违规），用浏览器交互式 HIL 电压/超温故障演示与防篡改回执展现硬核实力；若外壳加工拖过 2027-01-25，则用打码实验台照 + Web-HIL 回执准时交卷。</li></ul>
+<h3>各路线可行性预研与结论一览</h3>
+<ul><li><code>RAW_SILKSCREEN_UNSCRUBBED_PHOTOS</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 原图露丝印/二维码，IP泄密）：预研执行 <code>ip_boundary_gate.py --strict</code> 与人工视觉审计，明确拦截一切未经脱敏与清 EXIF 的原始板卡照片。</li><li><code>PROPRIETARY_DESIGN_FILE_DISCLOSURE</code>（<strong>PRUNED_DEAD_END</strong> · 可行性 <code>INFEASIBLE</code> · 严禁上传原理图/光绘/比特流）：预研核对公司 IP 边界红线，自动化后缀扫描严禁 <code>.v/.sv/.vhd/.gbr/.epro/.bit</code> 任何文件进入公开包。</li><li><code>P_IP_CLEAN_HIL_MEDIA_SHOWCASE</code>（<strong>ACTIVE</strong> · 可行性 <code>FEASIBLE</code> · 主力制作：IP零违规冲1月底）：预研已验证 <code>ip_boundary_gate.py --strict</code> 0 违规通过且浏览器 HIL 电压/超温故障注入演示运行流畅，进入媒体交付冲刺。</li><li><code>P_WEB_HIL_SHA256_RECEIPT_SHOWCASE</code>（<strong>OPEN</strong> · 可行性 <code>FEASIBLE</code> · 预研可行，零外壳延期备选）：预研证实在线 Web-HIL、<code>M6-HIL-&lt;12HEX&gt;</code> 指纹校验器与实验台实测照完全不依赖外部外壳物流，可随时一键交卷。</li></ul>
+<p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
+    </article>
+  </main>
+</body>
+</html>
