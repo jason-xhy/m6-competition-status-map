@@ -1,7 +1,8 @@
-"""Tests for competition status map schema, PII hygiene, and deterministic build."""
+"""Tests for competition status map schema, roadmaps, PII/IP hygiene, and deterministic build."""
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -10,6 +11,44 @@ if str(ROOT) not in sys.path:
 
 from scripts.build_status_map import build_html, build_readme, load_data
 from scripts.verify_delivery_gate import check_delivery_gate
+
+EXPECTED_ACTIVE_IDS = {
+    "frontieror-challenge",
+    "kaggle-quantum-circuit",
+    "kaggle-name-that-llm",
+    "kaggle-squares-in-squares",
+    "zindi-amd-physical-ai-safety",
+    "zindi-itu-ai-agents-ran",
+    "twilio-voice-ai-hackathon",
+    "ieee-ebl-2027",
+    "ieee-ies-genai-2027",
+    "modelscope-2027",
+    "ieee-host-2027",
+    "tindie-ai-hardware-2026",
+}
+
+TIER1_MAZE_EXPECTED = {
+    "frontieror-challenge": {
+        "current_node": "R30_P_OPENEVOLVE_PIVOT",
+        "active_branch": "P_OPENEVOLVE_OR_HEURISTIC",
+        "fallback_branch": "P_PHASE0_R32_INSTANCE_DECOMP",
+        "zero_gain_streak": 1,
+    },
+    "kaggle-quantum-circuit": {
+        "current_node": "R42_P_DQI_EVOLVE_PIVOT",
+        "active_branch": "P_DQI_EVOLVE_SYNTHESIS",
+        "fallback_branch": "P_DQI_ORBITAL_FOLDING_CONVERTER",
+        "zero_gain_streak": 1,
+    },
+    "kaggle-name-that-llm": {
+        "current_node": "R19_BICLUSTER_STACK",
+        "active_branch": "P_BICLUSTER_MULTI_READER_STACK",
+        "fallback_branch": "P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER",
+        "zero_gain_streak": 0,
+    },
+}
+
+IP_FILENAME_RE = re.compile(r"\b[\w-]+\.(?:v|sv|vhd|gbr|epro|bit)\b")
 
 
 def test_status_map_integrity_and_no_pii():
@@ -42,12 +81,116 @@ def test_status_map_integrity_and_no_pii():
     assert (ROOT / "docs" / "index.html").read_text(encoding="utf-8") == html
 
     for forbidden in ("/Users/", "@gmail.com", "176", "186"):
-        assert forbidden not in readme
-        assert forbidden not in html
+        assert forbidden not in readme, f"Forbidden {forbidden!r} in README.md"
+        assert forbidden not in html, f"Forbidden {forbidden!r} in docs/index.html"
+
+    assert IP_FILENAME_RE.findall(readme) == []
+    assert IP_FILENAME_RE.findall(html) == []
 
     for expected in ("#162 / 1,109", "1.034134", "1.83875", "33.81753", "#9,011 / 11,557"):
         assert expected in readme
         assert expected in html
+
+
+def test_active_ai_competitions_roadmaps_and_maze_parity():
+    data = load_data()
+    items = data["items"]
+
+    derived_active = [
+        it
+        for it in items
+        if it["category"] == "competition"
+        and it["progress_pct"] < 100
+        and it["status"] not in {"DEFERRED_IP_BOUNDARY", "RESERVE_2027Q1"}
+    ]
+    flagged_active = [it for it in items if it.get("is_active_ai_competition")]
+
+    assert len(derived_active) == 12
+    assert len(flagged_active) == 12
+    assert {it["id"] for it in flagged_active} == EXPECTED_ACTIVE_IDS
+    assert {it["id"] for it in derived_active} == EXPECTED_ACTIVE_IDS
+
+    for it in flagged_active:
+        iid = it["id"]
+        assert it.get("kb_slug")
+        assert it.get("kb_path") == f"competitions/{it['kb_slug']}.md"
+        assert it.get("director_slug")
+
+        rm = it.get("roadmap")
+        assert isinstance(rm, dict), f"Missing roadmap on {iid}"
+
+        wwh = rm["what_why_how"]
+        for k in ("what", "why", "how"):
+            assert wwh.get(k), f"{iid}: empty what_why_how.{k}"
+
+        req = rm["requirements_and_tools"]
+        for k in ("rules", "allowed_languages_tools", "hard_limits", "disallowed"):
+            assert isinstance(req.get(k), list) and len(req[k]) > 0, f"{iid}: empty requirements_and_tools.{k}"
+
+        prob = rm["problem_meaning_and_scope"]
+        assert prob.get("meaning")
+        assert isinstance(prob.get("tested_content"), list) and len(prob["tested_content"]) > 0
+        assert isinstance(prob.get("subproblems_or_tracks"), list) and len(prob["subproblems_or_tracks"]) > 0
+
+        frontiers = rm["frontier_approaches"]
+        assert isinstance(frontiers, list) and len(frontiers) > 0
+        for f in frontiers:
+            assert f.get("name") and f.get("source") and f.get("formula") and f.get("theoretical_limit") and f.get("status")
+
+        hyp = rm["hypothesis_a"]
+        for k in ("id", "title", "what", "why", "how", "expected_gain", "go_gate", "kill_gate"):
+            assert hyp.get(k), f"{iid}: empty hypothesis_a.{k}"
+
+        fb = rm["fallback_plan"]
+        for k in ("id", "trigger", "what", "why", "how", "next_branch"):
+            assert fb.get(k), f"{iid}: empty fallback_plan.{k}"
+
+        disc = rm["discrepancy_feedback"]
+        assert isinstance(disc.get("records"), list) and len(disc["records"]) > 0
+        for rec in disc["records"]:
+            for k in ("round_or_date", "predicted", "actual", "delta", "root_cause", "model_or_policy_update"):
+                assert rec.get(k), f"{iid}: empty discrepancy record.{k}"
+        assert disc.get("optimization_incorporation")
+
+        maze = rm["maze_state"]
+        assert maze.get("current_node")
+        assert maze.get("active_branch")
+        assert maze.get("fallback_branch")
+        assert isinstance(maze.get("pruned_dead_ends"), list)
+        assert isinstance(maze.get("zero_gain_streak"), int)
+
+        if iid in TIER1_MAZE_EXPECTED:
+            for k, v in TIER1_MAZE_EXPECTED[iid].items():
+                assert maze[k] == v, f"{iid}: maze_state.{k} expected {v!r}, got {maze[k]!r}"
+        else:
+            assert maze["active_branch"] == hyp["id"]
+            assert maze["fallback_branch"] == fb["id"]
+            assert maze["zero_gain_streak"] == 0
+
+
+def test_rendered_html_and_readme_roadmaps():
+    data = load_data()
+    html = build_html(data)
+    readme = build_readme(data)
+
+    assert "Active Roadmaps (12)" in html
+    assert 'data-filter="active_roadmap"' in html
+    assert '<section id="roadmaps"' in html
+    assert "<script src=" not in html.lower()
+    assert 'rel="stylesheet"' not in html.lower()
+
+    for iid in EXPECTED_ACTIVE_IDS:
+        assert f'id="roadmap-{iid}"' in html
+        assert f"`{iid}`" in readme
+
+    assert html.count('class="fishbone-svg"') == 12
+    assert html.count("[1] Requirements &amp; Allowed Languages/Tools") == 12
+    assert html.count("[2] Problem Meaning &amp; Tested Content") == 12
+    assert html.count("[3] Frontier Approaches, Formulas &amp; Theoretical Limits") == 12
+    assert html.count("[4] Next-Round Hypothesis A &amp; Rationale") == 12
+    assert html.count("[5] Fallback Plan &amp; Rationale") == 12
+    assert html.count("[6] Prediction-vs-Actual Discrepancy -&gt; Model Optimization") == 12
+    assert "## Active AI Competitions — What / Why / How Roadmaps" in readme
 
 
 def test_delivery_gate_blocks_unbacked_claim():
