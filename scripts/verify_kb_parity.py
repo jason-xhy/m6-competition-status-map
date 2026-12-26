@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import re
 import sys
@@ -132,6 +133,187 @@ def extract_numbered_sections(body: str) -> dict[str, tuple[int, str]]:
     return sections
 
 
+def _scores_equal(a: Any, b: Any) -> bool:
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    if isinstance(a, bool) or isinstance(b, bool):
+        return False
+    try:
+        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-12)
+    except (TypeError, ValueError):
+        return False
+
+
+def _expected_zero_gain_streak(comp_dir: pathlib.Path) -> int:
+    state_file = comp_dir / "state.json"
+    if not state_file.is_file():
+        return 0
+    state_data = json.loads(state_file.read_text(encoding="utf-8"))
+    active_paradigm = state_data.get("active_paradigm")
+    if not active_paradigm:
+        return 0
+    p_states = state_data.get("paradigm_states") or {}
+    if active_paradigm not in p_states or not isinstance(p_states[active_paradigm], dict):
+        return 0
+    return int(p_states[active_paradigm].get("zero_gain_streak", 0))
+
+
+def _extract_maze_edge_statuses(raw_edges: Any) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if isinstance(raw_edges, dict):
+        for eid, edata in raw_edges.items():
+            status = edata.get("status", "OPEN") if isinstance(edata, dict) else "OPEN"
+            out[str(eid)] = str(status)
+    elif isinstance(raw_edges, list):
+        for edata in raw_edges:
+            if isinstance(edata, dict) and edata.get("edge_id"):
+                out[str(edata["edge_id"])] = str(edata.get("status") or "OPEN")
+    return out
+
+
+def _extract_pruned_ids(raw_pruned: Any) -> list[str]:
+    out: list[str] = []
+    for entry in raw_pruned or []:
+        if isinstance(entry, dict):
+            eid = entry.get("edge_id")
+            if eid:
+                out.append(str(eid))
+        elif entry is not None:
+            s = str(entry)
+            if s:
+                out.append(s)
+    return out
+
+
+def check_deep_maze_parity(
+    item_maze: dict[str, Any],
+    maze_data: dict[str, Any],
+    comp_dir: pathlib.Path,
+) -> list[str]:
+    """Validate deep Fastest-Maze parity between competitions.json and compete-director."""
+    errors: list[str] = []
+
+    if maze_data.get("current_node") != item_maze.get("current_node"):
+        errors.append(
+            f"maze current_node mismatch: {maze_data.get('current_node')!r} != {item_maze.get('current_node')!r}"
+        )
+
+    actual_active = (
+        maze_data.get("active_branch")
+        if maze_data.get("active_branch") is not None
+        else maze_data.get("active_edge_id")
+    )
+    if (
+        "active_branch" in maze_data
+        and "active_edge_id" in maze_data
+        and maze_data["active_branch"] != maze_data["active_edge_id"]
+    ):
+        errors.append(
+            f"maze_state.json internal inconsistency: active_branch={maze_data['active_branch']!r} != active_edge_id={maze_data['active_edge_id']!r}"
+        )
+    if actual_active != item_maze.get("active_branch"):
+        errors.append(
+            f"maze active_branch mismatch: {actual_active!r} != {item_maze.get('active_branch')!r}"
+        )
+    if "active_edge_id" not in item_maze or item_maze.get("active_edge_id") != maze_data.get("active_edge_id"):
+        errors.append(
+            f"maze active_edge_id mismatch: {maze_data.get('active_edge_id')!r} != {item_maze.get('active_edge_id')!r}"
+        )
+
+    actual_fallback = (
+        maze_data.get("fallback_branch")
+        if maze_data.get("fallback_branch") is not None
+        else maze_data.get("fallback_edge_id")
+    )
+    if (
+        "fallback_branch" in maze_data
+        and "fallback_edge_id" in maze_data
+        and maze_data["fallback_branch"] != maze_data["fallback_edge_id"]
+    ):
+        errors.append(
+            f"maze_state.json internal inconsistency: fallback_branch={maze_data['fallback_branch']!r} != fallback_edge_id={maze_data['fallback_edge_id']!r}"
+        )
+    if actual_fallback != item_maze.get("fallback_branch"):
+        errors.append(
+            f"maze fallback_branch mismatch: {actual_fallback!r} != {item_maze.get('fallback_branch')!r}"
+        )
+    if "fallback_edge_id" not in item_maze or item_maze.get("fallback_edge_id") != maze_data.get("fallback_edge_id"):
+        errors.append(
+            f"maze fallback_edge_id mismatch: {maze_data.get('fallback_edge_id')!r} != {item_maze.get('fallback_edge_id')!r}"
+        )
+
+    if item_maze.get("direction") != maze_data.get("direction"):
+        errors.append(
+            f"maze direction mismatch: {maze_data.get('direction')!r} != {item_maze.get('direction')!r}"
+        )
+
+    if "target_score" not in item_maze or not _scores_equal(item_maze.get("target_score"), maze_data.get("target_score")):
+        errors.append(
+            f"maze target_score mismatch: {maze_data.get('target_score')!r} != {item_maze.get('target_score')!r}"
+        )
+
+    if "best_verified_score" not in item_maze or not _scores_equal(
+        item_maze.get("best_verified_score"), maze_data.get("best_verified_score")
+    ):
+        errors.append(
+            f"maze best_verified_score mismatch: {maze_data.get('best_verified_score')!r} != {item_maze.get('best_verified_score')!r}"
+        )
+
+    if not isinstance(item_maze.get("reopen_phase0_recommended"), bool) or item_maze.get("reopen_phase0_recommended") != bool(
+        maze_data.get("reopen_phase0_recommended", False)
+    ):
+        errors.append(
+            f"maze reopen_phase0_recommended mismatch: {bool(maze_data.get('reopen_phase0_recommended', False))!r} != {item_maze.get('reopen_phase0_recommended')!r}"
+        )
+
+    expected_zgs = _expected_zero_gain_streak(comp_dir)
+    if item_maze.get("zero_gain_streak") != expected_zgs:
+        errors.append(
+            f"maze zero_gain_streak mismatch: {expected_zgs!r} != {item_maze.get('zero_gain_streak')!r}"
+        )
+
+    expected_pruned = _extract_pruned_ids(maze_data.get("pruned_dead_ends"))
+    actual_item_pruned = item_maze.get("pruned_dead_ends")
+    if not isinstance(actual_item_pruned, list) or actual_item_pruned != expected_pruned:
+        errors.append(
+            f"maze pruned_dead_ends mismatch: {expected_pruned!r} != {actual_item_pruned!r}"
+        )
+
+    expected_edges = _extract_maze_edge_statuses(maze_data.get("edges"))
+    raw_item_edges = item_maze.get("edges")
+    if not isinstance(raw_item_edges, list):
+        errors.append(f"maze edges must be a list, got {type(raw_item_edges).__name__}")
+    else:
+        item_edges: dict[str, str] = {}
+        duplicate_edges: list[str] = []
+        for edge in raw_item_edges:
+            if not isinstance(edge, dict) or not edge.get("edge_id"):
+                errors.append("maze edges contains invalid entry missing edge_id")
+                continue
+            eid = str(edge["edge_id"])
+            if eid in item_edges:
+                duplicate_edges.append(eid)
+            item_edges[eid] = str(edge.get("status") or "")
+        if duplicate_edges:
+            errors.append(f"maze edges contains duplicates: {duplicate_edges!r}")
+        if item_edges != expected_edges:
+            errors.append(
+                f"maze edges status map mismatch: {expected_edges!r} != {item_edges!r}"
+            )
+
+    expected_disc_count = len(maze_data.get("discrepancies") or [])
+    item_disc = item_maze.get("discrepancies")
+    if not isinstance(item_disc, list) or len(item_disc) != expected_disc_count:
+        actual_count = len(item_disc) if isinstance(item_disc, list) else f"non-list({type(item_disc).__name__})"
+        errors.append(
+            f"maze discrepancies count mismatch: {expected_disc_count} != {actual_count}"
+        )
+
+    return errors
+
+
 def check_parity(
     status_map_root: pathlib.Path,
     kb_root: pathlib.Path,
@@ -190,37 +372,18 @@ def check_parity(
                         if not sec_body.strip():
                             errors.append(f"empty body for heading '{expected_title}'")
 
-        # (d) maze_state.json existence & parity
-        maze_file = director_root / "competitions" / director_slug / "maze_state.json"
+        # (d) maze_state.json + state.json deep parity
+        comp_dir = director_root / "competitions" / director_slug
+        maze_file = comp_dir / "maze_state.json"
         item_maze = (item.get("roadmap") or {}).get("maze_state") or {}
         if not director_slug or not maze_file.exists():
             errors.append(f"missing maze_state.json: {maze_file}")
         else:
             try:
                 maze_data = json.loads(maze_file.read_text(encoding="utf-8"))
-                expected_node = item_maze.get("current_node")
-                actual_node = maze_data.get("current_node")
-                if actual_node != expected_node:
-                    errors.append(
-                        f"maze current_node mismatch: {actual_node!r} != {expected_node!r}"
-                    )
-
-                expected_branch = item_maze.get("active_branch")
-                actual_branch = maze_data.get("active_branch") or maze_data.get("active_edge_id")
-                if actual_branch != expected_branch:
-                    errors.append(
-                        f"maze active_branch/active_edge_id mismatch: {actual_branch!r} != {expected_branch!r}"
-                    )
-                if (
-                    "active_branch" in maze_data
-                    and "active_edge_id" in maze_data
-                    and maze_data["active_branch"] != maze_data["active_edge_id"]
-                ):
-                    errors.append(
-                        f"maze_state.json internal inconsistency: active_branch={maze_data['active_branch']!r} != active_edge_id={maze_data['active_edge_id']!r}"
-                    )
+                errors.extend(check_deep_maze_parity(item_maze, maze_data, comp_dir))
             except Exception as exc:
-                errors.append(f"maze_state.json parse error: {exc}")
+                errors.append(f"maze_state.json parse/parity error: {exc}")
 
         if errors:
             lines.append(f"[FAIL] {iid} (kb={kb_slug}, director={director_slug}): " + "; ".join(errors))

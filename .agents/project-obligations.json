@@ -15,6 +15,37 @@
       ],
       "test_paths": ["tests/test_status_map.py"],
       "depends_on": []
+    },
+    {
+      "id": "MAZE-SYNC-PARITY",
+      "status": "pending",
+      "source_docs": ["README.md"],
+      "code_paths": [
+        "scripts/sync_maze_state.py",
+        "scripts/verify_kb_parity.py",
+        "data/competitions.json"
+      ],
+      "test_paths": [
+        "tests/test_maze_sync.py",
+        "tests/test_status_map.py"
+      ],
+      "depends_on": ["STATUS-MAP-CORE"]
+    },
+    {
+      "id": "BILINGUAL-ROADMAP-E2E",
+      "status": "pending",
+      "source_docs": ["README.md"],
+      "code_paths": [
+        "data/competitions.json",
+        "scripts/build_status_map.py",
+        "docs/index.html",
+        "docs/.nojekyll"
+      ],
+      "test_paths": [
+        "tests/test_status_map.py",
+        "tests/test_e2e_roadmap.py"
+      ],
+      "depends_on": ["MAZE-SYNC-PARITY"]
     }
   ]
 }
