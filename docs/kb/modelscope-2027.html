@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>魔搭 AI 公开赛 2027（赛道 4.3 长程递归自改进） — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmap-modelscope-2027">← 返回该赛题三区看板</a>
@@ -79,13 +110,16 @@
 <ul><li>链接：<a href="https://modelscope.cn/active/AIHT2027" target="_blank" rel="noopener">ModelScope 赛页</a> | 公开基准仓：<a href="https://github.com/jason-xhy/long-horizon-rsi-bench" target="_blank" rel="noopener">long-horizon-rsi-bench</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED_IN_REVIEW</code>（80%，报名已交审核，截止 <code>2027-01-10</code> / Final <code>2027-03</code>；公开基准 <code>5/5</code> 测试通过，<code>forgetting_rate = 0.0</code>）。</li></ul>
 <div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-03</code> 决赛中基于 <code>long-horizon-rsi-bench</code>（4 领域 × 12 任务 = 48 题，含隐蔽留出集）实现零灾难性遗忘（<code>forgetting_rate = 0.0</code>）的长程递归自我改进（RSI）。<br />- <strong>Why</strong>：自由自我修改策略的 Agent 极易退化早期已掌握任务，或生成仅硬编码公开样例的奖励黑客（reward-hacking）补丁并在隐蔽留出集崩盘。<br />- <strong>How</strong>：将 <code>rsi_engine</code> 从离线规则蒸馏升级为受 <code>ForgettingGate</code> 回滚与留出对抗套件守卫的多轮实时 LLM 策略综合（<code>P_LIVE_LLM_RSI_FORGETTING_GATE</code>）；若 LLM 自编辑频繁触发回滚或沙盒超时，回退至确定性 AST 策略补丁库 + 精确 Shapley 剪枝（<code>P_DETERMINISTIC_AST_SHAPLEY_PATCH_LIB</code>）。</div></div>
 <h2>1. 赛制要求与允许语言/工具</h2>
-<ul><li><strong>赛制与节点</strong>：</li><li>Track 4.3 Long-Horizon RSI：报名审核 <code>2027-01-10 18:00</code>，决赛 <code>2027-03</code>。</li><li>公开基准仓 <code>long-horizon-rsi-bench</code>：<code>4</code> 领域共 <code>48</code> 任务（含公开验证与隐蔽留出集），强制要求零遗忘率（<code>forgetting_rate = 0.0</code>）与严格防奖励黑客（anti-reward-hacking）。</li><li><strong>允许语言/工具</strong>：Python CLI + 隔离实时子进程代码执行基准、LLM 策略综合器 + AST 补丁静态校验器、精确 Shapley 信用分配与 <code>ForgettingGate</code> 回滚套件。</li><li><strong>硬限制与禁用项</strong>：</li><li>每轮自改进提交后对全部历史已通过任务的遗忘率必须严格等于 <code>0.0</code>；子进程沙盒须强制超时与内存隔离。</li><li>严禁硬编码公开测试输入或绕过隐蔽留出断言；严禁接受使任一历史已验证任务掉分的策略更新。</li></ul>
+<ul><li><strong>赛制与节点</strong>：<ul><li>Track 4.3 Long-Horizon RSI：报名审核 <code>2027-01-10 18:00</code>，决赛 <code>2027-03</code>。</li><li>公开基准仓 <code>long-horizon-rsi-bench</code>：<code>4</code> 领域共 <code>48</code> 任务（含公开验证与隐蔽留出集），强制要求零遗忘率（<code>forgetting_rate = 0.0</code>）与严格防奖励黑客（anti-reward-hacking）。</li></ul></li><li><strong>允许语言/工具</strong>：Python CLI + 隔离实时子进程代码执行基准、LLM 策略综合器 + AST 补丁静态校验器、精确 Shapley 信用分配与 <code>ForgettingGate</code> 回滚套件。</li><li><strong>硬限制与禁用项</strong>：<ul><li>每轮自改进提交后对全部历史已通过任务的遗忘率必须严格等于 <code>0.0</code>；子进程沙盒须强制超时与内存隔离。</li><li>严禁硬编码公开测试输入或绕过隐蔽留出断言；严禁接受使任一历史已验证任务掉分的策略更新。</li></ul></li></ul>
 <h2>2. 题目物理/业务含义与考察内容</h2>
-<ul><li><strong>物理/业务含义</strong>：自主编码与推理智能体的长程递归自我改进（Recursive Self-Improvement）——Agent 在跨越多任务周期的过程中持续重写自身解题启发式，实现能力的严格单调累积而非此消彼长。</li><li><strong>核心考察内容</strong>：</li><li><strong>跨 4 大问题域的单调能力累积与零灾难性遗忘</strong>；</li><li><strong>多步自修改之间的精准信用分配（Shapley 边际归因）</strong>；</li><li><strong>公开测试集 vs 隐蔽留出集上的抗过拟合与反作弊泛化</strong>。</li></ul>
+<ul><li><strong>物理/业务含义</strong>：自主编码与推理智能体的长程递归自我改进（Recursive Self-Improvement）——Agent 在跨越多任务周期的过程中持续重写自身解题启发式，实现能力的严格单调累积而非此消彼长。</li><li><strong>核心考察内容</strong>：<ol><li><strong>跨 4 大问题域的单调能力累积与零灾难性遗忘</strong>；</li><li><strong>多步自修改之间的精准信用分配（Shapley 边际归因）</strong>；</li><li><strong>公开测试集 vs 隐蔽留出集上的抗过拟合与反作弊泛化</strong>。</li></ol></li></ul>
 <h2>3. 前沿方法、显式公式与理论极限</h2>
-<ul><li><strong>零遗忘保持不变量与 Shapley 信用守恒律</strong>： $$\text{ForgettingRate} = \frac{1}{|T_{\text{prev}}|}\sum_{j \in T_{\text{prev}}}\max\big(0,\, R_{t-1,j} - R_{t,j}\big) = 0.0,\qquad \sum_i \phi_i = v(N) - v(\emptyset)$$</li><li>理论极限：单调门控接受律可在全局严格保证 <code>ForgettingRate == 0.0</code>；精确 Shapley 评估复杂度为 <code class="kb-math-inline">O(2^m)</code>，工程上需对局部模块联盟进行截断或近似。</li><li><strong>多轮实时 LLM 策略综合 + <code>ForgettingGate</code> 回滚（Hypothesis A）</strong>： $$\text{Accept}(\pi&#x27;) \iff \text{Pass}_{\text{public}}(\pi&#x27;) \ge \text{Pass}_{\text{public}}(\pi) \land \text{ForgettingRate} = 0 \land \text{AntiHackScore}(\pi&#x27;) = 1$$</li><li>理论极限：收敛速度受限于子进程沙盒吞吐与 LLM 生成修补的算法多样性。</li><li><strong>确定性 AST 策略补丁库 + 精确 Shapley 剪枝（Fallback）</strong>： $$\pi&#x27; = \text{Apply}\Big(\pi,\, \arg\max_{\text{op} \in \text{AST\_Lib}} \phi_{\text{op}}\Big)$$</li><li>理论极限：语法错误与幻觉硬编码率归零，运行时间严格有界。</li></ul>
+<ul><li><strong>零遗忘保持不变量与 Shapley 信用守恒律</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">ForgettingRate</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>T</mi><mtext mathvariant="normal">prev</mtext></msub><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>T</mi><mtext mathvariant="normal">prev</mtext></msub></mrow></munder><mo>max</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>R</mi><mrow><mi>t</mi><mo>,</mo><mi>j</mi></mrow></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.0</mn><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>ϕ</mi><mi>i</mi></msub><mo>=</mo><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>∅</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div>
+<ul><li>理论极限：单调门控接受律可在全局严格保证 <code>ForgettingRate == 0.0</code>；精确 Shapley 评估复杂度为 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>m</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></span>，工程上需对局部模块联盟进行截断或近似。</li></ul></li><li><strong>多轮实时 LLM 策略综合 + <code>ForgettingGate</code> 回滚（Hypothesis A）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">Accept</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><msub><mtext mathvariant="normal">Pass</mtext><mtext mathvariant="normal">public</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><msub><mtext mathvariant="normal">Pass</mtext><mtext mathvariant="normal">public</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∧</mo><mtext mathvariant="normal">ForgettingRate</mtext><mo>=</mo><mn>0</mn><mo>∧</mo><mtext mathvariant="normal">AntiHackScore</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></math></div>
+<ul><li>理论极限：收敛速度受限于子进程沙盒吞吐与 LLM 生成修补的算法多样性。</li></ul></li><li><strong>确定性 AST 策略补丁库 + 精确 Shapley 剪枝（Fallback）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>π</mi><mi>′</mi><mo>=</mo><mtext mathvariant="normal">Apply</mtext><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><mi>π</mi><mo>,</mo><mspace width="0.167em"></mspace><mo>arg</mo><munder><mo>max</mo><mrow><mtext mathvariant="normal">op</mtext><mo>∈</mo><mtext mathvariant="normal">AST_Lib</mtext></mrow></munder><msub><mi>ϕ</mi><mtext mathvariant="normal">op</mtext></msub><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo></mrow></math></div>
+<ul><li>理论极限：语法错误与幻觉硬编码率归零，运行时间严格有界。</li></ul></li></ul>
 <h2>4. 下一轮假设 A 及依据</h2>
-<ul><li><strong>Hypothesis A（<code>P_LIVE_LLM_RSI_FORGETTING_GATE</code>）</strong>：将 <code>long-horizon-rsi-bench</code> 中的 <code>rsi_engine</code> 从离线规则蒸馏升级为实时多轮 LLM 策略自编辑，前方挂载 AST 硬编码检测器、<code>ForgettingGate</code> 全量 48 题回归重放及留出对抗反作弊门禁。</li><li><strong>依据</strong>：面对 <code>2027-03</code> 决赛未见新任务，实时多轮综合比固定离线规则具备更强的跨领域泛化潜力，而 <code>ForgettingGate</code> 与反作弊检测能在合并前物理拦截任何回退与作弊补丁。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：<code>5/5 pytest</code> 全绿 + <code>48</code> 题全量基准 <code>forgetting_rate == 0.0</code> + <code>0</code> 隐蔽留出集反作弊告警，解答率目标 <code>&gt;= 42/48</code>。</li><li><code>Kill</code>：LLM 自编辑连续 <code>&gt;= 2</code> 轮触发遗忘回滚或沙盒超时停滞。</li></ul>
+<ul><li><strong>Hypothesis A（<code>P_LIVE_LLM_RSI_FORGETTING_GATE</code>）</strong>：将 <code>long-horizon-rsi-bench</code> 中的 <code>rsi_engine</code> 从离线规则蒸馏升级为实时多轮 LLM 策略自编辑，前方挂载 AST 硬编码检测器、<code>ForgettingGate</code> 全量 48 题回归重放及留出对抗反作弊门禁。</li><li><strong>依据</strong>：面对 <code>2027-03</code> 决赛未见新任务，实时多轮综合比固定离线规则具备更强的跨领域泛化潜力，而 <code>ForgettingGate</code> 与反作弊检测能在合并前物理拦截任何回退与作弊补丁。</li><li><strong>Go / Kill 门禁</strong>：<ul><li><code>Go</code>：<code>5/5 pytest</code> 全绿 + <code>48</code> 题全量基准 <code>forgetting_rate == 0.0</code> + <code>0</code> 隐蔽留出集反作弊告警，解答率目标 <code>&gt;= 42/48</code>。</li><li><code>Kill</code>：LLM 自编辑连续 <code>&gt;= 2</code> 轮触发遗忘回滚或沙盒超时停滞。</li></ul></li></ul>
 <h2>5. 假设 A 失败回退方案及依据</h2>
 <ul><li><strong>Fallback Plan（<code>P_DETERMINISTIC_AST_SHAPLEY_PATCH_LIB</code>）</strong>：若无约束 LLM 自编辑频繁触发回滚、遗忘或沙盒超时，切换至类型化确定性 AST 策略补丁库 + 精确 Shapley 剪枝。</li><li><strong>依据</strong>：将自修改动作空间限制为良构 AST 算子可彻底杜绝语法崩溃与常数硬编码作弊，并按 Shapley 边际贡献稳定推进解题率。</li></ul>
 <h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
@@ -100,5 +134,6 @@
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

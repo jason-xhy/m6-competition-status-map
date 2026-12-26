@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>Twilio 实时语音 AI 黑客松 — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmap-twilio-voice-ai-hackathon">← 返回该赛题三区看板</a>
@@ -79,15 +110,18 @@
 <ul><li>链接：<a href="https://twilio.devpost.com/" target="_blank" rel="noopener">Devpost 赛页</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>MVP_READY</code>（65%，本地 MVP <code>pytest 8/8</code> 在 <code>0.74s</code> 全绿，已含 <code>/voice</code> <code>/health</code>、Media Streams 状态机、barge-in <code>clear</code>、延迟预算与工具护栏，截止 <code>2027-01-26 09:00 GMT+8</code>）。</li></ul>
 <div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-01-26 09:00 GMT+8</code> 前交付实时全双工 Twilio 语音 AI 智能体，实现稳定打断（barge-in）、<code>p95 &lt;= 800 ms</code> 轮次延迟与 <code>&lt;= 3 min</code> 实机通话演示视频。<br />- <strong>Why</strong>：离线单元测试（<code>8/8</code> in <code>0.74s</code>）无法覆盖真实 PSTN/WebSocket 抖动与流式 ASR/LLM 首字节长尾延迟，实机通话若卡顿将直接伤害评委 UX 评分。<br />- <strong>How</strong>：将已验证状态机接入实时 WebSocket Twilio Media Streams、流式 ASR/TTS 与 <code>X-Twilio-Signature</code> HMAC 校验；若原始 <code>mu-law</code> 音频抖动导致 <code>p95 &gt; 800 ms</code>，无缝切换至 Twilio ConversationRelay 托管传输通道并复用 <code>voice_ai/guardrails.py</code>。</div></div>
 <h2>1. 赛制要求与允许语言/工具</h2>
-<ul><li><strong>赛制与评审</strong>：</li><li>Devpost 截稿 <code>2027-01-26 09:00 GMT+8</code>，必须集成 Twilio Voice 核心能力（ConversationRelay、Media Streams、Agent Connect 或 Elastic SIP）。</li><li>评审维度均分：技术创新实现、实时语音交互（延迟与打断体验）、可落地产品实用性。</li><li>公开仓库（零硬编码密钥，提供 <code>.env.example</code>）+ <code>&lt;= 3 min</code> 真实通话演示视频。</li><li><strong>允许语言/工具</strong>：Python FastAPI / WebSocket 服务端、Twilio TwiML SDK、Media Streams 与 ConversationRelay、流式 ASR/TTS、LLM 工具护栏、<code>pytest</code> 自动化状态机与 HMAC 安全测试集。</li><li><strong>硬限制与禁用项</strong>：</li><li>端到端语音轮次响应延迟目标 <code>&lt;= 800 ms p95</code>；强制 <code>X-Twilio-Signature</code> HMAC 校验。</li><li>严禁仓库中出现真实 Token/SID/手机号；严禁在 WebSocket 音频帧事件循环内执行同步阻塞 LLM/TTS 请求。</li></ul>
+<ul><li><strong>赛制与评审</strong>：<ul><li>Devpost 截稿 <code>2027-01-26 09:00 GMT+8</code>，必须集成 Twilio Voice 核心能力（ConversationRelay、Media Streams、Agent Connect 或 Elastic SIP）。</li><li>评审维度均分：技术创新实现、实时语音交互（延迟与打断体验）、可落地产品实用性。</li><li>公开仓库（零硬编码密钥，提供 <code>.env.example</code>）+ <code>&lt;= 3 min</code> 真实通话演示视频。</li></ul></li><li><strong>允许语言/工具</strong>：Python FastAPI / WebSocket 服务端、Twilio TwiML SDK、Media Streams 与 ConversationRelay、流式 ASR/TTS、LLM 工具护栏、<code>pytest</code> 自动化状态机与 HMAC 安全测试集。</li><li><strong>硬限制与禁用项</strong>：<ul><li>端到端语音轮次响应延迟目标 <code>&lt;= 800 ms p95</code>；强制 <code>X-Twilio-Signature</code> HMAC 校验。</li><li>严禁仓库中出现真实 Token/SID/手机号；严禁在 WebSocket 音频帧事件循环内执行同步阻塞 LLM/TTS 请求。</li></ul></li></ul>
 <h2>2. 题目物理/业务含义与考察内容</h2>
-<ul><li><strong>物理/业务含义</strong>：构建生产级全双工电话语音 AI 交互系统——在电话网低带宽实时流约束下同时完成连续语音识别、意图/工具安全执行、低延迟语音合成及即时用户打断恢复。</li><li><strong>核心考察内容</strong>：</li><li><strong>双向音频流编排与用户打断（Barge-In）即时播报取消</strong>；</li><li><strong>分阶段延迟预算守卫与慢后端语音兜底降级</strong>；</li><li><strong>密码学 Webhook 鉴权与工具调用安全护栏</strong>。</li></ul>
+<ul><li><strong>物理/业务含义</strong>：构建生产级全双工电话语音 AI 交互系统——在电话网低带宽实时流约束下同时完成连续语音识别、意图/工具安全执行、低延迟语音合成及即时用户打断恢复。</li><li><strong>核心考察内容</strong>：<ol><li><strong>双向音频流编排与用户打断（Barge-In）即时播报取消</strong>；</li><li><strong>分阶段延迟预算守卫与慢后端语音兜底降级</strong>；</li><li><strong>密码学 Webhook 鉴权与工具调用安全护栏</strong>。</li></ol></li></ul>
 <h2>3. 前沿方法、显式公式与理论极限</h2>
-<ul><li><strong>全双工对话轮次延迟预算模型</strong>： $$T_{\text{turn}} = T_{\text{VAD}} + T_{\text{ASR\_final}} + T_{\text{LLM\_TTFT}} + T_{\text{TTS\_first\_byte}} \le 800\text{ ms}$$</li><li>理论极限：人类自然对话停顿感知阈值约为 <code>500–800 ms</code>；PSTN 编解码与网络 RTT 构成约 <code>120–200 ms</code> 不可约物理下限。</li><li><strong>异步流式管线与 <code>&lt; 50 ms</code> 打断 <code>clear</code> 帧派发</strong>： $$\text{if } E_{\text{vad}} &gt; \theta_{\text{barge}}: \text{send}(\{\text{event}:\text{&#x27;clear&#x27;}, \text{streamSid}\}) \land \text{cancel}(\text{tts\_task}) \text{ in } &lt; 50\text{ ms}$$</li><li>理论极限：受限于 WebSocket <code>20 ms</code> <code class="kb-math-inline">\mu</code>-law 音频帧粒度与 VAD 防抖窗口。</li><li><strong>Twilio ConversationRelay 托管语音传输（Fallback）</strong>： $$T_{\text{relay}} = T_{\text{Twilio\_Edge\_ASR\_TTS}} + T_{\text{LLM\_TTFT}}$$</li><li>理论极限：将原始 <code class="kb-math-inline">\mu</code>-law 抖动缓冲与边缘 ASR/TTS 卸载至 Twilio POP 节点，牺牲底层音频帧控制换取更稳健的尾延迟。</li></ul>
+<ul><li><strong>全双工对话轮次延迟预算模型</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mtext mathvariant="normal">turn</mtext></msub><mo>=</mo><msub><mi>T</mi><mtext mathvariant="normal">VAD</mtext></msub><mo>+</mo><msub><mi>T</mi><mtext mathvariant="normal">ASR_final</mtext></msub><mo>+</mo><msub><mi>T</mi><mtext mathvariant="normal">LLM_TTFT</mtext></msub><mo>+</mo><msub><mi>T</mi><mtext mathvariant="normal">TTS_first_byte</mtext></msub><mo>≤</mo><mn>800</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow></math></div>
+<ul><li>理论极限：人类自然对话停顿感知阈值约为 <code>500–800 ms</code>；PSTN 编解码与网络 RTT 构成约 <code>120–200 ms</code> 不可约物理下限。</li></ul></li><li><strong>异步流式管线与 <code>&lt; 50 ms</code> 打断 <code>clear</code> 帧派发</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>E</mi><mtext mathvariant="normal">vad</mtext></msub><mo>&gt;</mo><msub><mi>θ</mi><mtext mathvariant="normal">barge</mtext></msub><mo>:</mo><mtext mathvariant="normal">send</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">event</mtext><mo>:</mo><mtext mathvariant="normal">’clear’</mtext><mo>,</mo><mtext mathvariant="normal">streamSid</mtext><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>∧</mo><mtext mathvariant="normal">cancel</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">tts_task</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> in </mtext><mspace width="0.333em"></mspace></mrow><mo>&lt;</mo><mn>50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow></math></div>
+<ul><li>理论极限：受限于 WebSocket <code>20 ms</code> <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math></span>-law 音频帧粒度与 VAD 防抖窗口。</li></ul></li><li><strong>Twilio ConversationRelay 托管语音传输（Fallback）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mtext mathvariant="normal">relay</mtext></msub><mo>=</mo><msub><mi>T</mi><mtext mathvariant="normal">Twilio_Edge_ASR_TTS</mtext></msub><mo>+</mo><msub><mi>T</mi><mtext mathvariant="normal">LLM_TTFT</mtext></msub></mrow></math></div>
+<ul><li>理论极限：将原始 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math></span>-law 抖动缓冲与边缘 ASR/TTS 卸载至 Twilio POP 节点，牺牲底层音频帧控制换取更稳健的尾延迟。</li></ul></li></ul>
 <h2>4. 下一轮假设 A 及依据</h2>
-<ul><li><strong>Hypothesis A（<code>P_LIVE_MEDIA_STREAMS_BARGE_IN_WS</code>）</strong>：将本地 <code>8/8</code> 通过的 Media Streams 状态机接入真实 Twilio 电话线路、流式 ASR/TTS 与 <code>X-Twilio-Signature</code> 验证，并录制 <code>&lt;= 3 min</code> 实机通话视频。</li><li><strong>依据</strong>：全双工 Media Streams 最能体现自主音频分帧、即时打断清除与延迟护栏工程深度，在 Devpost 技术实现维度具备最高区分度。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：真实 PSTN 连续测试 <code>&gt;= 10</code> 轮对话 <code>p95 &lt;= 800 ms</code> 且 <code>0</code> 次打断失效/回声冲突。</li><li><code>Kill</code>：真实 PSTN 抖动导致 <code>p95 &gt; 950 ms</code> 或打断期间出现明显音频截断失真。</li></ul>
+<ul><li><strong>Hypothesis A（<code>P_LIVE_MEDIA_STREAMS_BARGE_IN_WS</code>）</strong>：将本地 <code>8/8</code> 通过的 Media Streams 状态机接入真实 Twilio 电话线路、流式 ASR/TTS 与 <code>X-Twilio-Signature</code> 验证，并录制 <code>&lt;= 3 min</code> 实机通话视频。</li><li><strong>依据</strong>：全双工 Media Streams 最能体现自主音频分帧、即时打断清除与延迟护栏工程深度，在 Devpost 技术实现维度具备最高区分度。</li><li><strong>Go / Kill 门禁</strong>：<ul><li><code>Go</code>：真实 PSTN 连续测试 <code>&gt;= 10</code> 轮对话 <code>p95 &lt;= 800 ms</code> 且 <code>0</code> 次打断失效/回声冲突。</li><li><code>Kill</code>：真实 PSTN 抖动导致 <code>p95 &gt; 950 ms</code> 或打断期间出现明显音频截断失真。</li></ul></li></ul>
 <h2>5. 假设 A 失败回退方案及依据</h2>
-<ul><li><strong>Fallback Plan（<code>P_CONVERSATION_RELAY_MANAGED_TRANSPORT</code>）</strong>：若原始 Media Streams PCM/<code class="kb-math-inline">\mu</code>-law 抖动导致实测 <code>p95 &gt; 800 ms</code>，将 <code>/voice</code> TwiML 切换为 <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code> 托管语音传输，并 100% 复用既有 <code>voice_ai/guardrails.py</code> 与延迟兜底逻辑。</li><li><strong>依据</strong>：ConversationRelay 由 Twilio 边缘节点接管 STT/TTS 缓冲，保留我们的安全护栏与工具架构同时确保 <code>&lt; 800 ms</code> 现场演示稳定性。</li></ul>
+<ul><li><strong>Fallback Plan（<code>P_CONVERSATION_RELAY_MANAGED_TRANSPORT</code>）</strong>：若原始 Media Streams PCM/<span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math></span>-law 抖动导致实测 <code>p95 &gt; 800 ms</code>，将 <code>/voice</code> TwiML 切换为 <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code> 托管语音传输，并 100% 复用既有 <code>voice_ai/guardrails.py</code> 与延迟兜底逻辑。</li><li><strong>依据</strong>：ConversationRelay 由 Twilio 边缘节点接管 STT/TTS 缓冲，保留我们的安全护栏与工具架构同时确保 <code>&lt; 800 ms</code> 现场演示稳定性。</li></ul>
 <h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
 <div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td>本地 MVP <code>8/8</code> (<code>2026-12-26</code>)</td><td>离线单元测试 <code>0.74s</code>（模拟单轮 <code>&lt;100 ms</code>）</td><td>实网 PSTN 叠加运营商 RTP + WebSocket RTT + LLM TTFT 尾方差</td><td><code>+450..+700 ms</code> 实测延迟基底</td><td>单元测试未建模公网抖动与流式 TTS 首字节冷启动</td><td>在 <code>voice_ai</code> 嵌入分阶段 <code>p95</code> 延迟遥测，当 LLM TTFT 逼近预算上限时自动缩减上下文或触发预缓存语音缓冲兜底</td></tr></tbody></table></div>
 <h2>7. Fastest-Maze 状态与分支指针</h2>
@@ -100,5 +134,6 @@
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

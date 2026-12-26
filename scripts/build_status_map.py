@@ -6,6 +6,8 @@ import json
 import math
 import pathlib
 import re
+import shutil
+import subprocess
 import urllib.parse
 from typing import Any
 
@@ -215,6 +217,15 @@ I18N: dict[str, dict[str, Any]] = {
             "fsmToolbar": "🧭 Fastest-Maze 7 态交互状态机（含 S1 可行性预研硬门禁 · 点击任意状态查看本赛题实时数据）",
             "fsmLiveBadge": "当前态",
             "fsmSubLiveBadge": "运行中",
+            "mobileScrollHint": "← 左右滑动查看全图 · 点全屏可双指缩放 →",
+        },
+        "mobileNav": {
+            "jumpLabel": "⚡ 快速直达现役竞赛看板",
+            "jumpPlaceholder": "选择 12 场现役竞赛直接跳转...",
+            "toRoadmaps": "🗺️ 看板",
+            "toU20x": "🖥️ u20x",
+            "toTools": "🧰 工具",
+            "backTopAria": "返回顶部",
         },
         "wwh": {
             "what": "赛题交付目标（具体产物与夺冠指标）",
@@ -278,6 +289,7 @@ I18N: dict[str, dict[str, Any]] = {
             "scatterTitle": "二维变量散点 & Pareto 前沿",
             "parallelTitle": "全变量归一化平行坐标剖面",
             "resetWeights": "重置默认权重",
+            "tableScrollHint": "← 左右滑动查看完整指标列 →",
         },
         "u20x": {
             "title": "u20x 控制面实时看板（同域嵌入 / 独立模式）",
@@ -475,6 +487,15 @@ I18N: dict[str, dict[str, Any]] = {
             "fsmToolbar": "🧭 Fastest-Maze 7-State Interactive FSM (with S1 Feasibility Gate · Click Any State for Live Data)",
             "fsmLiveBadge": "LIVE",
             "fsmSubLiveBadge": "RUNNING",
+            "mobileScrollHint": "← Swipe to pan diagram · Tap Fullscreen to pinch-zoom →",
+        },
+        "mobileNav": {
+            "jumpLabel": "⚡ Jump to Active Competition",
+            "jumpPlaceholder": "Jump directly to any of 12 boards...",
+            "toRoadmaps": "🗺️ Boards",
+            "toU20x": "🖥️ u20x",
+            "toTools": "🧰 Tools",
+            "backTopAria": "Back to top",
         },
         "wwh": {
             "what": "Target Deliverable & Winning Metric",
@@ -538,6 +559,7 @@ I18N: dict[str, dict[str, Any]] = {
             "scatterTitle": "2D X/Y Scatter & Pareto Frontier",
             "parallelTitle": "All-Variable Normalized Parallel Profile",
             "resetWeights": "Reset Weights",
+            "tableScrollHint": "← Swipe horizontally for all columns →",
         },
         "u20x": {
             "title": "u20x Control Plane Live Dashboard (Same-Origin Embed / Standalone)",
@@ -947,8 +969,227 @@ def _parse_kb_frontmatter(md_text: str) -> tuple[dict[str, Any], str]:
     return meta, "\n".join(lines[end_idx + 1 :])
 
 
-def _render_inline_md(text: str, known_kb_slugs: set[str]) -> str:
-    """Convert inline code, wikilinks, markdown links, bold, italic, and inline math cleanly."""
+_INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)")
+_DISPLAY_MATH_INLINE_RE = re.compile(r"\$\$([\s\S]+?)\$\$")
+_CURRENCY_SPAN_RE = re.compile(r"^\d[\d,.]*\s*(?:[kKmMbB+]|USD|EUR|GBP|CNY|万|亿)\b")
+_LATEX_FALLBACK_SYMBOLS: tuple[tuple[str, str], ...] = (
+    (r"\leftarrow", "←"),
+    (r"\rightarrow", "→"),
+    (r"\leftrightarrow", "↔"),
+    (r"\iff", "⟺"),
+    (r"\implies", "⟹"),
+    (r"\le", "≤"),
+    (r"\ge", "≥"),
+    (r"\neq", "≠"),
+    (r"\approx", "≈"),
+    (r"\equiv", "≡"),
+    (r"\in", "∈"),
+    (r"\notin", "∉"),
+    (r"\subset", "⊂"),
+    (r"\subseteq", "⊆"),
+    (r"\cdot", "·"),
+    (r"\times", "×"),
+    (r"\pm", "±"),
+    (r"\infty", "∞"),
+    (r"\sum", "∑"),
+    (r"\prod", "∏"),
+    (r"\Delta", "Δ"),
+    (r"\Omega", "Ω"),
+    (r"\Theta", "Θ"),
+    (r"\Sigma", "Σ"),
+    (r"\alpha", "α"),
+    (r"\beta", "β"),
+    (r"\gamma", "γ"),
+    (r"\delta", "δ"),
+    (r"\varepsilon", "ε"),
+    (r"\epsilon", "ε"),
+    (r"\lambda", "λ"),
+    (r"\mu", "μ"),
+    (r"\sigma", "σ"),
+    (r"\theta", "θ"),
+    (r"\phi", "φ"),
+    (r"\circ", "°"),
+    (r"\quad", " "),
+    (r"\qquad", "  "),
+    (r"\,", " "),
+    (r"\!", ""),
+    (r"\ ", " "),
+    (r"\_", "_"),
+    (r"\{", "{"),
+    (r"\}", "}"),
+)
+
+
+def _alpha_marker(idx: int) -> str:
+    """Return a digit-free uppercase marker token (never introduces forbidden digits)."""
+    chars: list[str] = []
+    n = idx
+    for _ in range(5):
+        chars.append(chr(ord("A") + (n % 26)))
+        n //= 26
+    return "".join(reversed(chars))
+
+
+def _is_currency_dollar_span(inner: str) -> bool:
+    """Distinguish prose currency spans ($400k ... $150k) from real math ($1.0$, $0$, $10^{-9}$)."""
+    if not inner or inner[0].isspace() or inner[-1].isspace():
+        return True
+    if _CURRENCY_SPAN_RE.match(inner):
+        return True
+    if re.search(r"[\u4e00-\u9fff]", inner) and "\\" not in inner:
+        return True
+    # Pure comma-formatted large numbers followed by spaces (e.g. "50,000 and ...")
+    if re.match(r"^\d[\d,]*\s+", inner) and not re.search(r"[\\=<>+\-*/^_]", inner):
+        return True
+    return False
+
+
+def _render_math_fallback(expr: str, is_display: bool) -> str:
+    """Pure-Python readable math fallback when Pandoc is unavailable or fails on an expression."""
+    txt = expr.strip()
+    txt = re.sub(r"\\(?:text|mathrm|operatorname|texttt)\{([^{}]*)\}", r"\1", txt)
+    txt = re.sub(r"\\(?:hat)\{([^{}]*)\}", r"\1\u0302", txt)
+    txt = re.sub(r"\\(?:bar)\{([^{}]*)\}", r"\1\u0304", txt)
+    for src, dst in _LATEX_FALLBACK_SYMBOLS:
+        txt = txt.replace(src, dst)
+    esc_txt = html.escape(txt)
+    if is_display:
+        return f'<div class="kb-math-block"><span class="kb-math-fallback">{esc_txt}</span></div>'
+    wide_cls = " is-wide" if len(expr) > 45 else ""
+    return f'<span class="kb-math-inline{wide_cls}"><span class="kb-math-fallback">{esc_txt}</span></span>'
+
+
+def _strip_mathml_semantics(mathml_fragment: str) -> str:
+    """Unwrap <semantics> and remove <annotation> TeX source to emit compact MathML Core."""
+    cleaned = re.sub(
+        r"<semantics\b[^>]*>([\s\S]*?)<annotation\b[^>]*>[\s\S]*?</annotation>\s*</semantics>",
+        r"\1",
+        mathml_fragment,
+    )
+    cleaned = re.sub(r"<annotation\b[^>]*>[\s\S]*?</annotation>", "", cleaned)
+    return cleaned.strip()
+
+
+def _wrap_compiled_math(expr: str, is_display: bool, mathml_html: str) -> str:
+    if is_display:
+        return f'<div class="kb-math-block">{mathml_html}</div>'
+    wide_cls = " is-wide" if len(expr) > 45 else ""
+    return f'<span class="kb-math-inline{wide_cls}">{mathml_html}</span>'
+
+
+def _collect_kb_math_exprs(md_body: str) -> list[tuple[bool, str]]:
+    """Collect unique (is_display, tex_expr) pairs from a markdown body, skipping code blocks/spans."""
+    found: list[tuple[bool, str]] = []
+    seen: set[tuple[bool, str]] = set()
+    lines = md_body.splitlines()
+    in_fence = False
+    clean_lines: list[str] = []
+    for ln in lines:
+        if ln.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence:
+            clean_lines.append(ln)
+    text = "\n".join(clean_lines)
+    # Strip inline backtick code spans before scanning math delimiters
+    text_no_code = re.sub(r"`[^`\n]+`", "", text)
+
+    def _add(is_disp: bool, expr_raw: str) -> None:
+        expr = expr_raw.strip()
+        if not expr:
+            return
+        key = (is_disp, expr)
+        if key not in seen:
+            seen.add(key)
+            found.append(key)
+
+    for m in _DISPLAY_MATH_INLINE_RE.finditer(text_no_code):
+        _add(True, m.group(1))
+    text_no_disp = _DISPLAY_MATH_INLINE_RE.sub(" ", text_no_code)
+    for m in _INLINE_MATH_RE.finditer(text_no_disp):
+        raw_inner = m.group(1)
+        if not _is_currency_dollar_span(raw_inner):
+            _add(False, raw_inner)
+    return found
+
+
+def _compile_latex_mathml_batch(
+    exprs: list[tuple[bool, str]],
+) -> dict[tuple[bool, str], str]:
+    """Batch-compile all LaTeX expressions into native HTML5 MathML Core via one Pandoc call."""
+    cache: dict[tuple[bool, str], str] = {}
+    unique: list[tuple[bool, str]] = []
+    seen: set[tuple[bool, str]] = set()
+    for is_disp, raw_expr in exprs:
+        key = (bool(is_disp), raw_expr.strip())
+        if not key[1] or key in seen:
+            continue
+        seen.add(key)
+        unique.append(key)
+    if not unique:
+        return cache
+
+    pandoc_bin = shutil.which("pandoc")
+    if not pandoc_bin:
+        for key in unique:
+            cache[key] = _render_math_fallback(key[1], key[0])
+        return cache
+
+    chunks: list[str] = []
+    markers: list[tuple[tuple[bool, str], str, str]] = []
+    for idx, (is_disp, expr) in enumerate(unique):
+        tok = _alpha_marker(idx)
+        m_start = f"KBMATH{tok}START"
+        m_end = f"KBMATH{tok}END"
+        markers.append(((is_disp, expr), m_start, m_end))
+        if is_disp:
+            chunks.append(f"{m_start}\n\n$$\n{expr}\n$$\n\n{m_end}")
+        else:
+            chunks.append(f"{m_start} ${expr}$ {m_end}")
+
+    proc = subprocess.run(
+        [pandoc_bin, "-f", "markdown+tex_math_dollars", "-t", "html5", "--mathml"],
+        input="\n\n".join(chunks),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        for key in unique:
+            cache[key] = _render_math_fallback(key[1], key[0])
+        return cache
+
+    stdout = proc.stdout
+    for key, m_start, m_end in markers:
+        is_disp, expr = key
+        m = re.search(rf"{m_start}([\s\S]*?){m_end}", stdout)
+        if m:
+            mm = re.search(r"<math\b[\s\S]*?</math>", m.group(1))
+            if mm:
+                cache[key] = _wrap_compiled_math(expr, is_disp, _strip_mathml_semantics(mm.group(0)))
+                continue
+        cache[key] = _render_math_fallback(expr, is_disp)
+    return cache
+
+
+def _resolve_math_html(
+    expr: str,
+    is_display: bool,
+    math_cache: dict[tuple[bool, str], str] | None = None,
+) -> str:
+    clean = expr.strip()
+    key = (bool(is_display), clean)
+    if math_cache is not None and key in math_cache:
+        return math_cache[key]
+    return _render_math_fallback(clean, is_display)
+
+
+def _render_inline_md(
+    text: str,
+    known_kb_slugs: set[str],
+    math_cache: dict[tuple[bool, str], str] | None = None,
+) -> str:
+    """Convert inline code, embedded display math, inline math, wikilinks, links, bold, and italic."""
     tokens: list[str] = []
 
     def _stash(fragment_html: str) -> str:
@@ -963,14 +1204,22 @@ def _render_inline_md(text: str, known_kb_slugs: set[str]) -> str:
         text,
     )
 
-    # 2. Inline math $...$ (avoid matching currency like $50,000)
-    s = re.sub(
-        r"(?<!\$)\$(?!\s|\d[\d,]*(?:\s|$|[),.]))([^$\n]+?)(?<!\s)\$(?!\$)",
-        lambda m: _stash(f'<code class="kb-math-inline">{html.escape(m.group(1))}</code>'),
+    # 2. Display math $$...$$ (handles indented equations inside lists / blockquotes)
+    s = _DISPLAY_MATH_INLINE_RE.sub(
+        lambda m: _stash(_resolve_math_html(m.group(1), True, math_cache)),
         s,
     )
 
-    # 3. Obsidian wikilinks [[Target|Label]] or [[Target]]
+    # 3. Inline math $...$ (preserves $1.0$, $0$, $10^{-9}$ while sparing currency like $50,000 / $400k)
+    def _replace_inline_math(m: re.Match[str]) -> str:
+        raw_inner = m.group(1)
+        if _is_currency_dollar_span(raw_inner):
+            return m.group(0)
+        return _stash(_resolve_math_html(raw_inner, False, math_cache))
+
+    s = _INLINE_MATH_RE.sub(_replace_inline_math, s)
+
+    # 4. Obsidian wikilinks [[Target|Label]] or [[Target]]
     def _replace_wikilink(m: re.Match[str]) -> str:
         inner = m.group(1)
         if "|" in inner:
@@ -988,7 +1237,7 @@ def _render_inline_md(text: str, known_kb_slugs: set[str]) -> str:
 
     s = re.sub(r"\[\[([^\]]+)\]\]", _replace_wikilink, s)
 
-    # 4. Standard markdown links [label](url)
+    # 5. Standard markdown links [label](url)
     def _replace_md_link(m: re.Match[str]) -> str:
         lbl = html.escape(m.group(1))
         url = m.group(2).strip()
@@ -1012,12 +1261,75 @@ def _render_inline_md(text: str, known_kb_slugs: set[str]) -> str:
     return s
 
 
-def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
-    """Deterministic lightweight Markdown-to-HTML converter for Obsidian KB articles."""
+def _split_md_table_row(row_str: str) -> list[str]:
+    """Split a Markdown table row on unescaped '|' outside inline code and math spans."""
+    s_row = row_str.strip()
+    if s_row.startswith("|"):
+        s_row = s_row[1:]
+    if s_row.endswith("|") and not s_row.endswith("\\|"):
+        s_row = s_row[:-1]
+
+    cells: list[str] = []
+    buf: list[str] = []
+    in_code = False
+    in_math = False
+    math_delim_len = 0
+    k = 0
+    length = len(s_row)
+    while k < length:
+        ch = s_row[k]
+        if ch == "\\" and k + 1 < length:
+            buf.append(ch)
+            buf.append(s_row[k + 1])
+            k += 2
+            continue
+        if ch == "`" and not in_math:
+            in_code = not in_code
+            buf.append(ch)
+            k += 1
+            continue
+        if ch == "$" and not in_code:
+            is_double = k + 1 < length and s_row[k + 1] == "$"
+            if not in_math:
+                in_math = True
+                math_delim_len = 2 if is_double else 1
+                buf.append("$$" if is_double else "$")
+                k += math_delim_len
+                continue
+            if math_delim_len == 2 and is_double:
+                in_math = False
+                math_delim_len = 0
+                buf.append("$$")
+                k += 2
+                continue
+            if math_delim_len == 1 and not is_double:
+                in_math = False
+                math_delim_len = 0
+                buf.append("$")
+                k += 1
+                continue
+        if ch == "|" and not in_code and not in_math:
+            cells.append("".join(buf).strip())
+            buf = []
+            k += 1
+            continue
+        buf.append(ch)
+        k += 1
+    cells.append("".join(buf).strip())
+    return cells
+
+
+def _render_markdown_body(
+    md_body: str,
+    known_kb_slugs: set[str],
+    math_cache: dict[tuple[bool, str], str] | None = None,
+) -> str:
+    """Deterministic Markdown-to-HTML converter with MathML support, nested lists, and safe tables."""
     lines = md_body.splitlines()
     out: list[str] = []
     i = 0
     n = len(lines)
+    list_item_re = re.compile(r"^( *)(?:([-*+])|(\d+)\.)\s+(.*)$")
 
     while i < n:
         line = lines[i]
@@ -1045,7 +1357,7 @@ def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
         if stripped.startswith("$$"):
             if stripped.endswith("$$") and len(stripped) > 4:
                 expr = stripped[2:-2].strip()
-                out.append(f'<div class="kb-math-block"><code>{html.escape(expr)}</code></div>')
+                out.append(_resolve_math_html(expr, True, math_cache))
                 i += 1
                 continue
             math_lines: list[str] = [stripped[2:]] if len(stripped) > 2 else []
@@ -1058,7 +1370,7 @@ def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
                 if tail:
                     math_lines.append(tail)
                 i += 1
-            out.append(f'<div class="kb-math-block"><code>{html.escape(chr(10).join(math_lines).strip())}</code></div>')
+            out.append(_resolve_math_html("\n".join(math_lines).strip(), True, math_cache))
             continue
 
         # Horizontal rule
@@ -1071,7 +1383,7 @@ def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
         hm = re.match(r"^(#{1,6})\s+(.*\S)\s*$", line)
         if hm:
             lvl = min(6, len(hm.group(1)))
-            out.append(f"<h{lvl}>{_render_inline_md(hm.group(2), known_kb_slugs)}</h{lvl}>")
+            out.append(f"<h{lvl}>{_render_inline_md(hm.group(2), known_kb_slugs, math_cache)}</h{lvl}>")
             i += 1
             continue
 
@@ -1085,58 +1397,132 @@ def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
             if callout_m:
                 ctype = html.escape(callout_m.group(1).lower())
                 ctitle = callout_m.group(2).strip() or callout_m.group(1).upper()
-                cbody = "<br />".join(_render_inline_md(x, known_kb_slugs) for x in q_lines[1:] if x.strip())
+                cbody = "<br />".join(
+                    _render_inline_md(x, known_kb_slugs, math_cache) for x in q_lines[1:] if x.strip()
+                )
                 out.append(
                     f'<div class="kb-callout kb-callout-{ctype}">'
-                    f'<div class="kb-callout-title">{_render_inline_md(ctitle, known_kb_slugs)}</div>'
+                    f'<div class="kb-callout-title">{_render_inline_md(ctitle, known_kb_slugs, math_cache)}</div>'
                     f'{f"<div class=kb-callout-body>{cbody}</div>" if cbody else ""}'
                     f"</div>"
                 )
             else:
-                q_html = "<br />".join(_render_inline_md(x, known_kb_slugs) for x in q_lines)
+                q_html = "<br />".join(_render_inline_md(x, known_kb_slugs, math_cache) for x in q_lines)
                 out.append(f"<blockquote>{q_html}</blockquote>")
             continue
 
         # Markdown Table
         if "|" in stripped and i + 1 < n and re.match(r"^\s*\|?[\s:-]+\|[\s|:-]*$", lines[i + 1]):
-            def _split_row(r: str) -> list[str]:
-                s_row = r.strip()
-                if s_row.startswith("|"):
-                    s_row = s_row[1:]
-                if s_row.endswith("|"):
-                    s_row = s_row[:-1]
-                return [c.strip() for c in re.split(r"(?<!\\)\|", s_row)]
-
-            headers = _split_row(lines[i])
+            headers = _split_md_table_row(lines[i])
             i += 2
             body_rows: list[list[str]] = []
             while i < n and "|" in lines[i] and lines[i].strip():
-                body_rows.append(_split_row(lines[i]))
+                body_rows.append(_split_md_table_row(lines[i]))
                 i += 1
-            th_html = "".join(f"<th>{_render_inline_md(h.replace('\\|', '|'), known_kb_slugs)}</th>" for h in headers)
+            th_html = "".join(
+                f"<th>{_render_inline_md(h.replace('\\|', '|'), known_kb_slugs, math_cache)}</th>"
+                for h in headers
+            )
             trs_html = "".join(
                 "<tr>"
-                + "".join(f"<td>{_render_inline_md(c.replace('\\|', '|'), known_kb_slugs)}</td>" for c in row)
+                + "".join(
+                    f"<td>{_render_inline_md(c.replace('\\|', '|'), known_kb_slugs, math_cache)}</td>"
+                    for c in row
+                )
                 + "</tr>"
                 for row in body_rows
             )
             out.append(f'<div class="kb-table-wrap"><table><thead><tr>{th_html}</tr></thead><tbody>{trs_html}</tbody></table></div>')
             continue
 
-        # Unordered / Ordered List
-        if re.match(r"^\s*(?:[-*+]|\d+\.)\s+", line):
-            is_ol = bool(re.match(r"^\s*\d+\.\s+", line))
+        # Unordered / Ordered List (preserves nesting & keeps blank-line-separated items in one <ol>/<ul>)
+        lm = list_item_re.match(line)
+        if lm:
+            base_indent = len(lm.group(1))
+            is_ol = lm.group(3) is not None
             tag = "ol" if is_ol else "ul"
             items_html: list[str] = []
-            while i < n and re.match(r"^\s*(?:[-*+]|\d+\.)\s+", lines[i]):
-                item_txt = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", lines[i])
+
+            while i < n:
+                cur_m = list_item_re.match(lines[i])
+                if not cur_m:
+                    break
+                cur_indent = len(cur_m.group(1))
+                cur_is_ol = cur_m.group(3) is not None
+                if cur_indent != base_indent or cur_is_ol != is_ol:
+                    break
+
+                lead_line = cur_m.group(4)
                 i += 1
-                while i < n and lines[i].startswith(("  ", "\t")) and not re.match(r"^\s*(?:[-*+]|\d+\.)\s+", lines[i]):
-                    cont = lines[i].strip()
-                    if cont:
-                        item_txt += " " + cont
-                    i += 1
-                items_html.append(f"<li>{_render_inline_md(item_txt, known_kb_slugs)}</li>")
+                sub_lines: list[str] = []
+                while i < n:
+                    nxt = lines[i]
+                    if not nxt.strip():
+                        # Look ahead past blank lines to distinguish list gap vs indented sub-paragraph vs end-of-list
+                        k = i
+                        while k < n and not lines[k].strip():
+                            k += 1
+                        if k >= n:
+                            i = k
+                            break
+                        peek = lines[k]
+                        peek_indent = len(peek) - len(peek.lstrip(" "))
+                        if peek_indent > base_indent:
+                            sub_lines.append("")
+                            i += 1
+                            continue
+                        break
+                    nxt_indent = len(nxt) - len(nxt.lstrip(" "))
+                    if nxt_indent > base_indent:
+                        sub_lines.append(nxt)
+                        i += 1
+                        continue
+                    break
+
+                if not sub_lines:
+                    items_html.append(f"<li>{_render_inline_md(lead_line, known_kb_slugs, math_cache)}</li>")
+                else:
+                    # Dedent continuation lines relative to their minimum non-blank indentation
+                    non_empty = [ln for ln in sub_lines if ln.strip()]
+                    min_sub_indent = min(len(ln) - len(ln.lstrip(" ")) for ln in non_empty) if non_empty else 0
+                    dedented = [ln[min_sub_indent:] if len(ln) >= min_sub_indent else "" for ln in sub_lines]
+                    has_block = any(
+                        ln.strip().startswith(("$$", "```", ">", "#")) or list_item_re.match(ln) is not None
+                        for ln in dedented
+                    )
+                    if has_block:
+                        # Group leading plain prose lines before the first nested block / list item
+                        lead_parts = [lead_line]
+                        sub_idx = 0
+                        while sub_idx < len(dedented):
+                            dl = dedented[sub_idx]
+                            dls = dl.strip()
+                            if not dls:
+                                sub_idx += 1
+                                break
+                            if dls.startswith(("$$", "```", ">", "#")) or list_item_re.match(dl) is not None:
+                                break
+                            lead_parts.append(dls)
+                            sub_idx += 1
+                        lead_html = _render_inline_md(" ".join(lead_parts), known_kb_slugs, math_cache)
+                        rest_md = "\n".join(dedented[sub_idx:]).strip()
+                        rest_html = _render_markdown_body(rest_md, known_kb_slugs, math_cache) if rest_md else ""
+                        items_html.append(f"<li>{lead_html}{rest_html}</li>")
+                    else:
+                        joined = " ".join([lead_line] + [ln.strip() for ln in dedented if ln.strip()])
+                        items_html.append(f"<li>{_render_inline_md(joined, known_kb_slugs, math_cache)}</li>")
+
+                # Skip blank lines ONLY if the next non-blank line continues the same list kind at base_indent
+                k = i
+                while k < n and not lines[k].strip():
+                    k += 1
+                if k < n:
+                    pm = list_item_re.match(lines[k])
+                    if pm and len(pm.group(1)) == base_indent and (pm.group(3) is not None) == is_ol:
+                        i = k
+                        continue
+                break
+
             out.append(f"<{tag}>{''.join(items_html)}</{tag}>")
             continue
 
@@ -1147,12 +1533,12 @@ def _render_markdown_body(md_body: str, known_kb_slugs: set[str]) -> str:
             i < n
             and lines[i].strip()
             and not lines[i].strip().startswith(("```", "$$", ">", "#"))
-            and not re.match(r"^\s*(?:[-*+]|\d+\.)\s+", lines[i])
+            and not list_item_re.match(lines[i])
             and not ("|" in lines[i] and i + 1 < n and re.match(r"^\s*\|?[\s:-]+\|[\s|:-]*$", lines[i + 1]))
         ):
             p_lines.append(lines[i].strip())
             i += 1
-        out.append(f"<p>{_render_inline_md(' '.join(p_lines), known_kb_slugs)}</p>")
+        out.append(f"<p>{_render_inline_md(' '.join(p_lines), known_kb_slugs, math_cache)}</p>")
 
     return "\n".join(out)
 
@@ -1176,62 +1562,93 @@ def _kb_page_shell(
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>{html.escape(title)} — Compete-Forge 知识库</title>
   <style>
     :root {{ --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }}
     * {{ box-sizing:border-box; }}
-    body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }}
-    .kb-topbar {{ position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }}
+    html {{ scroll-behavior:smooth; }}
+    body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }}
+    .kb-topbar {{ position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }}
     .kb-nav-group {{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }}
-    .kb-nav-btn {{ font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }}
+    .kb-nav-btn {{ font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }}
     .kb-nav-btn:hover {{ background:#1e293b; border-color:var(--accent); }}
     .kb-nav-btn.kb-back {{ background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }}
     .kb-nav-btn.kb-obs {{ background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }}
-    .kb-wrap {{ max-width:980px; margin:0 auto; padding:26px 20px 64px; }}
-    .kb-hero {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }}
-    .kb-hero h1 {{ margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }}
+    .kb-wrap {{ max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }}
+    .kb-hero {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }}
+    .kb-hero h1 {{ margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }}
     .kb-sub {{ font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }}
     .kb-meta-chips {{ display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }}
     .kb-chip {{ padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }}
     .kb-chip strong {{ color:var(--accent); }}
-    .kb-article {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }}
+    .kb-article {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }}
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 {{ color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }}
     .kb-article h1 {{ font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }}
     .kb-article h2 {{ font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }}
     .kb-article h3 {{ font-size:15px; color:var(--ok); }}
-    .kb-article p {{ margin:0.65em 0; color:#e2e8f0; font-size:14px; }}
-    .kb-article ul, .kb-article ol {{ margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }}
-    .kb-article li {{ margin-bottom:5px; }}
+    .kb-article p {{ margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }}
+    .kb-article ul, .kb-article ol {{ margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }}
+    .kb-article li > ul, .kb-article li > ol {{ margin:0.4em 0 0.35em; padding-left:20px; }}
+    .kb-article li {{ margin-bottom:7px; }}
     .kb-article a {{ color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }}
     .kb-article a:hover {{ color:#7dd3fc; }}
-    code {{ font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }}
-    code.kb-math-inline {{ color:#c4b5fd; border-color:rgba(167,139,250,.3); }}
-    pre {{ background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }}
+    code {{ font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }}
+    pre {{ background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }}
     pre code {{ background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }}
-    .kb-math-block {{ background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }}
-    .kb-math-block code {{ background:transparent; border:none; color:#ddd6fe; font-size:13px; }}
+    math {{ font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }}
+    math[display="block"] {{ font-size:1.12em; color:#f5f3ff; }}
+    .kb-math-inline {{ color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }}
+    .kb-math-inline.is-wide {{ display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }}
+    .kb-math-block {{ display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }}
+    .kb-math-block math {{ display:inline-block; min-width:min-content; }}
+    .kb-math-fallback {{ font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }}
     blockquote {{ margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }}
     .kb-callout {{ margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }}
     .kb-callout-abstract, .kb-callout-tip {{ border-left-color:var(--ok); }}
     .kb-callout-warning, .kb-callout-caution {{ border-left-color:var(--warn); }}
     .kb-callout-title {{ font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }}
     .kb-callout-body {{ font-size:13.5px; color:#e2e8f0; }}
-    .kb-table-wrap {{ overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }}
-    table {{ width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }}
+    .kb-table-wrap {{ overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }}
+    table {{ width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }}
     th, td {{ padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }}
     th {{ background:#111827; color:var(--accent); font-weight:700; }}
     .kb-wikilink-ref {{ color:#c4b5fd; font-weight:600; }}
-    .kb-index-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }}
-    .kb-idx-card {{ background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }}
-    .kb-idx-card h3 {{ margin:0; font-size:15px; color:var(--text); }}
+    .kb-index-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }}
+    .kb-idx-card {{ background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }}
+    .kb-idx-card h3 {{ margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }}
     .kb-idx-meta {{ font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }}
     .kb-idx-links {{ display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }}
+    .kb-fab-top {{ position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }}
+    .kb-fab-top:hover {{ background:#1e293b; }}
     hr {{ border:none; border-top:1px solid var(--border); margin:18px 0; }}
+    @media (max-width:768px) {{
+      .kb-topbar {{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }}
+      .kb-topbar::-webkit-scrollbar {{ display:none; }}
+      .kb-nav-group {{ flex-wrap:nowrap; flex-shrink:0; gap:6px; }}
+      .kb-nav-btn {{ white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }}
+      .kb-wrap {{ padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }}
+      .kb-hero {{ padding:14px; border-radius:12px; margin-bottom:14px; }}
+      .kb-hero h1 {{ font-size:18.5px; }}
+      .kb-sub {{ font-size:12.5px; margin-bottom:10px; }}
+      .kb-article {{ padding:14px; border-radius:12px; }}
+      .kb-article h1 {{ font-size:17.5px; }}
+      .kb-article h2 {{ font-size:15.5px; }}
+      .kb-article h3 {{ font-size:14.5px; }}
+      .kb-article p, .kb-article ul, .kb-article ol {{ font-size:14.5px; }}
+      .kb-article ul, .kb-article ol {{ padding-left:18px; }}
+      .kb-math-block {{ padding:11px 10px; text-align:left; }}
+      math[display="block"] {{ font-size:1.0em; }}
+    }}
+    @media (max-width:520px) {{
+      .kb-wrap {{ padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }}
+      .kb-article, .kb-hero {{ padding:12px; }}
+    }}
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="{html.escape(back_href)}">{html.escape(back_label)}</a>
@@ -1252,6 +1669,7 @@ def _kb_page_shell(
       {body_html}
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>
 """
@@ -1310,18 +1728,47 @@ def build_kb_pages(
     )
     pages: dict[str, str] = {}
 
-    # 1. 12 Competition KB reader pages
+    # Two-pass render: load all KB bodies first and batch-compile LaTeX formulas into MathML Core
+    comp_records: list[tuple[dict[str, Any], dict[str, Any], str]] = []
     for it in active_items:
-        iid = str(it["id"])
         kb_slug = str(it["kb_slug"])
         md_path = kb_root / "competitions" / f"{kb_slug}.md"
-        if md_path.is_file():
-            raw_md = md_path.read_text(encoding="utf-8")
-        else:
-            raw_md = _fallback_kb_markdown(it)
+        raw_md = md_path.read_text(encoding="utf-8") if md_path.is_file() else _fallback_kb_markdown(it)
+        fm, body = _parse_kb_frontmatter(sanitize_public_text(raw_md))
+        comp_records.append((it, fm, body))
 
-        clean_md = sanitize_public_text(raw_md)
-        fm, body = _parse_kb_frontmatter(clean_md)
+    tech_path = kb_root / "techniques" / f"{MAZE_TECH_SLUG}.md"
+    if tech_path.is_file():
+        tech_raw = tech_path.read_text(encoding="utf-8")
+    else:
+        tech_raw = "# Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论\n\n基于 S1 可行性预研门禁、A* 优先级排序与 EWMA 偏差校准的竞赛迭代状态机。"
+    tech_fm, tech_body = _parse_kb_frontmatter(sanitize_public_text(tech_raw))
+
+    extra_records: list[tuple[str, str, dict[str, Any], str]] = []
+    for hname, rel_md in sorted(extra_vault_refs.items()):
+        if hname in comp_html_names or hname == f"{MAZE_TECH_SLUG}.html":
+            continue
+        md_file = kb_root / rel_md
+        raw_md = (
+            md_file.read_text(encoding="utf-8")
+            if md_file.is_file()
+            else f"# {pathlib.PurePosixPath(rel_md).stem}\n\nReferenced knowledge node `{rel_md}`."
+        )
+        fm, body = _parse_kb_frontmatter(sanitize_public_text(raw_md))
+        extra_records.append((hname, rel_md, fm, body))
+
+    all_math_exprs: list[tuple[bool, str]] = []
+    for _it, _fm, body in comp_records:
+        all_math_exprs.extend(_collect_kb_math_exprs(body))
+    all_math_exprs.extend(_collect_kb_math_exprs(tech_body))
+    for _hname, _rel_md, _fm, body in extra_records:
+        all_math_exprs.extend(_collect_kb_math_exprs(body))
+    math_cache = _compile_latex_mathml_batch(all_math_exprs)
+
+    # 1. 12 Competition KB reader pages
+    for it, fm, body in comp_records:
+        iid = str(it["id"])
+        kb_slug = str(it["kb_slug"])
         name_zh = _item_field(it, "name", "zh")
         maze = it["roadmap"]["maze_state"]
         chips = [
@@ -1338,7 +1785,7 @@ def build_kb_pages(
             for k, v in chips
             if v
         )
-        body_html = _render_markdown_body(body, known_slugs)
+        body_html = _render_markdown_body(body, known_slugs, math_cache=math_cache)
         page_html = _kb_page_shell(
             title=name_zh,
             subtitle="Compete-Forge 脱敏静态知识库 · 与多轴技术路线树及 Fastest-Maze 状态机实时联动",
@@ -1353,13 +1800,6 @@ def build_kb_pages(
         pages[f"{kb_slug}.html"] = page_html
 
     # 2. Fastest-Maze Methodology KB reader page
-    tech_path = kb_root / "techniques" / f"{MAZE_TECH_SLUG}.md"
-    if tech_path.is_file():
-        tech_raw = tech_path.read_text(encoding="utf-8")
-    else:
-        tech_raw = "# Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论\n\n基于 S1 可行性预研门禁、A* 优先级排序与 EWMA 偏差校准的竞赛迭代状态机。"
-    tech_clean = sanitize_public_text(tech_raw)
-    tech_fm, tech_body = _parse_kb_frontmatter(tech_clean)
     tech_title = str(tech_fm.get("title") or "Fastest-Maze 最短路径竞赛迭代管理与偏差校准方法论")
     tech_chips = "".join(
         f'<span class="kb-chip"><strong>{html.escape(k)}:</strong> {html.escape(v)}</span>'
@@ -1377,7 +1817,7 @@ def build_kb_pages(
         back_label="← 返回路线图总览看板",
         obs_href=_obs_deep_link(f"techniques/{MAZE_TECH_SLUG}"),
         meta_chips_html=tech_chips,
-        body_html=_render_markdown_body(tech_body, known_slugs),
+        body_html=_render_markdown_body(tech_body, known_slugs, math_cache=math_cache),
     )
     tech_html = sanitize_public_text(tech_html)
     assert_clean_output(tech_html, f"docs/kb/{MAZE_TECH_SLUG}.html")
@@ -1385,16 +1825,7 @@ def build_kb_pages(
 
     # 3. Referenced techniques / anti-patterns / playbooks / retrospectives / solutions KB cards
     extra_cards_meta: list[tuple[str, str, str, str]] = []
-    for hname, rel_md in sorted(extra_vault_refs.items()):
-        if hname in comp_html_names or hname == f"{MAZE_TECH_SLUG}.html":
-            continue
-        md_file = kb_root / rel_md
-        if md_file.is_file():
-            raw_md = md_file.read_text(encoding="utf-8")
-        else:
-            raw_md = f"# {pathlib.PurePosixPath(rel_md).stem}\n\nReferenced knowledge node `{rel_md}`."
-        clean_md = sanitize_public_text(raw_md)
-        fm, body = _parse_kb_frontmatter(clean_md)
+    for hname, rel_md, fm, body in extra_records:
         doc_title = str(fm.get("title") or pathlib.PurePosixPath(rel_md).stem)
         doc_cat = pathlib.PurePosixPath(rel_md).parts[0] if "/" in rel_md else "kb"
         rel_no_ext = rel_md[:-3] if rel_md.endswith(".md") else rel_md
@@ -1415,7 +1846,7 @@ def build_kb_pages(
             back_label="← 返回竞赛三区看板",
             obs_href=_obs_deep_link(rel_no_ext),
             meta_chips_html=chips_html,
-            body_html=_render_markdown_body(body, known_slugs),
+            body_html=_render_markdown_body(body, known_slugs, math_cache=math_cache),
         )
         doc_html = sanitize_public_text(doc_html)
         assert_clean_output(doc_html, f"docs/kb/{hname}")
@@ -1727,6 +2158,7 @@ def _render_route_tree_stage(item: dict[str, Any], lang: str = "zh") -> str:
           <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">{html.escape(dt["fullscreen"])}</button>
         </div>
       </div>
+      <div class="mobile-scroll-hint">{html.escape(dt["mobileScrollHint"])}</div>
       <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
         <div class="svg-canvas">{svg_html}</div>
       </div>
@@ -2126,6 +2558,7 @@ def _render_maze_fsm_stage(item: dict[str, Any], lang: str = "zh") -> str:
           <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">{html.escape(dt["fullscreen"])}</button>
         </div>
       </div>
+      <div class="mobile-scroll-hint">{html.escape(dt["mobileScrollHint"])}</div>
       <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
         <div class="svg-canvas">{fsm_svg}</div>
       </div>
@@ -2833,9 +3266,11 @@ def _render_tradeoff_panel(item: dict[str, Any], lang: str) -> str:
           <div class="to-sliders-grid">{sliders_html}</div>
         </div>
       </div>
+      <div class="mobile-scroll-hint">{html.escape(I18N[lang]["diagram"]["mobileScrollHint"])}</div>
       <div class="to-svg-wrap" id="to-svg-wrap-{html.escape(iid)}">{svg_html}</div>
       <div class="to-table-wrap">
         <div class="rm-sub-lbl">{html.escape(to_t["paretoTitle"])}</div>
+        <div class="mobile-scroll-hint">{html.escape(to_t["tableScrollHint"])}</div>
         <table class="to-solution-table" id="to-table-{html.escape(iid)}">
           <thead><tr><th>{html.escape(to_t["solutionCol"])}</th><th>{html.escape(to_t["methodCol"])}</th><th>{html.escape(to_t["balanceCol"])}</th><th>{html.escape(to_t["statusCol"])}</th><th>{html.escape(to_t["sourceCol"])}</th></tr></thead>
           <tbody>{"".join(rows_html)}</tbody>
@@ -2852,7 +3287,10 @@ def _render_u20x_section(lang: str = "zh") -> str:
           <h2 id="u20x-sec-title">{html.escape(ut["title"])}</h2>
           <div class="sub" id="u20x-sec-sub">{html.escape(ut["subtitle"])}</div>
         </div>
-        <span class="badge b-reg" id="u20x-mode-badge">{html.escape(ut["standaloneBadge"])}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a id="u20x-open-tab" class="rm-top-link" href="/" target="_blank" rel="noopener" hidden>{html.escape(ut["openNewTab"])}</a>
+          <span class="badge b-reg" id="u20x-mode-badge">{html.escape(ut["standaloneBadge"])}</span>
+        </div>
       </div>
       <div id="u20x-mount">
         <div class="u20x-standalone-card" id="u20x-standalone-card">
@@ -3134,6 +3572,11 @@ def build_html(
     zh_flt = zh["filters"]
     zh_rm = zh["roadmaps"]
     zh_dg = zh["diagram"]
+    zh_mn = zh["mobileNav"]
+    quick_jump_opts = "".join(
+        f'<option value="{html.escape(str(it["id"]))}">{html.escape(_item_field(it, "name", "zh"))}</option>'
+        for it in active_items
+    )
     roadmaps_html = "\n".join(_render_roadmap_panel(it, lang="zh") for it in active_items)
     u20x_html = _render_u20x_section("zh")
     tools_html = _render_tools_section(tools_manifest, "zh")
@@ -3143,7 +3586,8 @@ def build_html(
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>{html.escape(zh["pageTitle"])}</title>
   <style>
@@ -3154,6 +3598,8 @@ def build_html(
     code {{ font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:rgba(15,23,42,.85); padding:1px 5px; border-radius:4px; border:1px solid #1e293b; overflow-wrap:anywhere; word-break:break-word; max-width:100%; }}
     header {{ padding:18px 26px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }}
     .hdr-right {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
+    .hdr-nav-strip {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+    .hdr-meta-row {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
     .hdr-nav-link {{ font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; white-space:nowrap; }}
     .hdr-nav-link:hover {{ background:#1e293b; border-color:var(--accent); }}
     h1 {{ margin:0; font-size:22px; overflow-wrap:anywhere; }}
@@ -3167,9 +3613,17 @@ def build_html(
     .kpi .num {{ font-size:28px; font-weight:700; color:var(--accent); }}
     .kpi .lbl {{ font-size:12px; color:var(--muted); letter-spacing:.03em; font-weight:600; }}
     .controls {{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; align-items:center; }}
+    .filter-pills {{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }}
     .pill {{ padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:#0f172a; color:var(--text); cursor:pointer; font-size:13px; max-width:100%; }}
     .pill.active {{ background:var(--accent); color:#082f49; border-color:var(--accent); font-weight:600; }}
     input[type=search] {{ flex:1; min-width:min(220px,100%); max-width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:14px; }}
+    .mobile-quick-bar {{ display:none; align-items:center; gap:8px; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid #26354d; border-radius:10px; padding:8px 10px; margin:16px 0 0; max-width:100%; }}
+    .mobile-quick-bar select {{ flex:1; min-width:0; background:#0f172a; color:var(--text); border:1px solid #334155; border-radius:8px; padding:6px 10px; font-size:14px; }}
+    .mobile-quick-links {{ display:flex; gap:6px; flex-shrink:0; }}
+    .mobile-quick-links a {{ font-size:12px; font-weight:600; padding:6px 9px; border-radius:8px; background:#0f172a; color:var(--accent); border:1px solid #334155; text-decoration:none; white-space:nowrap; }}
+    .mobile-scroll-hint {{ display:none; font-size:11px; color:#7dd3fc; background:rgba(56,189,248,.08); padding:4px 10px; border-bottom:1px solid #1e293b; text-align:center; }}
+    .fab-top {{ position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:45; width:44px; height:44px; border-radius:50%; background:rgba(15,23,42,.94); color:var(--accent); border:1px solid rgba(56,189,248,.5); font-size:18px; font-weight:800; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.5); }}
+    .fab-top[hidden] {{ display:none; }}
     .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); gap:16px; }}
     .card {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
     .card-top {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; min-width:0; }}
@@ -3267,7 +3721,7 @@ def build_html(
     .trace-doc-pill {{ font-size:11px; padding:2px 7px; border-radius:6px; background:#111827; border:1px solid #334155; color:#cbd5e1; }}
 
     /* Interactive Multi-Dimensional Trade-off Panel */
-    .tradeoff-panel {{ background:#0b1220; border:1px solid #26354d; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
+    .tradeoff-panel {{ background:#0b1220; border:1px solid #26354d; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; overflow:hidden; }}
     .to-head {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #1e293b; padding-bottom:8px; }}
     .to-head h4 {{ margin:0 0 4px; font-size:14.5px; color:#fbbf24; overflow-wrap:anywhere; }}
     .to-tier-pill {{ display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,.14); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }}
@@ -3511,15 +3965,55 @@ def build_html(
 
     .muted {{ color:var(--muted); }}
 
-    @media (max-width:760px) {{
+    @media (max-width:768px) {{
+      header {{ padding:12px 14px; gap:8px; }}
+      h1 {{ font-size:17.5px; line-height:1.3; }}
+      .sub {{ font-size:12px; }}
+      .hdr-right {{ width:100%; flex-direction:column; align-items:stretch; gap:8px; }}
+      .hdr-nav-strip {{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:7px; max-width:100%; padding-bottom:2px; }}
+      .hdr-nav-strip::-webkit-scrollbar {{ display:none; }}
+      .hdr-nav-link {{ flex:0 0 auto; min-height:36px; display:inline-flex; align-items:center; padding:6px 11px; }}
+      .hdr-meta-row {{ justify-content:space-between; width:100%; }}
+      .lang-btn {{ min-height:36px; padding:6px 14px; }}
+      .kpis {{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px; }}
+      .kpi {{ padding:11px 12px; }}
+      .kpi .num {{ font-size:22px; }}
+      .kpi .sub {{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:11px; }}
+      .controls {{ flex-direction:column; align-items:stretch; gap:8px; margin-bottom:14px; }}
+      .filter-pills {{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:7px; max-width:100%; padding-bottom:2px; }}
+      .filter-pills::-webkit-scrollbar {{ display:none; }}
+      .pill {{ flex:0 0 auto; white-space:nowrap; min-height:38px; padding:7px 13px; display:inline-flex; align-items:center; }}
+      input[type=search], .to-axes-box select, #comp-quick-jump {{ font-size:16px; min-height:42px; width:100%; }}
+      .mobile-quick-bar {{ display:flex; position:sticky; top:0; z-index:30; }}
+      .mobile-quick-links a {{ min-height:40px; display:inline-flex; align-items:center; }}
+      .mobile-scroll-hint {{ display:block; }}
+      .svg-viewport {{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; padding:6px; }}
+      .rt-stage-wrap .svg-canvas {{ min-width:740px; }}
+      .fsm-stage-wrap .svg-canvas {{ min-width:720px; }}
+      .to-svg-wrap {{ overflow-x:auto; -webkit-overflow-scrolling:touch; padding:6px; }}
+      .to-svg-wrap .tradeoff-svg {{ min-width:640px; }}
+      .to-table-wrap {{ overflow-x:auto; -webkit-overflow-scrolling:touch; }}
+      .to-table-wrap .mobile-scroll-hint {{ border-radius:6px; border:1px solid #1e293b; margin-bottom:6px; }}
+      .to-solution-table {{ min-width:540px; }}
+      .svg-ctrl-btn, .rm-toggle-all, .rm-top-link, .rt-insp-close, .links a, .tool-dl-btn, .to-method-chip, .kb-link, .kb-obs-link {{ min-height:36px; display:inline-flex; align-items:center; justify-content:center; }}
+      .to-axes-box label {{ flex-direction:column; align-items:stretch; gap:4px; }}
+      .to-weight-slider {{ height:28px; }}
+      #u20x-embed-frame {{ height:70dvh; min-height:420px; max-height:620px; }}
+      .diagram-lightbox {{ padding:0; }}
+      .lightbox-dialog {{ width:100%; height:100vh; height:100dvh; max-height:100dvh; border-radius:0; border:none; }}
+      .lightbox-bar {{ padding:8px 10px; }}
+      .lightbox-viewport {{ touch-action:none; max-height:54dvh; padding:8px; }}
+      .lightbox-inspector {{ max-height:34dvh; padding:10px 12px calc(14px + env(safe-area-inset-bottom)); }}
       .rm-lanes {{ grid-template-columns:1fr; }}
       .rm-node-details {{ grid-template-columns:1fr; }}
     }}
     @media (max-width:560px) {{
-      header {{ padding:16px 14px; }}
-      .wrap {{ padding:14px 12px 48px; }}
-      .roadmap-panel, .board-zone {{ padding:12px; }}
-      .rm-block, .rm-flow-section, .maze-panel, .math-panel, .tradeoff-panel {{ padding:12px; }}
+      header {{ padding:12px 10px; }}
+      .wrap {{ padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }}
+      .roadmap-panel, .board-zone {{ padding:10px; }}
+      .rm-block, .rm-flow-section, .maze-panel, .math-panel, .tradeoff-panel, .route-tree-wrap {{ padding:10px; }}
+      .rm-track {{ padding-left:10px; }}
+      .rm-node::before {{ left:-16px; }}
       .to-slider-item {{ grid-template-columns:1fr; gap:4px; }}
     }}
   </style>
@@ -3531,30 +4025,47 @@ def build_html(
       <div class="sub" id="hdr-sub">{html.escape(zh["headerSub"])}</div>
     </div>
     <div class="hdr-right">
-      <a class="hdr-nav-link" id="hdr-kb-index" href="./kb/index.html">{html.escape(zh["hdrKbIndex"])}</a>
-      <a class="hdr-nav-link" id="hdr-kb-maze" href="./kb/{MAZE_TECH_SLUG}.html">{html.escape(zh["hdrKbMaze"])}</a>
-      <a class="hdr-nav-link" id="hdr-u20x" href="#u20x-control-plane">{html.escape(zh["hdrU20x"])}</a>
-      <a class="hdr-nav-link" id="hdr-tools" href="#tools-downloads">{html.escape(zh["hdrTools"])}</a>
-      <div class="sub"><span id="hdr-sync-lbl">{html.escape(zh["lastSync"])}</span>: {updated_at}</div>
-      <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
-        <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      <nav class="hdr-nav-strip" aria-label="Primary quick links">
+        <a class="hdr-nav-link" id="hdr-kb-index" href="./kb/index.html">{html.escape(zh["hdrKbIndex"])}</a>
+        <a class="hdr-nav-link" id="hdr-kb-maze" href="./kb/{MAZE_TECH_SLUG}.html">{html.escape(zh["hdrKbMaze"])}</a>
+        <a class="hdr-nav-link" id="hdr-u20x" href="#u20x-control-plane">{html.escape(zh["hdrU20x"])}</a>
+        <a class="hdr-nav-link" id="hdr-tools" href="#tools-downloads">{html.escape(zh["hdrTools"])}</a>
+      </nav>
+      <div class="hdr-meta-row">
+        <div class="sub"><span id="hdr-sync-lbl">{html.escape(zh["lastSync"])}</span>: {updated_at}</div>
+        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
     </div>
   </header>
   <div class="wrap">
     <div class="kpis" id="kpis"></div>
     <div class="controls" id="controls">
-      <button type="button" class="pill active" data-filter="all">{html.escape(zh_flt["all"])} ({len(items)})</button>
-      <button type="button" class="pill" data-filter="active_roadmap">{html.escape(zh_flt["active_roadmap"])} ({len(active_items)})</button>
-      <button type="button" class="pill" data-filter="submitted">{html.escape(zh_flt["submitted"])}</button>
-      <button type="button" class="pill" data-filter="registered">{html.escape(zh_flt["registered"])}</button>
-      <button type="button" class="pill" data-filter="ranked">{html.escape(zh_flt["ranked"])}</button>
-      <button type="button" class="pill" data-filter="grant">{html.escape(zh_flt["grant"])}</button>
-      <button type="button" class="pill" data-filter="platform">{html.escape(zh_flt["platform"])}</button>
+      <div class="filter-pills" role="group" aria-label="Filters">
+        <button type="button" class="pill active" data-filter="all">{html.escape(zh_flt["all"])} ({len(items)})</button>
+        <button type="button" class="pill" data-filter="active_roadmap">{html.escape(zh_flt["active_roadmap"])} ({len(active_items)})</button>
+        <button type="button" class="pill" data-filter="submitted">{html.escape(zh_flt["submitted"])}</button>
+        <button type="button" class="pill" data-filter="registered">{html.escape(zh_flt["registered"])}</button>
+        <button type="button" class="pill" data-filter="ranked">{html.escape(zh_flt["ranked"])}</button>
+        <button type="button" class="pill" data-filter="grant">{html.escape(zh_flt["grant"])}</button>
+        <button type="button" class="pill" data-filter="platform">{html.escape(zh_flt["platform"])}</button>
+      </div>
       <input type="search" id="search" placeholder="{html.escape(zh["searchPlaceholder"])}" />
     </div>
     <div class="grid" id="grid"></div>
+
+    <div class="mobile-quick-bar" id="mobile-quick-bar" aria-label="{html.escape(zh_mn["jumpLabel"])}">
+      <select id="comp-quick-jump" aria-label="{html.escape(zh_mn["jumpLabel"])}">
+        <option value="">{html.escape(zh_mn["jumpPlaceholder"])}</option>
+        {quick_jump_opts}
+      </select>
+      <div class="mobile-quick-links">
+        <a id="mq-u20x" href="#u20x-control-plane">{html.escape(zh_mn["toU20x"])}</a>
+        <a id="mq-tools" href="#tools-downloads">{html.escape(zh_mn["toTools"])}</a>
+      </div>
+    </div>
 
     <section id="roadmaps" class="roadmaps-section">
       <div class="rm-sec-head">
@@ -3593,6 +4104,8 @@ def build_html(
       <div class="lightbox-inspector" id="lightbox-inspector"></div>
     </div>
   </div>
+
+  <button type="button" id="fab-top" class="fab-top" hidden aria-label="{html.escape(zh_mn["backTopAria"])}">↑</button>
 
   <script>
     const ITEMS = {items_json};
@@ -3775,6 +4288,23 @@ def build_html(
       document.getElementById("tools-sec-title").textContent = t.tools.title;
       document.getElementById("tools-sec-sub").textContent = t.tools.subtitle;
       document.getElementById("tools-vpn-badge").textContent = t.tools.vpnFreeBadge;
+      const mn = t.mobileNav;
+      const qBar = document.getElementById("mobile-quick-bar");
+      if (qBar) qBar.setAttribute("aria-label", mn.jumpLabel);
+      const qSel = document.getElementById("comp-quick-jump");
+      if (qSel) {{
+        qSel.setAttribute("aria-label", mn.jumpLabel);
+        const activeItems = ITEMS.filter(x => x.is_active_ai_competition);
+        qSel.innerHTML = `<option value="">${{esc(mn.jumpPlaceholder)}}</option>` + activeItems.map(it => `<option value="${{esc(it.id)}}">${{esc(itemField(it, "name", currentLang))}}</option>`).join("");
+      }}
+      const mqU = document.getElementById("mq-u20x");
+      if (mqU) mqU.textContent = mn.toU20x;
+      const mqT = document.getElementById("mq-tools");
+      if (mqT) mqT.textContent = mn.toTools;
+      const fab = document.getElementById("fab-top");
+      if (fab) fab.setAttribute("aria-label", mn.backTopAria);
+      const uOpen = document.getElementById("u20x-open-tab");
+      if (uOpen) uOpen.textContent = t.u20x.openNewTab;
     }}
 
     function renderKpis() {{
@@ -4098,6 +4628,7 @@ def build_html(
             <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">${{esc(dt.fullscreen)}}</button>
           </div>
         </div>
+        <div class="mobile-scroll-hint">${{esc(dt.mobileScrollHint)}}</div>
         <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
           <div class="svg-canvas">${{renderRouteTreeSvg(it, lang)}}</div>
         </div>
@@ -4321,8 +4852,10 @@ def build_html(
         `<label>${{esc(toT.yAxis)}} <select class="to-axis-y" data-comp-id="${{esc(iid)}}">${{yOpts}}</select></label>` +
         `<div class="to-methods-wrap"><span class="rm-sub-lbl">${{esc(toT.methodsTitle)}}</span><div class="to-method-chips">${{chipsHtml}}</div></div></div>` +
         `<div class="to-sliders-box"><div class="rm-sub-lbl">${{esc(toT.weightsTitle)}}</div><div class="to-sliders-grid">${{slidersHtml}}</div></div></div>` +
+        `<div class="mobile-scroll-hint">${{esc(I18N[lang].diagram.mobileScrollHint)}}</div>` +
         `<div class="to-svg-wrap" id="to-svg-wrap-${{esc(iid)}}">${{renderTradeoffSvg(iid, state, ui.xVar, ui.yVar, lang)}}</div>` +
         `<div class="to-table-wrap"><div class="rm-sub-lbl">${{esc(toT.paretoTitle)}}</div>` +
+        `<div class="mobile-scroll-hint">${{esc(toT.tableScrollHint)}}</div>` +
         `<table class="to-solution-table" id="to-table-${{esc(iid)}}"><thead><tr><th>${{esc(toT.solutionCol)}}</th><th>${{esc(toT.methodCol)}}</th><th>${{esc(toT.balanceCol)}}</th><th>${{esc(toT.statusCol)}}</th><th>${{esc(toT.sourceCol)}}</th></tr></thead>` +
         `<tbody>${{renderTradeoffTableRows(state, lang)}}</tbody></table></div></div>`;
     }}
@@ -4344,14 +4877,17 @@ def build_html(
       const isU20x = Boolean(document.querySelector('meta[name="u20x-origin"]')) || window.location.pathname.startsWith("/status-map");
       const badge = document.getElementById("u20x-mode-badge");
       const mount = document.getElementById("u20x-mount");
+      const openTab = document.getElementById("u20x-open-tab");
       if (!mount || !badge) return;
       if (isU20x) {{
         badge.textContent = ut.embedBadge;
+        if (openTab) {{ openTab.hidden = false; openTab.textContent = ut.openNewTab; }}
         if (!document.getElementById("u20x-embed-frame")) {{
           mount.innerHTML = `<iframe id="u20x-embed-frame" src="/?embed=1" title="u20x Live Control Plane"></iframe>`;
         }}
       }} else {{
         badge.textContent = ut.standaloneBadge;
+        if (openTab) openTab.hidden = true;
         mount.innerHTML = `<div class="u20x-standalone-card" id="u20x-standalone-card"><strong id="u20x-standalone-title">${{esc(ut.standaloneTitle)}}</strong><p id="u20x-standalone-desc">${{esc(ut.standaloneDesc)}}</p></div>`;
       }}
     }}
@@ -4566,6 +5102,7 @@ def build_html(
             <button type="button" class="svg-ctrl-btn svg-fullscreen-btn" data-zoom-act="fullscreen">${{esc(dt.fullscreen)}}</button>
           </div>
         </div>
+        <div class="mobile-scroll-hint">${{esc(dt.mobileScrollHint)}}</div>
         <div class="svg-viewport" data-zoom="1" data-pan-x="0" data-pan-y="0">
           <div class="svg-canvas">${{renderMazeFsmSvg(it, lang)}}</div>
         </div>
@@ -5089,6 +5626,7 @@ def build_html(
         lbInsp.innerHTML = renderFsmInspectorBody(it, activeSt, currentLang);
       }}
       applyTransform(lbVp, lbRo, 1, 0, 0);
+      document.body.style.overflow = "hidden";
       lb.hidden = false;
       lb.setAttribute("aria-hidden", "false");
     }}
@@ -5097,6 +5635,7 @@ def build_html(
       const lb = document.getElementById("diagram-lightbox");
       lb.hidden = true;
       lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
       lightboxContext = null;
     }}
 
@@ -5171,13 +5710,60 @@ def build_html(
       renderRoadmaps(false);
     }});
 
-    // Pointer Drag-to-Pan on .svg-viewport & #lightbox-viewport (preserving clean click < 6px)
+    // Quick-jump selector & floating back-to-top FAB
+    const quickJumpEl = document.getElementById("comp-quick-jump");
+    if (quickJumpEl) {{
+      quickJumpEl.addEventListener("change", () => {{
+        const targetId = quickJumpEl.value;
+        if (!targetId) return;
+        const targetPanel = document.getElementById("roadmap-" + targetId);
+        if (targetPanel && targetPanel.style.display === "none") {{
+          activeFilter = "all";
+          document.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+          document.getElementById("search").value = "";
+          renderGrid();
+          renderRoadmaps(false);
+        }}
+        const refreshed = document.getElementById("roadmap-" + targetId);
+        if (refreshed) refreshed.scrollIntoView({{ behavior: "smooth", block: "start" }});
+        quickJumpEl.value = "";
+      }});
+    }}
+
+    const fabTopEl = document.getElementById("fab-top");
+    if (fabTopEl) {{
+      const syncFab = () => {{ fabTopEl.hidden = window.scrollY < 420; }};
+      window.addEventListener("scroll", syncFab, {{ passive: true }});
+      fabTopEl.addEventListener("click", () => window.scrollTo({{ top: 0, behavior: "smooth" }}));
+      syncFab();
+    }}
+
+    // Pointer Drag-to-Pan & Lightbox 2-Finger Pinch-to-Zoom (native touch scroll preserved when inline zoom <= 1)
     let panDrag = null;
+    const lbPointers = new Map();
+    let lbPinchStartDist = 0;
+    let lbPinchStartZoom = 1;
+
     document.addEventListener("pointerdown", ev => {{
       const vp = ev.target.closest(".svg-viewport, #lightbox-viewport");
-      if (!vp || ev.button !== 0) return;
+      if (!vp) return;
+      if (vp.id === "lightbox-viewport") {{
+        lbPointers.set(ev.pointerId, {{ x: ev.clientX, y: ev.clientY }});
+        if (lbPointers.size === 2) {{
+          const pts = Array.from(lbPointers.values());
+          lbPinchStartDist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          lbPinchStartZoom = parseFloat(vp.dataset.zoom || "1");
+          panDrag = null;
+          vp.classList.remove("is-panning");
+          return;
+        }}
+      }} else if (ev.pointerType === "touch" && parseFloat(vp.dataset.zoom || "1") <= 1.01) {{
+        return;
+      }}
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
       panDrag = {{
         vp,
+        pointerId: ev.pointerId,
         startX: ev.clientX,
         startY: ev.clientY,
         origPanX: parseFloat(vp.dataset.panX || "0"),
@@ -5186,7 +5772,19 @@ def build_html(
       }};
     }});
     document.addEventListener("pointermove", ev => {{
-      if (!panDrag) return;
+      if (lbPointers.has(ev.pointerId)) {{
+        lbPointers.set(ev.pointerId, {{ x: ev.clientX, y: ev.clientY }});
+        if (lbPointers.size === 2 && lbPinchStartDist > 0) {{
+          const vp = document.getElementById("lightbox-viewport");
+          const ro = document.getElementById("lightbox-zoom-readout");
+          const pts = Array.from(lbPointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const nextZoom = lbPinchStartZoom * (dist / lbPinchStartDist);
+          applyTransform(vp, ro, nextZoom, parseFloat(vp.dataset.panX || "0"), parseFloat(vp.dataset.panY || "0"));
+          return;
+        }}
+      }}
+      if (!panDrag || panDrag.pointerId !== ev.pointerId) return;
       const dx = ev.clientX - panDrag.startX;
       const dy = ev.clientY - panDrag.startY;
       if (!panDrag.moved && Math.hypot(dx, dy) >= 6) {{
@@ -5201,8 +5799,12 @@ def build_html(
         applyTransform(panDrag.vp, ro, z, panDrag.origPanX + dx, panDrag.origPanY + dy);
       }}
     }});
-    document.addEventListener("pointerup", () => {{
-      if (!panDrag) return;
+    function clearPointerState(ev) {{
+      if (lbPointers.has(ev.pointerId)) {{
+        lbPointers.delete(ev.pointerId);
+        if (lbPointers.size < 2) lbPinchStartDist = 0;
+      }}
+      if (!panDrag || panDrag.pointerId !== ev.pointerId) return;
       panDrag.vp.classList.remove("is-panning");
       const wasMoved = panDrag.moved;
       panDrag = null;
@@ -5210,7 +5812,9 @@ def build_html(
         window.__suppressNextSvgClick = true;
         setTimeout(() => {{ window.__suppressNextSvgClick = false; }}, 40);
       }}
-    }});
+    }}
+    document.addEventListener("pointerup", clearPointerState);
+    document.addEventListener("pointercancel", clearPointerState);
 
     document.getElementById("roadmaps-list").addEventListener("click", ev => {{
       if (window.__suppressNextSvgClick) return;

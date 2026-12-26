@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>Playbook: LLM Authorship Attribution（大模型生成文本溯源） — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
@@ -78,9 +109,9 @@
       <h1>题型 Playbook：LLM Authorship Attribution（大模型生成文本溯源）</h1>
 <blockquote>适用赛事示例：<code>Kaggle Name That LLM</code>（18 个前沿模型 40–250 词单段纯文本溯源，<code>Balanced Accuracy</code>，零联网双 T4 <code>9.0h</code> 时限，Top-3 LB <code>0.833–0.844</code>）。本 playbook 直接沉淀自真实赛题取证与源码审计。</blockquote>
 <h2>1. 往届冠军与 Top-3 通用打法</h2>
-<ol><li><strong>三大正交信号缺一不可</strong>：</li><li><strong>多深度表征阅读器</strong>：因果 LM 中间层/末层探针（如 <code>Qwen3.8-27B NF4</code>, <code>Qwen3-Embedding-8B</code>, <code>Kimi-K3 INT3</code> 层探针）+ <strong>正交多模态编码器</strong>（<code>WeMM-Embedding-4B</code>，实测 <code>+170 bps</code>, 100% bootstrap 正向）+ <strong>双向编码器</strong>（<code>ModernBERT-large</code>, <code>DeBERTa-v3-large</code>）。</li><li><strong>全类别条件因果似然精分</strong>：逐 Token 差分似然 / 类标签条件 LM（<code>&quot;Model: &lt;class&gt;\n&quot;</code>，全 18 类覆盖 + 全段 <code>MAX_LEN=1024</code> 读 <code>p_full</code>，<strong>严禁截断在 288 token</strong>）+ 成对 <code>ATLAS 4B/8B/14B</code> Top-2 决斗头。</li><li><strong>零例外排版硬不变量掩码</strong>（实测 <code>2,699</code> 条官方训练集）：Anthropic 5 + GLM 2 弯引号 <code>’‘“”</code> 为 <strong><code>0 / 1049</code> (0.00%)</strong>；Gemini 4 长破折号 <code>—</code> 仅 <strong><code>1 / 600</code> (0.17%)</strong>；两侧带空格 <code>&quot; — &quot;</code> 仅出现在 <code>{claude-opus-4-6, claude-opus-5, glm-5.3, glm-5.3-flash}</code>。</li><li><strong>直击同实验室家族内混淆黑洞</strong>：<code>72.99%</code>（<code>400/548</code>）的全部错判发生在同门兄弟内！例如 <code>gemini-3.7-flash ↔ gemini-3.8-flash</code> 单对就占总错判 <code>17.0%</code>（<code>93/548</code>），<code>gpt-5.6</code> 三生子占 <code>75</code> 条，<code>claude-fable-5 ↔ glm-5.3*</code> 占 <code>31</code> 条。</li><li><strong>测试集拓扑绝对不能照搬训练集</strong>：训练集 <code>150 × 18</code> 满簇，但隐藏测试集包含大量 <code>1–4 条/题</code> 稀疏回答；强制 <code>N/18</code> 匈牙利一对一互斥会在 OOF 虚增 <code>+14.0 pts</code>、线上暴跌 <strong><code>-12.5 pts</code></strong>！</li></ol>
+<ol><li><strong>三大正交信号缺一不可</strong>：<ul><li><strong>多深度表征阅读器</strong>：因果 LM 中间层/末层探针（如 <code>Qwen3.8-27B NF4</code>, <code>Qwen3-Embedding-8B</code>, <code>Kimi-K3 INT3</code> 层探针）+ <strong>正交多模态编码器</strong>（<code>WeMM-Embedding-4B</code>，实测 <code>+170 bps</code>, 100% bootstrap 正向）+ <strong>双向编码器</strong>（<code>ModernBERT-large</code>, <code>DeBERTa-v3-large</code>）。</li><li><strong>全类别条件因果似然精分</strong>：逐 Token 差分似然 / 类标签条件 LM（<code>&quot;Model: &lt;class&gt;\n&quot;</code>，全 18 类覆盖 + 全段 <code>MAX_LEN=1024</code> 读 <code>p_full</code>，<strong>严禁截断在 288 token</strong>）+ 成对 <code>ATLAS 4B/8B/14B</code> Top-2 决斗头。</li><li><strong>零例外排版硬不变量掩码</strong>（实测 <code>2,699</code> 条官方训练集）：Anthropic 5 + GLM 2 弯引号 <code>’‘“”</code> 为 <strong><code>0 / 1049</code> (0.00%)</strong>；Gemini 4 长破折号 <code>—</code> 仅 <strong><code>1 / 600</code> (0.17%)</strong>；两侧带空格 <code>&quot; — &quot;</code> 仅出现在 <code>{claude-opus-4-6, claude-opus-5, glm-5.3, glm-5.3-flash}</code>。</li></ul></li><li><strong>直击同实验室家族内混淆黑洞</strong>：<code>72.99%</code>（<code>400/548</code>）的全部错判发生在同门兄弟内！例如 <code>gemini-3.7-flash ↔ gemini-3.8-flash</code> 单对就占总错判 <code>17.0%</code>（<code>93/548</code>），<code>gpt-5.6</code> 三生子占 <code>75</code> 条，<code>claude-fable-5 ↔ glm-5.3*</code> 占 <code>31</code> 条。</li><li><strong>测试集拓扑绝对不能照搬训练集</strong>：训练集 <code>150 × 18</code> 满簇，但隐藏测试集包含大量 <code>1–4 条/题</code> 稀疏回答；强制 <code>N/18</code> 匈牙利一对一互斥会在 OOF 虚增 <code>+14.0 pts</code>、线上暴跌 <strong><code>-12.5 pts</code></strong>！</li></ol>
 <h2>2. 可执行冠军检查单</h2>
-<ul><li>[ ] <strong>特征工程 / 表示学习</strong></li><li>排版与标点指纹：弯直引号、长短破折号及两侧空格、连字符、分号/冒号密度、段落换行与 Markdown 残留检查。</li><li>文风与词频统计：字符级/词级 N-gram TF-IDF、功能词/连接词/过渡短语分布、句长方差、词汇丰富度 (TTR)、高熵 token 分布。</li><li>多深度隐藏态抽取：不要只取最后一层 <code>[EOS]</code>；抽取 25%/50%/75%/100% 深度拼接（如 <code>WeMM-4B</code> 32 层多深度 <code>20,480</code> 维）配合 L2 归一化与正则化线性探针。</li><li>外部数据零重叠净化：所有外部配对语料必须校验与官方训练集 <code>max_cos_train &lt; 0.30</code>（且严格 <code>0</code> 官方样本混入预训练阶段）。</li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong></li><li><strong>因果 LM 家族阅读器</strong>：不同参数量与预训练血统（<code>Qwen</code>, <code>Kimi</code>, <code>Llama</code>, <code>GLM</code>）+ 量化流式逐层探针。</li><li><strong>双向与多模态编码器</strong>：<code>WeMM-Embedding-4B</code>（5-Fold）、<code>ModernBERT-large</code>（5-Fold）、<code>DeBERTa-v3-large</code>（5-Fold）。</li><li><strong>领域专用条件似然头</strong>：<code>GLM-5.3</code> vs <code>Flash</code> 配对逐 Token 似然、<code>ClassLM</code>（<strong>覆盖全部 18 类</strong>，读 <code>p_full</code>）、<code>ATLAS 4B/8B/14B</code>（<strong>全开 GPT/Claude/Gemini 队列</strong>）。</li><li><strong>GBDT 三件套 Meta 层</strong>：<code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 融合“排版指纹 + 各基座家族概率/熵/边距 + 配对似然差分”。</li><li>[ ] <strong>防泄漏 CV</strong></li><li><strong>铁律</strong>：严格按 <code>prompt_id</code> 做 <code>StratifiedGroupKFold(n_splits=5)</code>，确保同一道题的多个模型回答永远不会同时出现在训练与验证折！</li><li><strong>上游 Checkpoint 泄漏审计</strong>：公开权重如 <code>gsq120k</code> 曾在全量 <code>2,699</code> 官方集上训练 2 epochs（<code>5,398</code> 行），导致 OOF <code>0.7966 → LB 0.758</code>（<code>-390 bps</code>）！任何第三方权重必须核对训练数据清单与折内一致性。</li><li><strong>四布局离线双盲门禁</strong>：每次评估必须同时报告 <code>A: 18/prompt</code>、<code>B: 4/prompt (Dirichlet 4)</code>、<code>C: 2/prompt (Dirichlet 1)</code>、<code>D: 1/prompt (Dirichlet 1)</code> 的 <code>Balanced Accuracy</code> 均值 <code>MEAN_4L</code> 与 1000 次 bootstrap 置信区间。</li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking</strong></li><li>仅在严格 <code>prompt-disjoint</code> 真折外矩阵上拟合分组正则化对数线性融合器或 <code>OOF Hill-Climbing</code>。</li><li>对含官方暴露史的单折模型施加先验温度惩罚/收缩权重；<strong>修复逐行活跃成员除数（active-member divisor）</strong>，避免部分行未评分时稀释整体对数概率。</li><li>消除硬截断悬崖：如复核阶段提议改写 <code>27</code> 行略超 <code>1%</code> 上限（<code>26</code> 行），应改为“按正向增益排序截断”而非整批回滚！</li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong></li><li><strong>适用条件</strong>：零联网推理时受限于 <code>9h</code> 预算，一般不在隐藏重跑时重训；<strong>允许</strong>在离线 A100 对大批量零重叠外部未标注池做 teacher 蒸馏（软标签），或对极高置信度排版硬规则一致的同源文本做二阶段配对精分。</li><li><strong>防泄漏边界</strong>：绝对禁止在官方 <code>train</code> 的 <code>val</code> 折上用泄漏 teacher 生成伪标签；任何蒸馏模型必须经严格 <code>prompt-disjoint</code> 5 折交叉验证确认 <code>MEAN_4L</code> 净增。</li><li>[ ] <strong>对抗验证</strong></li><li>对比 <code>外部语料</code> vs <code>官方 train</code> 以及 <code>官方 train</code> vs <code>public test</code> 的长度、标点、换行与 embedding 分布；若外部语料能被 <code>AUC &gt; 0.90</code> 轻易区分，优先按格式对齐清洗（去 <code>\n</code>、去 <code>**</code>、长度裁剪到 40–250 词）。</li><li>[ ] <strong>阈值优化 / 概率校准</strong></li><li>在融合前按模型温度校准 logits；在每一级改写出口强制叠加 <strong>联合硬排版掩码</strong>（弯引号 / <code>—</code> / <code>&quot; — &quot;</code> 规则）。</li><li><strong>温和 Sinkhorn 均衡</strong>：强度 <code>0.15</code>（而非 <code>0.30</code>），在均匀分布保留收益的同时将 <code>Dirichlet(0.5)</code> 非均匀分布负迁移压至 <code>-0.11 pts</code>（统计不显著）。</li><li><strong>高阈值软同题后验</strong>：仅用 <code>Qwen3-Embedding-8B cosine &gt;= 0.70</code> (<code>cap=18</code>) 聚类 + 软高斯/精确 EM 后验（<code>T1=Tg=3.0</code>），严禁硬一对一互斥指派。</li><li>[ ] <strong>CV-LB 相关性检查</strong></li><li>单看满簇（<code>18/prompt</code>）OOF 会系统性误判后处理方向！以 <code>MEAN_4L</code> 作为 LB 主代理指标。</li><li>核查双 T4 硬件一致性：T4 (<code>sm_75</code>) 无原生 <code>bf16</code>，离线 A100 训练与线上 T4 推理统一锁定 <strong><code>fp16</code> 权重 + <code>fp32</code> LoRA/Norm/Head</strong>，关 <code>allow_tf32</code> 与 <code>allow_fp16_reduced_precision_reduction</code>。</li><li>[ ] <strong>私榜 Shake-Up 防护</strong></li><li>工程防护：将总耗时压在 <code>8h48m</code> 软截止 / <code>8h51m</code> 硬保护内，超时自动回退上一级已校验 <code>submission.parquet</code>。</li><li>多阶段训练做 <strong>OS 子进程级显存物理隔离</strong>（防 Stage-1 eval 后 <code>opt_s1</code> 泄漏导致 <code>26 MiB</code> OOM）。</li><li>提交前必跑零配额 <code>FAST_COMMIT</code> GPU 探针（确认 <code>all_checks_passed == True</code> + <code>variant-proof.json</code>）。</li></ul>
+<ul><li>[ ] <strong>特征工程 / 表示学习</strong><ul><li>排版与标点指纹：弯直引号、长短破折号及两侧空格、连字符、分号/冒号密度、段落换行与 Markdown 残留检查。</li><li>文风与词频统计：字符级/词级 N-gram TF-IDF、功能词/连接词/过渡短语分布、句长方差、词汇丰富度 (TTR)、高熵 token 分布。</li><li>多深度隐藏态抽取：不要只取最后一层 <code>[EOS]</code>；抽取 25%/50%/75%/100% 深度拼接（如 <code>WeMM-4B</code> 32 层多深度 <code>20,480</code> 维）配合 L2 归一化与正则化线性探针。</li><li>外部数据零重叠净化：所有外部配对语料必须校验与官方训练集 <code>max_cos_train &lt; 0.30</code>（且严格 <code>0</code> 官方样本混入预训练阶段）。</li></ul></li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong><ul><li><strong>因果 LM 家族阅读器</strong>：不同参数量与预训练血统（<code>Qwen</code>, <code>Kimi</code>, <code>Llama</code>, <code>GLM</code>）+ 量化流式逐层探针。</li><li><strong>双向与多模态编码器</strong>：<code>WeMM-Embedding-4B</code>（5-Fold）、<code>ModernBERT-large</code>（5-Fold）、<code>DeBERTa-v3-large</code>（5-Fold）。</li><li><strong>领域专用条件似然头</strong>：<code>GLM-5.3</code> vs <code>Flash</code> 配对逐 Token 似然、<code>ClassLM</code>（<strong>覆盖全部 18 类</strong>，读 <code>p_full</code>）、<code>ATLAS 4B/8B/14B</code>（<strong>全开 GPT/Claude/Gemini 队列</strong>）。</li><li><strong>GBDT 三件套 Meta 层</strong>：<code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 融合“排版指纹 + 各基座家族概率/熵/边距 + 配对似然差分”。</li></ul></li><li>[ ] <strong>防泄漏 CV</strong><ul><li><strong>铁律</strong>：严格按 <code>prompt_id</code> 做 <code>StratifiedGroupKFold(n_splits=5)</code>，确保同一道题的多个模型回答永远不会同时出现在训练与验证折！</li><li><strong>上游 Checkpoint 泄漏审计</strong>：公开权重如 <code>gsq120k</code> 曾在全量 <code>2,699</code> 官方集上训练 2 epochs（<code>5,398</code> 行），导致 OOF <code>0.7966 → LB 0.758</code>（<code>-390 bps</code>）！任何第三方权重必须核对训练数据清单与折内一致性。</li><li><strong>四布局离线双盲门禁</strong>：每次评估必须同时报告 <code>A: 18/prompt</code>、<code>B: 4/prompt (Dirichlet 4)</code>、<code>C: 2/prompt (Dirichlet 1)</code>、<code>D: 1/prompt (Dirichlet 1)</code> 的 <code>Balanced Accuracy</code> 均值 <code>MEAN_4L</code> 与 1000 次 bootstrap 置信区间。</li></ul></li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking</strong><ul><li>仅在严格 <code>prompt-disjoint</code> 真折外矩阵上拟合分组正则化对数线性融合器或 <code>OOF Hill-Climbing</code>。</li><li>对含官方暴露史的单折模型施加先验温度惩罚/收缩权重；<strong>修复逐行活跃成员除数（active-member divisor）</strong>，避免部分行未评分时稀释整体对数概率。</li><li>消除硬截断悬崖：如复核阶段提议改写 <code>27</code> 行略超 <code>1%</code> 上限（<code>26</code> 行），应改为“按正向增益排序截断”而非整批回滚！</li></ul></li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong><ul><li><strong>适用条件</strong>：零联网推理时受限于 <code>9h</code> 预算，一般不在隐藏重跑时重训；<strong>允许</strong>在离线 A100 对大批量零重叠外部未标注池做 teacher 蒸馏（软标签），或对极高置信度排版硬规则一致的同源文本做二阶段配对精分。</li><li><strong>防泄漏边界</strong>：绝对禁止在官方 <code>train</code> 的 <code>val</code> 折上用泄漏 teacher 生成伪标签；任何蒸馏模型必须经严格 <code>prompt-disjoint</code> 5 折交叉验证确认 <code>MEAN_4L</code> 净增。</li></ul></li><li>[ ] <strong>对抗验证</strong><ul><li>对比 <code>外部语料</code> vs <code>官方 train</code> 以及 <code>官方 train</code> vs <code>public test</code> 的长度、标点、换行与 embedding 分布；若外部语料能被 <code>AUC &gt; 0.90</code> 轻易区分，优先按格式对齐清洗（去 <code>\n</code>、去 <code>**</code>、长度裁剪到 40–250 词）。</li></ul></li><li>[ ] <strong>阈值优化 / 概率校准</strong><ul><li>在融合前按模型温度校准 logits；在每一级改写出口强制叠加 <strong>联合硬排版掩码</strong>（弯引号 / <code>—</code> / <code>&quot; — &quot;</code> 规则）。</li><li><strong>温和 Sinkhorn 均衡</strong>：强度 <code>0.15</code>（而非 <code>0.30</code>），在均匀分布保留收益的同时将 <code>Dirichlet(0.5)</code> 非均匀分布负迁移压至 <code>-0.11 pts</code>（统计不显著）。</li><li><strong>高阈值软同题后验</strong>：仅用 <code>Qwen3-Embedding-8B cosine &gt;= 0.70</code> (<code>cap=18</code>) 聚类 + 软高斯/精确 EM 后验（<code>T1=Tg=3.0</code>），严禁硬一对一互斥指派。</li></ul></li><li>[ ] <strong>CV-LB 相关性检查</strong><ul><li>单看满簇（<code>18/prompt</code>）OOF 会系统性误判后处理方向！以 <code>MEAN_4L</code> 作为 LB 主代理指标。</li><li>核查双 T4 硬件一致性：T4 (<code>sm_75</code>) 无原生 <code>bf16</code>，离线 A100 训练与线上 T4 推理统一锁定 <strong><code>fp16</code> 权重 + <code>fp32</code> LoRA/Norm/Head</strong>，关 <code>allow_tf32</code> 与 <code>allow_fp16_reduced_precision_reduction</code>。</li></ul></li><li>[ ] <strong>私榜 Shake-Up 防护</strong><ul><li>工程防护：将总耗时压在 <code>8h48m</code> 软截止 / <code>8h51m</code> 硬保护内，超时自动回退上一级已校验 <code>submission.parquet</code>。</li><li>多阶段训练做 <strong>OS 子进程级显存物理隔离</strong>（防 Stage-1 eval 后 <code>opt_s1</code> 泄漏导致 <code>26 MiB</code> OOM）。</li><li>提交前必跑零配额 <code>FAST_COMMIT</code> GPU 探针（确认 <code>all_checks_passed == True</code> + <code>variant-proof.json</code>）。</li></ul></li></ul>
 <h2>3. <code>cforge</code> 命令衔接建议</h2>
 <pre data-lang="bash"><code># 对元特征 / 排版指纹 / 多基座 OOF 概率矩阵运行 cforge 严格防泄漏融合与闸门
 cforge cv --data work/oof_meta --profile work/profile.json --strategy stratified_group --n-splits 5 --out work/folds.csv
@@ -106,5 +137,6 @@ cforge score --ours &lt;MEAN_4L_or_LB&gt; --champ 0.844 --ref 0.407 --direction 
 <ol><li><strong>双卡预算账本审计</strong>：盘点空闲时间（如 <code>6.74h / 9.00h</code> 尚余 <code>2.26h</code>），优先塞入最高 <code>ΔBA / GPU-min</code> 的真 5 折正交模型（如 <code>WeMM-4B</code> <code>0.51h</code> → <code>+170 bps</code>）。</li><li><strong>家族内混淆矩阵手术</strong>：每轮只攻排名最高的同门混淆对（<code>Gemini 3.7↔3.8</code> → <code>GPT-5.6</code> 三生子 → <code>Claude↔GLM</code>），配对补零重叠外部语料与二阶段 NLL 边距损失。</li><li><strong>四布局 + Bootstrap 门禁</strong>：任何权衡（Sinkhorn / 同题后验 / ATLAS 权重）必须在四布局上零显著负迁移且 1000 次 bootstrap 胜率 &gt;90%。</li><li><strong>零成本探针放行</strong>：<code>FAST_COMMIT</code> 校验通过后再提交，确保零 hidden-rerun 报错。</li></ol>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

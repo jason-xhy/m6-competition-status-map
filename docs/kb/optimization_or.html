@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>Playbook: Optimization / Operations Research / Verifiable Compilation — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
@@ -81,7 +112,7 @@
 <ol><li><strong>数学下界先行 + 逐题 Pareto 聚焦</strong>：先算清理论/结构下界（例：QuantumAI 中 <code>R*min(B,C)&gt;=290, λ_eff&gt;=46.786</code> 否定了不可达的 <code>55.46x</code>），并把 80%+ 算力砸在总缺口占比最高的 1–2 个子题（例：FrontierOR <code>v9→v10</code> 缺口 97%+ 集中在 <code>stocksim2026</code> 和 <code>wang2019_lmts</code>）。</li><li><strong>原生 C++17 <code>.so</code> 优先（拒绝慢 Python 与 Numba JIT 税）</strong>：实测 <code>FrontierOR</code> 官方 <code>sandbox-python-base:3.14</code> 镜像 <strong><code>numba=None</code></strong>（触发静默回退纯 Python 掉分 <code>-0.1107</code>），且复杂 <code>@njit</code> 存在 <code>23.05s</code> JIT 编译税；凡 <code>&lt;60s</code> 限时热路径一律先运行 <code>templates/cpp17_so_abi_safe/probe_env.py</code> 探测镜像，再用静态链接 <code>libstdc++/libgcc</code> + <code>--version-script</code> 的原生 C++17 <code>.so</code>（<code>ctypes.CDLL</code> 加载 <code>&lt;0.00012s</code>，实测较 Python 提速 <code>13.3×</code>、较 Numba 提速 <code>2.6×</code>）。</li><li><strong>外科手术式混合内核（禁止 Clean-slate 推翻重写）</strong>：Round 5 实证 Clean-slate 纯 C++ 重写虽提速 <code>10×–30×</code>，但丢失历轮打磨的算子与暖启导致 3/4 子题 Hard Kill；正确姿势是保留已验证的 Python/HiGHS/OR-Tools 编排与暖启种子，仅替换热点循环或采用全预算 C++17 主引擎并对齐基准算子。</li><li><strong>HiGHS 线程争抢红线与零超时底线</strong>：在 <code>--cpus 2</code> 容器内对高频小 sub-MIP 禁用 <code>threads=2, parallel=&quot;on&quot;</code>（实测 <code>nagy2015 r24</code> 全线退化），统一改 <code>threads=1, parallel=&quot;off&quot;</code>；所有优化赛只要单题超时或验证失败整题记 <code>0</code> 分，严守 <code>&lt;=92%</code> 墙钟硬门禁。</li></ol>
 <blockquote>关联跨赛技术卡与避坑红线：<span class="kb-wikilink-ref">Cpp17-ABI-Safe-Shared-Lib</span> · <a class="kb-wikilink" href="./Surgical-Hybrid-Cpp-Kernel.html">Surgical-Hybrid-Cpp-Kernel</a> · <a class="kb-wikilink" href="./Dual-Lower-Bound-Pareto-Audit.html">Dual-Lower-Bound-Pareto-Audit</a> · <a class="kb-wikilink" href="./Dual-Path-Blind-Self-Checker-And-Stress-Gate.html">Dual-Path-Blind-Self-Checker-And-Stress-Gate</a> · <span class="kb-wikilink-ref">GCS-Same-Region-Spot-Offload</span> · <a class="kb-wikilink" href="./Docker-Py314-No-Numba-Trap.html">Docker-Py314-No-Numba-Trap</a> · <a class="kb-wikilink" href="./Py314-HiGHS-ORTools-SONAME-Collision.html">Py314-HiGHS-ORTools-SONAME-Collision</a> · <span class="kb-wikilink-ref">Tiny-Public-Scale-Cliff-Trap</span> · <span class="kb-wikilink-ref">Clean-Slate-Cpp-Rewrite-Regression</span> · <a class="kb-wikilink" href="./HiGHS-Parallel-SubMIP-Contention.html">HiGHS-Parallel-SubMIP-Contention</a> · <span class="kb-wikilink-ref">Local-Slow-CPU-L60-Overfit</span></blockquote>
 <h2>2. 可执行冠军检查单</h2>
-<ul><li>[ ] <strong>特征工程 / 表示学习（问题重表述与结构压缩）</strong></li><li>紧凑扁平数组表示：将对象/字典图压平成连续 <code>int64[:]</code> / <code>float64[:]</code> CSR 数组以最大化 L1/L2 缓存命中与 Numba/SIMD 效率。</li><li>数学等价定理与对称破缺：识别同构车队区间堆积定理（<code>wang2019_lmts</code>）、低秩张量/矩阵分解（<code>dfthcsos</code>）、几何旋转/镜像对称种子（<code>Squares in Squares</code>）与预处理变量消除。</li><li>增量代价评估（O(1)/O(k) delta eval）：每次邻域扰动只重算受影响子树/路线/行，绝不每步全量重算目标函数。</li><li>实例画像特征：为不同规模/密度/约束紧度的实例抽取结构特征（如 <code>T</code>, <code>n</code>, <code>m</code>, 稀疏度, 时限），支持按画像自适应算法路由（Algorithm Portfolio）。</li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong></li><li><strong>精确求解器与数学规划</strong>：<code>HiGHS</code>, <code>OR-Tools CP-SAT</code>, <code>SCIP/PuLP</code>、<code>MCNF</code>（最小费用最大流精化）、Column Generation / Branch-and-Cut（中小规模直达最优 <code>1.0000</code>）。</li><li><strong>领域专用元启发式</strong>：<code>ALNS</code>（自适应大邻域搜索）、<code>SA</code>（多温度/软穿透模拟退火）、<code>ILS</code>（迭代局部搜索）、<code>Tabu/Path Relinking</code>、物理排斥松弛（几何装箱）。</li><li><strong>学习增强与调度（GBDT 三件套 + NN）</strong>：当需要跨实例自动选算子/超参/热启动（Algorithm Selection / Hyper-Heuristic）时，用 <code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 吃实例画像预测最优求解器配置；必要时叠加轻量 NN/GNN 预测热启动或变量固定概率（但最终必须过精确可行性校验器！）。</li><li>[ ] <strong>防泄漏 CV（跨实例泛化基准套件）</strong></li><li>将公开实例与合成压力测试集（small / medium / large / worst-case）固定为不可变 Benchmark 套件（如 <code>bench6/</code>、<code>14-instance suite</code>），按规模与分布分层评估，<strong>严禁只对公开 1–2 个 tiny 实例过拟合调参</strong>。</li><li>若使用学习型热启动/参数预测器，按实例族/生成参数做 <code>GroupKFold</code> 防泄漏切分。</li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking（组合与算法 Portfolio 选择）</strong></li><li>对于可并行的确定性/随机优化求解器，构造 <strong>时间切片 Portfolio（多起点 + 多算法混合）</strong> 或按实例特征路由；用 OOF 代理矩阵跑 Greedy Portfolio Selection（类似 <code>Caruana Hill-Climbing</code> 选互补求解器集合最大化期望得分）或 Ridge 代价预测器决定预算分配。</li><li>在可组合子基准赛（如 QuantumAI 3 子题）中，逐子题严格单调择优拼装（仅当 <strong>独立官方 verifier 全 PASS 且 无潜伏失败</strong> 时合入，如避开 <code>dqi 6ca2def695f1</code> 的 2 个 latent shots）。</li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong></li><li><strong>适用条件</strong>：本类赛通常无传统“测试标签”，对应的迁移形式是 <strong>自监督/蒸馏最佳已知解（Best-Known Solutions, BKS）</strong> 作为神经网络/GBDT 热启动或算子打分器的训练标签。</li><li><strong>防泄漏边界</strong>：合成训练集与留出压力测试集（heldout seeds / larger sizes）必须严格隔离，确保学到的启发式能外推到更大规模隐藏实例而非死记公开实例。</li><li>[ ] <strong>对抗验证（公开集 vs 隐藏/极端压力分布）</strong></li><li>检查公开实例与预期隐藏实例的规模、约束紧度、随机种子分布差异（模拟 2×–5× 更大规模与极端退化边界），防止代码在隐藏规模上内存爆炸（OOM）或退化超时。</li><li>[ ] <strong>阈值优化 / 概率校准（预算分配、温度表与安全边际）</strong></li><li>校准 <strong>墙钟时间安全边际</strong>：所有求解器严格卡死在 <strong><code>&lt;=85%</code> 时限</strong>（修复类似 <code>fischetti1998</code> <code>98.1%</code>、<code>bodur2017</code> <code>89.5%</code> 的高危贴边运行），预留兜底合法解（anytime feasible fallback）在 0.5s 内写出。</li><li>调优 SA 初始/终止温度、ALNS 算子权重衰减率与重启动阈值，务必用 <strong>多随机种子均值 + 最坏分位数（P95/min）</strong> 验证而非挑单次幸运 seed。</li><li>[ ] <strong>CV-LB 相关性检查</strong></li><li><strong>运行时 1:1 复刻</strong>：必须在官方同款 Docker/VM 沙盒下跑全套测试（如 <code>uv run frontieror test --docker</code>；QuantumAI 必须在 <code>x86_64</code> Linux VM 跑原生 <code>kickmix.so</code>，切勿在 macOS 产 <code>.kmb</code>）。</li><li><strong>永远对标实时榜首</strong>：每次开新轮前核实 live LB <code>#1</code>（如 QuantumAI 实时 <code>#1</code> 已从旧文档 <code>26.1x</code> 涨到 <code>36.97x</code>），记录每版 <code>(version, proxy_score, online_score, gap_to_#1)</code>。</li><li>[ ] <strong>私榜 Shake-Up 防护</strong></li><li>不可变基线快照（<code>v10_algorithms/</code>, <code>v11_algorithms/</code> 只读）+ <code>flock</code> 串行化重任务防并发争抢抖动。</li><li>每次提交强制经过全量 <strong>official checker / verifier</strong>、Schema 检查、0 超时、0 NaN/Inf、可行性双验（如复算 <code>objective_value</code>）。</li><li>对公开社区高分组件先做 <strong>许可合规（Apache-2.0 / NOTICE）与潜伏故障审计</strong>。</li></ul>
+<ul><li>[ ] <strong>特征工程 / 表示学习（问题重表述与结构压缩）</strong><ul><li>紧凑扁平数组表示：将对象/字典图压平成连续 <code>int64[:]</code> / <code>float64[:]</code> CSR 数组以最大化 L1/L2 缓存命中与 Numba/SIMD 效率。</li><li>数学等价定理与对称破缺：识别同构车队区间堆积定理（<code>wang2019_lmts</code>）、低秩张量/矩阵分解（<code>dfthcsos</code>）、几何旋转/镜像对称种子（<code>Squares in Squares</code>）与预处理变量消除。</li><li>增量代价评估（O(1)/O(k) delta eval）：每次邻域扰动只重算受影响子树/路线/行，绝不每步全量重算目标函数。</li><li>实例画像特征：为不同规模/密度/约束紧度的实例抽取结构特征（如 <code>T</code>, <code>n</code>, <code>m</code>, 稀疏度, 时限），支持按画像自适应算法路由（Algorithm Portfolio）。</li></ul></li><li>[ ] <strong>模型多样性（GBDT 三件套 + NN / 领域专用模型）</strong><ul><li><strong>精确求解器与数学规划</strong>：<code>HiGHS</code>, <code>OR-Tools CP-SAT</code>, <code>SCIP/PuLP</code>、<code>MCNF</code>（最小费用最大流精化）、Column Generation / Branch-and-Cut（中小规模直达最优 <code>1.0000</code>）。</li><li><strong>领域专用元启发式</strong>：<code>ALNS</code>（自适应大邻域搜索）、<code>SA</code>（多温度/软穿透模拟退火）、<code>ILS</code>（迭代局部搜索）、<code>Tabu/Path Relinking</code>、物理排斥松弛（几何装箱）。</li><li><strong>学习增强与调度（GBDT 三件套 + NN）</strong>：当需要跨实例自动选算子/超参/热启动（Algorithm Selection / Hyper-Heuristic）时，用 <code>LightGBM</code>、<code>XGBoost</code>、<code>CatBoost</code> 吃实例画像预测最优求解器配置；必要时叠加轻量 NN/GNN 预测热启动或变量固定概率（但最终必须过精确可行性校验器！）。</li></ul></li><li>[ ] <strong>防泄漏 CV（跨实例泛化基准套件）</strong><ul><li>将公开实例与合成压力测试集（small / medium / large / worst-case）固定为不可变 Benchmark 套件（如 <code>bench6/</code>、<code>14-instance suite</code>），按规模与分布分层评估，<strong>严禁只对公开 1–2 个 tiny 实例过拟合调参</strong>。</li><li>若使用学习型热启动/参数预测器，按实例族/生成参数做 <code>GroupKFold</code> 防泄漏切分。</li></ul></li><li>[ ] <strong>OOF Hill-Climbing / Ridge Stacking（组合与算法 Portfolio 选择）</strong><ul><li>对于可并行的确定性/随机优化求解器，构造 <strong>时间切片 Portfolio（多起点 + 多算法混合）</strong> 或按实例特征路由；用 OOF 代理矩阵跑 Greedy Portfolio Selection（类似 <code>Caruana Hill-Climbing</code> 选互补求解器集合最大化期望得分）或 Ridge 代价预测器决定预算分配。</li><li>在可组合子基准赛（如 QuantumAI 3 子题）中，逐子题严格单调择优拼装（仅当 <strong>独立官方 verifier 全 PASS 且 无潜伏失败</strong> 时合入，如避开 <code>dqi 6ca2def695f1</code> 的 2 个 latent shots）。</li></ul></li><li>[ ] <strong>伪标签（适用条件与防泄漏边界）</strong><ul><li><strong>适用条件</strong>：本类赛通常无传统“测试标签”，对应的迁移形式是 <strong>自监督/蒸馏最佳已知解（Best-Known Solutions, BKS）</strong> 作为神经网络/GBDT 热启动或算子打分器的训练标签。</li><li><strong>防泄漏边界</strong>：合成训练集与留出压力测试集（heldout seeds / larger sizes）必须严格隔离，确保学到的启发式能外推到更大规模隐藏实例而非死记公开实例。</li></ul></li><li>[ ] <strong>对抗验证（公开集 vs 隐藏/极端压力分布）</strong><ul><li>检查公开实例与预期隐藏实例的规模、约束紧度、随机种子分布差异（模拟 2×–5× 更大规模与极端退化边界），防止代码在隐藏规模上内存爆炸（OOM）或退化超时。</li></ul></li><li>[ ] <strong>阈值优化 / 概率校准（预算分配、温度表与安全边际）</strong><ul><li>校准 <strong>墙钟时间安全边际</strong>：所有求解器严格卡死在 <strong><code>&lt;=85%</code> 时限</strong>（修复类似 <code>fischetti1998</code> <code>98.1%</code>、<code>bodur2017</code> <code>89.5%</code> 的高危贴边运行），预留兜底合法解（anytime feasible fallback）在 0.5s 内写出。</li><li>调优 SA 初始/终止温度、ALNS 算子权重衰减率与重启动阈值，务必用 <strong>多随机种子均值 + 最坏分位数（P95/min）</strong> 验证而非挑单次幸运 seed。</li></ul></li><li>[ ] <strong>CV-LB 相关性检查</strong><ul><li><strong>运行时 1:1 复刻</strong>：必须在官方同款 Docker/VM 沙盒下跑全套测试（如 <code>uv run frontieror test --docker</code>；QuantumAI 必须在 <code>x86_64</code> Linux VM 跑原生 <code>kickmix.so</code>，切勿在 macOS 产 <code>.kmb</code>）。</li><li><strong>永远对标实时榜首</strong>：每次开新轮前核实 live LB <code>#1</code>（如 QuantumAI 实时 <code>#1</code> 已从旧文档 <code>26.1x</code> 涨到 <code>36.97x</code>），记录每版 <code>(version, proxy_score, online_score, gap_to_#1)</code>。</li></ul></li><li>[ ] <strong>私榜 Shake-Up 防护</strong><ul><li>不可变基线快照（<code>v10_algorithms/</code>, <code>v11_algorithms/</code> 只读）+ <code>flock</code> 串行化重任务防并发争抢抖动。</li><li>每次提交强制经过全量 <strong>official checker / verifier</strong>、Schema 检查、0 超时、0 NaN/Inf、可行性双验（如复算 <code>objective_value</code>）。</li><li>对公开社区高分组件先做 <strong>许可合规（Apache-2.0 / NOTICE）与潜伏故障审计</strong>。</li></ul></li></ul>
 <h2>3. <code>cforge</code> 命令衔接建议</h2>
 <pre data-lang="bash"><code># 1. 用 cforge score 精确追踪归一化进度（同时支持 higher 如 FrontierOR/QuantumAI 与 lower 如 Squares in Squares）
 # FrontierOR (higher)
@@ -107,5 +138,6 @@ cforge submit &lt;comp&gt; --submission work/submission.csv --gate-report work/g
 <ol><li><strong>拉取实时 <code>#1</code> + 理论下界验算</strong>：拆解逐题缺口表，排除违背理论下界的虚高目标。</li><li><strong>吞吐升级（10×–100×）</strong>：用内存 Numba JIT / C++ / GPU 把 <code>evals/s</code> 提至数量级天花板，消除全部超时。</li><li><strong>主缺口单点爆破</strong>：围绕 Top-1 缺口子题并行探索新数学重表述 + 新邻域算子 + 精确局部精化（MCNF/CP-SAT）。</li><li><strong>单调版本门禁 + 沙盒全检</strong>：新快照必须在多 seed + 大规模压力集严格优于基线且 <code>&lt;=85%</code> 时限、官方 verifier 全绿后才晋级为提交候选。</li></ol>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

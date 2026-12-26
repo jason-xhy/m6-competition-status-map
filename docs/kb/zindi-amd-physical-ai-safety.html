@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>Zindi / AMD — 全球物理 AI 行为安全挑战赛 — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmap-zindi-amd-physical-ai-safety">← 返回该赛题三区看板</a>
@@ -79,13 +110,16 @@
 <ul><li>链接：<a href="https://zindi.world/competitions/amd-global-physical-ai-safety-challenge" target="_blank" rel="noopener">Zindi 赛页</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED</code>（10%，<code>0 subs / 339 active</code>；Phase 1 截止 <code>2027-02-15</code>，Top 40 晋级 Phase 2 闭环仿真）。</li></ul>
 <div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 Phase 1（<code>2027-02-15</code>）为 <code>2,160</code> 个 RGB-D 场景片段预测 9 个校准安全风险概率（<code>1s/2s/3s × continue/slow 35%/stop</code>），冲刺 Top 40 晋级 Phase 2 闭环仿真。<br />- <strong>Why</strong>：评分同时考察判别精度与概率校准度，纯视觉分类器在 30% 公榜 / 70% 私榜跨场景划分下易发生过拟合与概率漂移。<br />- <strong>How</strong>：融合时空 RGB-D 骨干与物理制动时间-碰撞（TTC）运动学特征进入 <code>GroupKFold</code> GBDT 栈并施以跨视野单调保序校准；若视频骨干过拟合 30% 公榜或受 ROCm 环境制约，回退至纯深度投影 + 光流生存模型。</div></div>
 <h2>1. 赛制要求与允许语言/工具</h2>
-<ul><li><strong>赛制与配额</strong>：</li><li>Phase 1（<code>2026-11-09</code>..<code>2027-02-14</code>，截止 <code>2027-02-15</code> GMT+8）：提交 <code>2,160 IDs × 9</code> 风险概率 CSV（30% 公榜 / 70% 私榜），前 40 名晋级 Phase 2 闭环仿真赛。</li><li>配额上限：<code>10 次/日</code>，全程总计 <code>200</code> 次提交。</li><li><strong>强制合规资格</strong>：须加入 AMD AI Developer Program（含 <code>\$100</code> Instinct GPU 云额度机会）、完成 AMD ROCm Associate 认证并证明使用了 AMD 硬件/软件栈。</li><li><strong>允许语言/工具</strong>：<code>PyTorch / ROCm</code>（AMD Instinct GPU 云算力）、OpenCV / 深度投影运动学、LightGBM / CatBoost / XGBoost、<code>scikit-learn</code> 等渗（isotonic）与温度缩放校准器。</li><li><strong>硬限制与禁用项</strong>：</li><li>全部 9 列风险预测必须严格落在 <code class="kb-math-inline">[0, 1]</code> 且满足跨场景无帧泄漏划分。</li><li>严禁对同一视频片段的相邻帧做随机 K-Fold 划分；严禁遗漏 AMD ROCm 认证与软硬件合规证明。</li></ul>
+<ul><li><strong>赛制与配额</strong>：<ul><li>Phase 1（<code>2026-11-09</code>..<code>2027-02-14</code>，截止 <code>2027-02-15</code> GMT+8）：提交 <code>2,160 IDs × 9</code> 风险概率 CSV（30% 公榜 / 70% 私榜），前 40 名晋级 Phase 2 闭环仿真赛。</li><li>配额上限：<code>10 次/日</code>，全程总计 <code>200</code> 次提交。</li><li><strong>强制合规资格</strong>：须加入 AMD AI Developer Program（含 <code>\$100</code> Instinct GPU 云额度机会）、完成 AMD ROCm Associate 认证并证明使用了 AMD 硬件/软件栈。</li></ul></li><li><strong>允许语言/工具</strong>：<code>PyTorch / ROCm</code>（AMD Instinct GPU 云算力）、OpenCV / 深度投影运动学、LightGBM / CatBoost / XGBoost、<code>scikit-learn</code> 等渗（isotonic）与温度缩放校准器。</li><li><strong>硬限制与禁用项</strong>：<ul><li>全部 9 列风险预测必须严格落在 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></math></span> 且满足跨场景无帧泄漏划分。</li><li>严禁对同一视频片段的相邻帧做随机 K-Fold 划分；严禁遗漏 AMD ROCm 认证与软硬件合规证明。</li></ul></li></ul>
 <h2>2. 题目物理/业务含义与考察内容</h2>
-<ul><li><strong>物理/业务含义</strong>：面向物理 AI / 自动驾驶与移动机器人的反事实行为安全风险预测——在给定三种候选自车动作（维持速度 <code>continue</code>、减速 35% <code>slow</code>、急停 <code>stop</code>）条件下，预测未来 <code>1s</code>、<code>2s</code>、<code>3s</code> 内发生碰撞或安全越界的条件概率。</li><li><strong>核心考察内容</strong>：</li><li><strong>三维深度障碍物轨迹与物理制动距离约束</strong>；</li><li><strong>动作-时间双维度单调一致性</strong>（常规制动下 <code>stop &lt;= slow &lt;= continue</code> 且 <code>p(1s) &lt;= p(2s) &lt;= p(3s)</code>）；</li><li><strong>未见物理环境（30% -&gt; 70% 划分）下的严格概率校准度</strong>。</li></ul>
+<ul><li><strong>物理/业务含义</strong>：面向物理 AI / 自动驾驶与移动机器人的反事实行为安全风险预测——在给定三种候选自车动作（维持速度 <code>continue</code>、减速 35% <code>slow</code>、急停 <code>stop</code>）条件下，预测未来 <code>1s</code>、<code>2s</code>、<code>3s</code> 内发生碰撞或安全越界的条件概率。</li><li><strong>核心考察内容</strong>：<ol><li><strong>三维深度障碍物轨迹与物理制动距离约束</strong>；</li><li><strong>动作-时间双维度单调一致性</strong>（常规制动下 <code>stop &lt;= slow &lt;= continue</code> 且 <code>p(1s) &lt;= p(2s) &lt;= p(3s)</code>）；</li><li><strong>未见物理环境（30% -&gt; 70% 划分）下的严格概率校准度</strong>。</li></ol></li></ul>
 <h2>3. 前沿方法、显式公式与理论极限</h2>
-<ul><li><strong>动作-视野单调严格评分目标（Proper Scoring Rule）</strong>： $$\mathcal{L} = \sum_{h \in \{1,2,3\}}\sum_{a \in \{\text{cont, slow, stop}\}} \text{Brier/LogLoss}(y_{h,a}, p_{h,a}),\quad \text{s.t.}\ p_{1,a} \le p_{2,a} \le p_{3,a}$$</li><li>理论极限：任意严格评分规则的不可约下界受限于随机遮挡与他车意图熵 <code class="kb-math-inline">H(Y \mid X_{\le t})</code>。</li><li><strong>刚体制动与碰撞时间（TTC）物理特征</strong>： $$\text{TTC} = \frac{d_{\text{rel}}}{\max(v_{\text{rel}}, \varepsilon)},\qquad d_{\text{stop}}(a) = v_0 \tau_{\text{react}} + \frac{v_0^2}{2 \mu g \cdot \text{decel}(a)}$$</li><li>理论极限：在匀减速刚体假设下精确刻画硬碰撞边界，残差部分反映非刚体或被遮挡智能体的变向机动。</li><li><strong>纯深度投影 + 光流生存基线（Fallback）</strong>： $$P(\text{collision} \le t \mid a) = \sigma\big(w_a^\top \phi_{\text{TTC}}(\text{depth}, \text{flow}, t) + b_{t,a}\big)$$</li><li>理论极限：对表面纹理与光照域偏移不敏感，跨 30%/70% 场景方差极低。</li></ul>
+<ul><li><strong>动作-视野单调严格评分目标（Proper Scoring Rule）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="script"><mi>ℒ</mi></mstyle><mo>=</mo><munder><mo>∑</mo><mrow><mi>h</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow></munder><munder><mo>∑</mo><mrow><mi>a</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">cont, slow, stop</mtext><mo stretchy="false" form="postfix">}</mo></mrow></munder><mtext mathvariant="normal">Brier/LogLoss</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>h</mi><mo>,</mo><mi>a</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi>h</mi><mo>,</mo><mi>a</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">s.t.</mtext><mspace width="0.222em"></mspace><msub><mi>p</mi><mrow><mn>1</mn><mo>,</mo><mi>a</mi></mrow></msub><mo>≤</mo><msub><mi>p</mi><mrow><mn>2</mn><mo>,</mo><mi>a</mi></mrow></msub><mo>≤</mo><msub><mi>p</mi><mrow><mn>3</mn><mo>,</mo><mi>a</mi></mrow></msub></mrow></math></div>
+<ul><li>理论极限：任意严格评分规则的不可约下界受限于随机遮挡与他车意图熵 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><msub><mi>X</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></span>。</li></ul></li><li><strong>刚体制动与碰撞时间（TTC）物理特征</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">TTC</mtext><mo>=</mo><mfrac><msub><mi>d</mi><mtext mathvariant="normal">rel</mtext></msub><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mtext mathvariant="normal">rel</mtext></msub><mo>,</mo><mi>ε</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>d</mi><mtext mathvariant="normal">stop</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><msub><mi>τ</mi><mtext mathvariant="normal">react</mtext></msub><mo>+</mo><mfrac><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mrow><mn>2</mn><mi>μ</mi><mi>g</mi><mo>⋅</mo><mtext mathvariant="normal">decel</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></math></div>
+<ul><li>理论极限：在匀减速刚体假设下精确刻画硬碰撞边界，残差部分反映非刚体或被遮挡智能体的变向机动。</li></ul></li><li><strong>纯深度投影 + 光流生存基线（Fallback）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">collision</mtext><mo>≤</mo><mi>t</mi><mo>∣</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>σ</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>a</mi><mi>⊤</mi></msubsup><msub><mi>ϕ</mi><mtext mathvariant="normal">TTC</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">depth</mtext><mo>,</mo><mtext mathvariant="normal">flow</mtext><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>b</mi><mrow><mi>t</mi><mo>,</mo><mi>a</mi></mrow></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow></math></div>
+<ul><li>理论极限：对表面纹理与光照域偏移不敏感，跨 30%/70% 场景方差极低。</li></ul></li></ul>
 <h2>4. 下一轮假设 A 及依据</h2>
-<ul><li><strong>Hypothesis A（<code>P_RGBD_SPATIOTEMPORAL_KINEMATIC_STACK</code>）</strong>：在 AMD ROCm 上训练轻量时空 RGB-D 编码器提取视觉意图特征，与 3D 深度运动学 TTC/制动裕度特征共同送入按片段/场景分组的 <code>GroupKFold</code> GBDT 栈，并施加嵌套等渗单调校准。</li><li><strong>依据</strong>：视觉线索捕捉遮挡行人/转向意图，物理 TTC 特征锚定硬动力学边界，嵌套折外校准消除 30%/70% 场景切换时的对数几率过自信。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：<code>GroupKFold</code> OOF 校准误差 <code>ECE &lt; 0.025</code> 且 9 目标零跨视野单调反转后执行首次 Zindi 上传。</li><li><code>Kill</code>：视频骨干出现明显过拟合（train–val 差距 <code>&gt; 0.08</code>）或超出 ROCm 运行预算。</li></ul>
+<ul><li><strong>Hypothesis A（<code>P_RGBD_SPATIOTEMPORAL_KINEMATIC_STACK</code>）</strong>：在 AMD ROCm 上训练轻量时空 RGB-D 编码器提取视觉意图特征，与 3D 深度运动学 TTC/制动裕度特征共同送入按片段/场景分组的 <code>GroupKFold</code> GBDT 栈，并施加嵌套等渗单调校准。</li><li><strong>依据</strong>：视觉线索捕捉遮挡行人/转向意图，物理 TTC 特征锚定硬动力学边界，嵌套折外校准消除 30%/70% 场景切换时的对数几率过自信。</li><li><strong>Go / Kill 门禁</strong>：<ul><li><code>Go</code>：<code>GroupKFold</code> OOF 校准误差 <code>ECE &lt; 0.025</code> 且 9 目标零跨视野单调反转后执行首次 Zindi 上传。</li><li><code>Kill</code>：视频骨干出现明显过拟合（train–val 差距 <code>&gt; 0.08</code>）或超出 ROCm 运行预算。</li></ul></li></ul>
 <h2>5. 假设 A 失败回退方案及依据</h2>
 <ul><li><strong>Fallback Plan（<code>P_KINEMATIC_DEPTH_OPTICAL_FLOW_SURVIVAL</code>）</strong>：若时空 RGB-D 视频骨干在 30% 公榜过拟合或 ROCm 训练受阻，退回纯深度投影 + 光流散度运动学特征 + 多输出 LightGBM/CatBoost 生存校准模型。</li><li><strong>依据</strong>：深度运动学特征天然剥离 RGB 纹理噪声，在任意 ROCm 节点数分钟内即可收敛并稳健泛化至 70% 私榜新场景。</li></ul>
 <h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
@@ -100,5 +134,6 @@
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

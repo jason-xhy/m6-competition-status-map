@@ -248,7 +248,8 @@ def _verify_all_nodes_expand_collapse(page: Page, active_items: list[dict[str, A
         tried_nodes = panel.locator(".rm-node.tried-true")
         untried_nodes = panel.locator(".rm-node.tried-false")
         assert tried_nodes.count() >= 1, f"[{lang}] #roadmap-{iid}: expected >= 1 tried node"
-        assert untried_nodes.count() >= 1, f"[{lang}] #roadmap-{iid}: expected >= 1 untried node"
+        if not bool((item["roadmap"].get("maze_state") or {}).get("reopen_phase0_recommended")):
+            assert untried_nodes.count() >= 1, f"[{lang}] #roadmap-{iid}: expected >= 1 untried node"
 
         for idx in range(toggle_count):
             toggle = toggles.nth(idx)
@@ -331,12 +332,12 @@ def _verify_route_tree_fsm_zoom_and_lightbox(page: Page, frontier_item: dict[str
     nodes = frontier_item["roadmap"]["nodes"]
     math_by_id = {m["id"]: m for m in frontier_item["roadmap"]["math_explainers"]}
 
-    # 1. Click a tried route & an untried route directly on the how-only Route Tree SVG
+    # 1. Click a tried route & a second distinct route (untried when available) directly on the how-only Route Tree SVG
     tried_node = next(n for n in nodes if n["tried"])
-    untried_node = next(n for n in nodes if not n["tried"])
+    second_node = next((n for n in nodes if not n["tried"]), next(n for n in nodes if n["id"] != tried_node["id"]))
     rt_insp = page.locator(f"#rt-inspector-{iid}")
 
-    for target_node in (tried_node, untried_node):
+    for target_node in (tried_node, second_node):
         nid = target_node["id"]
         svg_node = panel.locator(f'svg.route-tree-svg .rt-node[data-rt-node-id="{nid}"]')
         svg_node.click()
@@ -382,10 +383,11 @@ def _verify_route_tree_fsm_zoom_and_lightbox(page: Page, frontier_item: dict[str
     assert fsm_insp.get_attribute("data-active-state") == "S1"
     assert tried_node["feasibility_study"][lang][:20] in fsm_insp.inner_text()
 
+    expected_maze = _load_expected_maze(frontier_item)
     panel.locator('svg.maze-fsm-svg .fsm-node[data-fsm-state="S3"]').click()
     assert fsm_insp.get_attribute("data-active-state") == "S3"
-    assert "P_OPENEVOLVE_OR_HEURISTIC" in fsm_insp.inner_text()
-    assert "1 / 2" in fsm_insp.inner_text()
+    assert expected_maze["active_branch"] in fsm_insp.inner_text()
+    assert f"{int(expected_maze.get('zero_gain_streak', 0))} / 2" in fsm_insp.inner_text()
 
     panel.locator('svg.maze-fsm-svg .fsm-node[data-fsm-state="S4"]').click()
     assert fsm_insp.get_attribute("data-active-state") == "S4"
@@ -619,6 +621,23 @@ def test_e2e_bilingual_roadmaps_maze_math_and_kb_desktop(target_url: str) -> Non
         page.locator('a[href="./Fastest-Maze-Competition-Iteration.html"]').first.click()
         page.wait_for_load_state("networkidle")
         assert "Fastest-Maze-Competition-Iteration.html" in page.url
+        maze_math = page.evaluate(
+            """() => {
+              const maths = Array.from(document.querySelectorAll('.kb-article math'));
+              const boxes = maths.map(m => m.getBoundingClientRect());
+              return {
+                count: maths.length,
+                nonZeroBoxes: boxes.filter(r => r.width > 0 && r.height > 0).length,
+                hasMtable: !!document.querySelector('.kb-article math mtable'),
+                hasMfrac: !!document.querySelector('.kb-article math mfrac'),
+                rawDollarDollar: document.body.innerText.includes('$$'),
+                rawCases: document.body.innerText.includes('\\\\begin{cases}'),
+              };
+            }"""
+        )
+        assert maze_math["count"] >= 14 and maze_math["nonZeroBoxes"] == maze_math["count"], f"Bad MathML boxes: {maze_math}"
+        assert maze_math["hasMtable"] and maze_math["hasMfrac"], f"Missing mtable/mfrac in Fastest-Maze: {maze_math}"
+        assert not maze_math["rawDollarDollar"] and not maze_math["rawCases"], f"Raw TeX leaked in Fastest-Maze: {maze_math}"
         page.locator("a.kb-back").click()
         page.wait_for_load_state("networkidle")
         assert page.locator("#roadmap-frontieror-challenge").is_visible()
@@ -647,40 +666,96 @@ def test_e2e_mobile_viewport_bilingual_and_no_overflow(target_url: str) -> None:
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage"],
         )
-        context = browser.new_context(viewport={"width": 390, "height": 844})
-        page = context.new_page()
-        _attach_error_listeners(page, console_errors, page_errors, request_failed, http_error_responses)
+        for vp_w, vp_h in ((390, 844), (360, 800)):
+            context = browser.new_context(viewport={"width": vp_w, "height": vp_h}, is_mobile=True, has_touch=True)
+            page = context.new_page()
+            _attach_error_listeners(page, console_errors, page_errors, request_failed, http_error_responses)
 
-        response = page.goto(target_url, wait_until="networkidle", timeout=30000)
-        assert response is not None and response.status == 200
+            response = page.goto(target_url, wait_until="networkidle", timeout=30000)
+            assert response is not None and response.status == 200
 
-        assert page.evaluate("document.documentElement.lang") == "zh-CN"
-        for it in active_items:
-            assert page.locator(f"#roadmap-{it['id']}").is_visible()
+            assert page.evaluate("document.documentElement.lang") == "zh-CN"
+            for it in active_items:
+                assert page.locator(f"#roadmap-{it['id']}").is_visible()
 
-        _assert_no_overflow_or_overlap(page, 390)
+            _assert_no_overflow_or_overlap(page, vp_w)
 
-        # Zoom in on mobile route tree & expand node, verifying zero horizontal page overflow
-        first_id = active_items[0]["id"]
-        page.locator(f'#roadmap-{first_id} .rt-stage-wrap [data-zoom-act="in"]').click()
-        _assert_no_overflow_or_overlap(page, 390)
+            # Mobile UX checks: 2-col KPIs, readable scrollable SVG, >=16px inputs, quick jump
+            mobile_ux = page.evaluate(
+                """() => {
+                  const kpiLefts = new Set(Array.from(document.querySelectorAll('.kpi')).map(e => Math.round(e.getBoundingClientRect().left)));
+                  const rtCanvas = document.querySelector('.rt-stage-wrap .svg-canvas');
+                  const rtSvg = document.querySelector('svg.route-tree-svg');
+                  const searchFs = parseFloat(getComputedStyle(document.querySelector('#search')).fontSize);
+                  const axisFs = parseFloat(getComputedStyle(document.querySelector('.to-axis-x')).fontSize);
+                  return {
+                    kpiCols: kpiLefts.size,
+                    rtCanvasW: rtCanvas ? Math.round(rtCanvas.getBoundingClientRect().width) : 0,
+                    rtSvgW: rtSvg ? Math.round(rtSvg.getBoundingClientRect().width) : 0,
+                    searchFs,
+                    axisFs,
+                  };
+                }"""
+            )
+            assert mobile_ux["kpiCols"] == 2, f"Expected 2-col KPI grid at {vp_w}px: {mobile_ux}"
+            assert mobile_ux["rtSvgW"] >= 700, f"Route tree SVG too tiny at {vp_w}px: {mobile_ux}"
+            assert mobile_ux["searchFs"] >= 16 and mobile_ux["axisFs"] >= 16, f"Input font <16px at {vp_w}px: {mobile_ux}"
 
-        first_toggle = page.locator(f"#roadmap-{first_id} .rm-node-toggle").first
-        first_toggle.click()
-        assert first_toggle.get_attribute("aria-expanded") == "true"
-        _assert_no_overflow_or_overlap(page, 390)
+            # Quick-jump selector works on mobile
+            second_id = active_items[1]["id"]
+            page.locator("#comp-quick-jump").select_option(second_id)
+            assert page.locator(f"#roadmap-{second_id}").is_visible()
 
-        page.locator('#lang-toggle button[data-lang="en"]').click()
-        assert page.evaluate("document.documentElement.lang") == "en"
-        _assert_no_overflow_or_overlap(page, 390)
+            # Click Route Tree node & zoom in on mobile, verifying zero page overflow
+            first_id = active_items[0]["id"]
+            page.locator(f'#roadmap-{first_id} svg.route-tree-svg .rt-node').first.click()
+            assert page.locator(f"#rt-inspector-{first_id}").get_attribute("data-selected-node") != ""
+            page.locator(f'#roadmap-{first_id} .rt-stage-wrap [data-zoom-act="in"]').click()
+            _assert_no_overflow_or_overlap(page, vp_w)
 
-        first_toggle.click()
-        assert first_toggle.get_attribute("aria-expanded") == "false"
+            first_toggle = page.locator(f"#roadmap-{first_id} .rm-node-toggle").first
+            if first_toggle.get_attribute("aria-expanded") != "true":
+                first_toggle.click()
+            assert first_toggle.get_attribute("aria-expanded") == "true"
+            _assert_no_overflow_or_overlap(page, vp_w)
+
+            page.locator('#lang-toggle button[data-lang="en"]').click()
+            assert page.evaluate("document.documentElement.lang") == "en"
+            _assert_no_overflow_or_overlap(page, vp_w)
+
+            first_toggle.click()
+            assert first_toggle.get_attribute("aria-expanded") == "false"
+
+            # Verify Fastest-Maze KB page on mobile viewport: compact topbar, MathML rendered, zero horizontal overflow
+            kb_url = target_url.rsplit("/", 1)[0] + "/kb/Fastest-Maze-Competition-Iteration.html"
+            kb_resp = page.goto(kb_url, wait_until="networkidle", timeout=30000)
+            assert kb_resp is not None and kb_resp.status == 200
+            kb_mob = page.evaluate(
+                """() => {
+                  const tb = document.querySelector('.kb-topbar').getBoundingClientRect();
+                  const maths = Array.from(document.querySelectorAll('.kb-article math'));
+                  return {
+                    scrollW: document.documentElement.scrollWidth,
+                    clientW: document.documentElement.clientWidth,
+                    topbarH: Math.round(tb.height),
+                    mathCount: maths.length,
+                    hasMtable: !!document.querySelector('.kb-article math mtable'),
+                    hasMfrac: !!document.querySelector('.kb-article math mfrac'),
+                    rawDD: document.body.innerText.includes('$$'),
+                    rawCases: document.body.innerText.includes('\\\\begin{cases}'),
+                  };
+                }"""
+            )
+            assert kb_mob["scrollW"] <= kb_mob["clientW"] and kb_mob["scrollW"] <= vp_w, f"KB overflow at {vp_w}px: {kb_mob}"
+            assert kb_mob["topbarH"] <= 75, f"KB sticky topbar too tall at {vp_w}px: {kb_mob}"
+            assert kb_mob["mathCount"] >= 14 and kb_mob["hasMtable"] and kb_mob["hasMfrac"], f"KB MathML issue at {vp_w}px: {kb_mob}"
+            assert not kb_mob["rawDD"] and not kb_mob["rawCases"], f"Raw TeX on mobile KB at {vp_w}px: {kb_mob}"
+
+            context.close()
 
         assert request_failed == [], f"Failed requests on mobile: {request_failed}"
         assert http_error_responses == [], f"HTTP >=400 responses on mobile: {http_error_responses}"
         assert console_errors == [], f"Console errors on mobile: {console_errors}"
         assert page_errors == [], f"Page errors on mobile: {page_errors}"
 
-        context.close()
         browser.close()

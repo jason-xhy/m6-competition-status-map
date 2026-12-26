@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>Zindi / ITU — 无线接入网 AI 智能体挑战赛 — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmap-zindi-itu-ai-agents-ran">← 返回该赛题三区看板</a>
@@ -79,13 +110,16 @@
 <ul><li>链接：<a href="https://zindi.world/competitions/ai-agents-for-ran-challenge" target="_blank" rel="noopener">Zindi 赛页</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED</code>（10%，<code>0 subs / 171 active</code>；Stage 1 截止 <code>2027-02-06</code>，严格限提交 <strong><code>1 次/日</code>、<code>20 次/阶段</code></strong>）。</li></ul>
 <div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-02-06</code> 前使用强制指定基座 <strong><code>Qwen3.6-35B-A3B</code></strong> 驱动 <strong>Giulia</strong> 交互式无线网络仿真器完成 20 项 RAN 工程任务，冲入 Top 10 晋级 Stage 2。<br />- <strong>Why</strong>：榜单按任务成功率排序后立即比较<strong>更少的仿真次数、工具调用与 Token 消耗</strong>；盲目多轮试错会迅速耗尽单日 1 次配额与仿真效率优势，或因会话轨迹格式错误整包作废。<br />- <strong>How</strong>：在调用 Giulia API 前先以确定性 RF 链路预算（FSPL/SINR/Shannon）物理筛查缩小假设空间，再包入 <code>Qwen3.6-35B-A3B</code> 贝叶斯多假设收窄包装器；若自由 Agent 循环仍超支仿真预算，立即回退至严格 JSON 诊断有限状态机。</div></div>
 <h2>1. 赛制要求与允许语言/工具</h2>
-<ul><li><strong>赛制与配额</strong>：</li><li>Stage 1（20 项 RAN 公开任务）：严格限提交 <strong><code>1 次/日</code></strong>、总计 <code>20 次</code>；前 10 名晋级 Stage 2（<code>2 次</code>总配额，评估未见私有任务）。</li><li>强制基座模型：<strong><code>Qwen3.6-35B-A3B</code></strong>（经 Giulia REST 仿真器交互）。</li><li>必须提交完整、真实的会话交互轨迹供官方校验；按任务成功率优先，次序按仿真次数、工具调用数与 Token 数决胜。</li><li><strong>允许语言/工具</strong>：<code>Qwen3.6-35B-A3B</code>、Giulia REST 仿真器 API + Python Agent 编排器、确定性 RF 链路预算与拓扑图分析模块。</li><li><strong>硬限制与禁用项</strong>：</li><li><code>1 次/日</code> 极端稀疏配额——严禁未通过本地轨迹 Schema 校验的在线试错。</li><li>单任务仿真/工具调用次数硬预算守卫。</li><li>严禁私自替换为其他专有或开源基座模型；严禁伪造或截断会话轨迹。</li></ul>
+<ul><li><strong>赛制与配额</strong>：<ul><li>Stage 1（20 项 RAN 公开任务）：严格限提交 <strong><code>1 次/日</code></strong>、总计 <code>20 次</code>；前 10 名晋级 Stage 2（<code>2 次</code>总配额，评估未见私有任务）。</li><li>强制基座模型：<strong><code>Qwen3.6-35B-A3B</code></strong>（经 Giulia REST 仿真器交互）。</li><li>必须提交完整、真实的会话交互轨迹供官方校验；按任务成功率优先，次序按仿真次数、工具调用数与 Token 数决胜。</li></ul></li><li><strong>允许语言/工具</strong>：<code>Qwen3.6-35B-A3B</code>、Giulia REST 仿真器 API + Python Agent 编排器、确定性 RF 链路预算与拓扑图分析模块。</li><li><strong>硬限制与禁用项</strong>：<ul><li><code>1 次/日</code> 极端稀疏配额——严禁未通过本地轨迹 Schema 校验的在线试错。</li><li>单任务仿真/工具调用次数硬预算守卫。</li><li>严禁私自替换为其他专有或开源基座模型；严禁伪造或截断会话轨迹。</li></ul></li></ul>
 <h2>2. 题目物理/业务含义与考察内容</h2>
-<ul><li><strong>物理/业务含义</strong>：面向 5G/蜂窝无线接入网（RAN）的自主运维智能体——根据基站告警、测量报告与小区参数，通过最小代价的仿真探测定位故障并给出安全配置修复。</li><li><strong>核心考察内容</strong>：</li><li><strong>故障根因诊断与睡死小区/中断恢复</strong>；</li><li><strong>天线倾角、发射功率、邻区列表与干扰覆盖联合调优</strong>；</li><li><strong>最小仿真开销下的 QoS 与节能折中</strong>。</li></ul>
+<ul><li><strong>物理/业务含义</strong>：面向 5G/蜂窝无线接入网（RAN）的自主运维智能体——根据基站告警、测量报告与小区参数，通过最小代价的仿真探测定位故障并给出安全配置修复。</li><li><strong>核心考察内容</strong>：<ol><li><strong>故障根因诊断与睡死小区/中断恢复</strong>；</li><li><strong>天线倾角、发射功率、邻区列表与干扰覆盖联合调优</strong>；</li><li><strong>最小仿真开销下的 QoS 与节能折中</strong>。</li></ol></li></ul>
 <h2>3. 前沿方法、显式公式与理论极限</h2>
-<ul><li><strong>信息论查询复杂度下界与 3GPP RF 链路预算物理</strong>： $$\text{FSPL(dB)} = 20\log_{10}(d) + 20\log_{10}(f) + 32.45,\quad C = B\log_2(1+\text{SINR}),\quad Q_{\min} \ge \left\lceil\frac{\log_2|\mathcal{H}|}{I(\text{sim})}\right\rceil$$</li><li>理论极限：完成 <code class="kb-math-inline">|H|</code> 个故障/配置假设可辨识所需的最少 Giulia 查询次数严格受限于单次仿真返回的信息熵增益 <code class="kb-math-inline">I(\text{sim})</code>。</li><li><strong>贝叶斯多假设收窄包装器（驱动 <code>Qwen3.6-35B-A3B</code>）</strong>： $$P(h_k \mid y_{1:t}) \propto P(h_k)\prod_{s=1}^{t} L(y_s \mid h_k)$$</li><li>理论极限：每次只发起最大化期望信息增益 <code class="kb-math-inline">H(\mathcal{H}) - \mathbb{E}[H(\mathcal{H}\mid Y)]</code> 的仿真验证。</li><li><strong>受限 JSON 诊断有限状态机（Fallback）</strong>： $$s_{t+1} = T\big(s_t,\, \text{validate\_json}(\text{LLM}(\text{prompt}_t))\big),\quad \text{sim\_count} \le B_{\text{task}}$$</li><li>理论极限：物理杜绝工具参数幻觉与轨迹格式失效，锁定仿真步数上界。</li></ul>
+<ul><li><strong>信息论查询复杂度下界与 3GPP RF 链路预算物理</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">FSPL(dB)</mtext><mo>=</mo><mn>20</mn><msub><mo>log</mo><mn>10</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>20</mn><msub><mo>log</mo><mn>10</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>32.45</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>C</mi><mo>=</mo><mi>B</mi><msub><mo>log</mo><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mtext mathvariant="normal">SINR</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>Q</mi><mo>min</mo></msub><mo>≥</mo><mrow><mo stretchy="true" form="prefix">⌈</mo><mfrac><mrow><msub><mo>log</mo><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">|</mo><mstyle mathvariant="script"><mi>ℋ</mi></mstyle><mo stretchy="true" form="postfix">|</mo></mrow></mrow><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">sim</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">⌉</mo></mrow></mrow></math></div>
+<ul><li>理论极限：完成 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="true" form="prefix">|</mo><mi>H</mi><mo stretchy="true" form="postfix">|</mo></mrow></math></span> 个故障/配置假设可辨识所需的最少 Giulia 查询次数严格受限于单次仿真返回的信息熵增益 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">sim</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></span>。</li></ul></li><li><strong>贝叶斯多假设收窄包装器（驱动 <code>Qwen3.6-35B-A3B</code>）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><munderover><mo>∏</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>s</mi></msub><mo>∣</mo><msub><mi>h</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div>
+<ul><li>理论极限：每次只发起最大化期望信息增益 <span class="kb-math-inline is-wide"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="script"><mi>ℋ</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mstyle mathvariant="double-struck"><mi>𝔼</mi></mstyle><mrow><mo stretchy="true" form="prefix">[</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="script"><mi>ℋ</mi></mstyle><mo>∣</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></span> 的仿真验证。</li></ul></li><li><strong>受限 JSON 诊断有限状态机（Fallback）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>T</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">validate_json</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">LLM</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">prompt</mtext><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">sim_count</mtext><mo>≤</mo><msub><mi>B</mi><mtext mathvariant="normal">task</mtext></msub></mrow></math></div>
+<ul><li>理论极限：物理杜绝工具参数幻觉与轨迹格式失效，锁定仿真步数上界。</li></ul></li></ul>
 <h2>4. 下一轮假设 A 及依据</h2>
-<ul><li><strong>Hypothesis A（<code>P_RF_PRESCREEN_BAYESIAN_QWEN36</code>）</strong>：在调用 Giulia 之前先基于初始遥测本地计算确定性 FSPL/SINR/拓扑异常得分，将排序后的缩窄候选假设送入 <code>Qwen3.6-35B-A3B</code> 执行定向确认与修复验证。</li><li><strong>依据</strong>：在 <code>1 次/日</code> 严苛限额与仿真数决胜负机制下，用 RF 物理方程解析剪掉 <code>60–80%</code> 无关参数分支可显著削减无效仿真调用与 Token 消耗。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：本地 Giulia 回放/轨迹 Schema 校验器 <code>100%</code> 全绿、<code>0</code> 非法工具参数、20 任务均值仿真数达标后执行首次提交。</li><li><code>Kill</code>：自由推理循环在 <code>&gt;= 25%</code> 模拟任务上超出单任务仿真预算。</li></ul>
+<ul><li><strong>Hypothesis A（<code>P_RF_PRESCREEN_BAYESIAN_QWEN36</code>）</strong>：在调用 Giulia 之前先基于初始遥测本地计算确定性 FSPL/SINR/拓扑异常得分，将排序后的缩窄候选假设送入 <code>Qwen3.6-35B-A3B</code> 执行定向确认与修复验证。</li><li><strong>依据</strong>：在 <code>1 次/日</code> 严苛限额与仿真数决胜负机制下，用 RF 物理方程解析剪掉 <code>60–80%</code> 无关参数分支可显著削减无效仿真调用与 Token 消耗。</li><li><strong>Go / Kill 门禁</strong>：<ul><li><code>Go</code>：本地 Giulia 回放/轨迹 Schema 校验器 <code>100%</code> 全绿、<code>0</code> 非法工具参数、20 任务均值仿真数达标后执行首次提交。</li><li><code>Kill</code>：自由推理循环在 <code>&gt;= 25%</code> 模拟任务上超出单任务仿真预算。</li></ul></li></ul>
 <h2>5. 假设 A 失败回退方案及依据</h2>
 <ul><li><strong>Fallback Plan（<code>P_CONSTRAINED_JSON_DIAGNOSTIC_FSM</code>）</strong>：若自由 <code>Qwen3.6-35B-A3B</code> 多轮循环过度消耗仿真预算或产生畸形工具调用，回退至受限 JSON 诊断有限状态机，将 LLM 限制为单步结构化假设评分器。</li><li><strong>依据</strong>：将工具编排逻辑收归确定性状态机并保留 <code>Qwen3.6-35B-A3B</code> 仅作语义判别与解释，可 100% 保证合法会话轨迹与可控仿真次数。</li></ul>
 <h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
@@ -100,5 +134,6 @@
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

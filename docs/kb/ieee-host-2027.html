@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>IEEE HOST 2027 — GhostGate 硬件安全挑战赛 — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-host-2027">← 返回该赛题三区看板</a>
@@ -79,13 +110,16 @@
 <ul><li>链接：<a href="https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate" target="_blank" rel="noopener">PilotCrew 赛页</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>ENROLLED_WAITING_TASKS</code>（60%，PilotCrew 参赛注册已锁定；任务 <code>2027-01-08</code> 释放，正赛 <code>2027-03-09..27</code>；本地 GhostGate CWE/SVA 扫描器 <code>5/5</code> 测试通过，沙盒加速 <code>112.1×–440.4×</code>）。</li></ul>
 <div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：备战 <code>2027-01-08</code> 任务释放与 <code>2027-03-09..27</code> 正式赛，基于纯开源 EDA 工具链（<code>Verilator</code>/<code>Yosys</code>/<code>SymbiYosys</code>/<code>cocotb</code>/<code>OpenROAD</code>）在 <code>HIDE</code>/<code>HUNT</code>/<code>FIX</code> 三赛道拿满机器可验证积分。<br />- <strong>Why</strong>：手工审阅大型 SoC RTL/网表极易漏检隐蔽 CWE-1271/1233/1244/1262 硬件木马与状态机后门，且合成 40k 节点 AST 基准无法充分暴露真实多主控总线与时钟域交叉噪声。<br />- <strong>How</strong>：部署多赛道 <code>HUNT + FIX</code> 自动污点扫描与 SVA 性质综合流水线（<code>P_MULTI_TRACK_HUNT_FIX_CWE_SVA</code>）并利用 <code>1-08</code> Oracle 基线校准阈值；若大规模 SoC 自动 <code>FIX</code> 破坏总线时序/协议等价性，立即回退优先保障 <code>HUNT</code> 机器可检形式化见证（<code>P_HUNT_YOSYS_CWE_ASSURANCE_PRIORITY</code>）。</div></div>
 <h2>1. 赛制要求与允许语言/工具</h2>
-<ul><li><strong>赛制与赛道</strong>：</li><li>PilotCrew 注册已锁定；任务发布 <code>2027-01-08</code>，比赛窗口 <code>2027-03-09..27</code>。</li><li>三大独立/组队赛道：<code>HIDE</code>（个人植入隐蔽木马）、<code>HUNT</code>（安全审计发现，&lt;= 4 人）、<code>FIX</code>（安全修复，&lt;= 4 人）。</li><li>所有提交必须附带可重现的开源 EDA 机器可验证见证。</li><li><strong>允许语言/工具</strong>：<code>Verilator</code>、<code>Yosys</code>、<code>cocotb</code>、<code>SymbiYosys</code>、<code>OpenROAD</code>、Python GhostGate CWE/SVA AST 与网表分析器（本地 <code>5/5</code> 通过）、开源 SystemVerilog Assertions (SVA)。</li><li><strong>硬限制与禁用项</strong>：</li><li>有界模型检验（BMC）展开深度受制于大型 SoC 网表墙钟时间；严格执行内部私有 M6 硬件工作区物理零泄漏隔离。</li><li>严禁带入任何专有 M6 RTL/硬件文件；严禁提交缺乏形式化反例轨迹（counterexample trace）的启发式误报。</li></ul>
+<ul><li><strong>赛制与赛道</strong>：<ul><li>PilotCrew 注册已锁定；任务发布 <code>2027-01-08</code>，比赛窗口 <code>2027-03-09..27</code>。</li><li>三大独立/组队赛道：<code>HIDE</code>（个人植入隐蔽木马）、<code>HUNT</code>（安全审计发现，&lt;= 4 人）、<code>FIX</code>（安全修复，&lt;= 4 人）。</li><li>所有提交必须附带可重现的开源 EDA 机器可验证见证。</li></ul></li><li><strong>允许语言/工具</strong>：<code>Verilator</code>、<code>Yosys</code>、<code>cocotb</code>、<code>SymbiYosys</code>、<code>OpenROAD</code>、Python GhostGate CWE/SVA AST 与网表分析器（本地 <code>5/5</code> 通过）、开源 SystemVerilog Assertions (SVA)。</li><li><strong>硬限制与禁用项</strong>：<ul><li>有界模型检验（BMC）展开深度受制于大型 SoC 网表墙钟时间；严格执行内部私有 M6 硬件工作区物理零泄漏隔离。</li><li>严禁带入任何专有 M6 RTL/硬件文件；严禁提交缺乏形式化反例轨迹（counterexample trace）的启发式误报。</li></ul></li></ul>
 <h2>2. 题目物理/业务含义与考察内容</h2>
-<ul><li><strong>物理/业务含义</strong>：片上系统（SoC）硬件-软件协同安全验证——在保留正常总线读写与功能语义的前提下，定位、形式化证明并最小代价修补 RTL/门级网表中的 CWE 安全漏洞（CWE-1271, CWE-1233, CWE-1244, CWE-1262）。</li><li><strong>核心考察内容</strong>：</li><li><strong>非信任寄存器到安全关键 CSR 的静态/动态污点可达性（Taint Reachability）</strong>；</li><li><strong>通过 <code>SymbiYosys</code> 与 <code>Yosys</code> 自动生成 SVA 安全性/活性反例见证</strong>；</li><li><strong>不破坏正常功能与总线时序等价性的最小增量 <code>FIX</code> 修复</strong>。</li></ul>
+<ul><li><strong>物理/业务含义</strong>：片上系统（SoC）硬件-软件协同安全验证——在保留正常总线读写与功能语义的前提下，定位、形式化证明并最小代价修补 RTL/门级网表中的 CWE 安全漏洞（CWE-1271, CWE-1233, CWE-1244, CWE-1262）。</li><li><strong>核心考察内容</strong>：<ol><li><strong>非信任寄存器到安全关键 CSR 的静态/动态污点可达性（Taint Reachability）</strong>；</li><li><strong>通过 <code>SymbiYosys</code> 与 <code>Yosys</code> 自动生成 SVA 安全性/活性反例见证</strong>；</li><li><strong>不破坏正常功能与总线时序等价性的最小增量 <code>FIX</code> 修复</strong>。</li></ol></li></ul>
 <h2>3. 前沿方法、显式公式与理论极限</h2>
-<ul><li><strong>污点可达性不动点与 SVA 有界模型检验（BMC）</strong>： $$T^{(k+1)} = T^{(k)} \cup \text{Post}\big(T^{(k)}\big)\quad \text{over RTL AST/netlist graph until } T^{(k+1)} = T^{(k)}$$</li><li>理论极限：完备性受限于 BMC 展开步数 <code class="kb-math-inline">k</code> 及宽总线控制器上的状态空间指数爆炸。</li><li><strong>自动化 CWE-1271/1233/1244/1262 扫描 + SVA 性质综合器（<code>112.1×–440.4×</code> 加速）</strong>： $$\text{VulnScore}(\text{node}) = \text{TaintReach}(\text{node}) \cdot \text{LockBitBypass}(\text{CSR}) \cdot \text{SVA\_Counterexample}(k)$$</li><li>理论极限：通过强制要求输出 <code>SymbiYosys/Verilator</code> 反例见证轨迹，在工程上消除静态污点过近似误报。</li><li><strong><code>HUNT</code> 优先的 <code>Yosys + CWE</code> 形式化保证路径（Fallback）</strong>： $$\text{Priority} = \text{Points}_{\text{HUNT}}(\text{witness\_trace}) \ge \text{Points}_{\text{FIX}}(\text{functional\_regression\_risk})$$</li><li>理论极限：当总线规范文档不全时，规避 <code>FIX</code> 功能回归归零风险，最大化单位时间稳定得分密度。</li></ul>
+<ul><li><strong>污点可达性不动点与 SVA 有界模型检验（BMC）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><msup><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>∪</mo><mtext mathvariant="normal">Post</mtext><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msup><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">over RTL AST/netlist graph until </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><msup><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></math></div>
+<ul><li>理论极限：完备性受限于 BMC 展开步数 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math></span> 及宽总线控制器上的状态空间指数爆炸。</li></ul></li><li><strong>自动化 CWE-1271/1233/1244/1262 扫描 + SVA 性质综合器（<code>112.1×–440.4×</code> 加速）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">VulnScore</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">node</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mtext mathvariant="normal">TaintReach</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">node</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mtext mathvariant="normal">LockBitBypass</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">CSR</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mtext mathvariant="normal">SVA_Counterexample</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div>
+<ul><li>理论极限：通过强制要求输出 <code>SymbiYosys/Verilator</code> 反例见证轨迹，在工程上消除静态污点过近似误报。</li></ul></li><li><strong><code>HUNT</code> 优先的 <code>Yosys + CWE</code> 形式化保证路径（Fallback）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">Priority</mtext><mo>=</mo><msub><mtext mathvariant="normal">Points</mtext><mtext mathvariant="normal">HUNT</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">witness_trace</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><msub><mtext mathvariant="normal">Points</mtext><mtext mathvariant="normal">FIX</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">functional_regression_risk</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div>
+<ul><li>理论极限：当总线规范文档不全时，规避 <code>FIX</code> 功能回归归零风险，最大化单位时间稳定得分密度。</li></ul></li></ul>
 <h2>4. 下一轮假设 A 及依据</h2>
-<ul><li><strong>Hypothesis A（<code>P_MULTI_TRACK_HUNT_FIX_CWE_SVA</code>）</strong>：整合 <code>Yosys</code> 网表影响锥（cone-of-influence）切片、Python CWE-1271/1233/1244/1262 污点分析、SVA 自动生成与最小差异 <code>FIX</code> 综合，全面备战 <code>2027-01-08</code> 任务释放。</li><li><strong>依据</strong>：污点引导的 SVA 剪枝把 BMC 聚焦于安全敏感 CSR，相比暴力全芯片形式验证提速 <code>&gt;100×</code>，同时兼顾 <code>HUNT</code> 与 <code>FIX</code> 双赛道奖池。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：<code>1-08</code> Oracle 基线上实测 <code>FIX</code> <code>0</code> 功能破坏且 <code>HUNT</code> 带见证召回率 <code>&gt;= 90%</code>。</li><li><code>Kill</code>：自动 <code>FIX</code> 补丁在 <code>&gt;= 25%</code> 赛题 SoC 基准上破坏总线协议或时序等价性。</li></ul>
+<ul><li><strong>Hypothesis A（<code>P_MULTI_TRACK_HUNT_FIX_CWE_SVA</code>）</strong>：整合 <code>Yosys</code> 网表影响锥（cone-of-influence）切片、Python CWE-1271/1233/1244/1262 污点分析、SVA 自动生成与最小差异 <code>FIX</code> 综合，全面备战 <code>2027-01-08</code> 任务释放。</li><li><strong>依据</strong>：污点引导的 SVA 剪枝把 BMC 聚焦于安全敏感 CSR，相比暴力全芯片形式验证提速 <code>&gt;100×</code>，同时兼顾 <code>HUNT</code> 与 <code>FIX</code> 双赛道奖池。</li><li><strong>Go / Kill 门禁</strong>：<ul><li><code>Go</code>：<code>1-08</code> Oracle 基线上实测 <code>FIX</code> <code>0</code> 功能破坏且 <code>HUNT</code> 带见证召回率 <code>&gt;= 90%</code>。</li><li><code>Kill</code>：自动 <code>FIX</code> 补丁在 <code>&gt;= 25%</code> 赛题 SoC 基准上破坏总线协议或时序等价性。</li></ul></li></ul>
 <h2>5. 假设 A 失败回退方案及依据</h2>
 <ul><li><strong>Fallback Plan（<code>P_HUNT_YOSYS_CWE_ASSURANCE_PRIORITY</code>）</strong>：若大规模 SoC 总线规范复杂导致自动 <code>FIX</code> 易引发等价性破坏，主攻重心切换为并行 <code>SymbiYosys/Verilator/cocotb</code> 生成标准化 <code>HUNT</code> 机器可检反例见证包，仅对最高置信度 CSR 锁位漏洞做人工 <code>FIX</code>。</li><li><strong>依据</strong>：<code>HUNT</code> 仅需提交可复现漏洞反例即可得分，无需承担重新综合破坏时序的风险，是限时赛下的最高稳健性策略。</li></ul>
 <h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
@@ -100,5 +134,6 @@
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

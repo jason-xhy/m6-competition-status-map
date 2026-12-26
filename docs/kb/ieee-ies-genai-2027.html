@@ -2,62 +2,93 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="icon" href="data:," />
   <title>IEEE IES 生成式 AI 挑战赛 2027 — Compete-Forge 知识库</title>
   <style>
     :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; }
-    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
     .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
     .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
     .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
-    .kb-wrap { max-width:980px; margin:0 auto; padding:26px 20px 64px; }
-    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; }
-    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
     .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
     .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
     .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
     .kb-chip strong { color:var(--accent); }
-    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; overflow-wrap:anywhere; }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
     .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
     .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
     .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
     .kb-article h3 { font-size:15px; color:var(--ok); }
-    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14px; }
-    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14px; }
-    .kb-article li { margin-bottom:5px; }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
     .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
     .kb-article a:hover { color:#7dd3fc; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.88em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
-    code.kb-math-inline { color:#c4b5fd; border-color:rgba(167,139,250,.3); }
-    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
     pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
-    .kb-math-block { background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.28); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-x:auto; }
-    .kb-math-block code { background:transparent; border:none; color:#ddd6fe; font-size:13px; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
     blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
     .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
     .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
     .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
     .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
     .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
-    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
     th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
     th { background:#111827; color:var(--accent); font-weight:700; }
     .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
-    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:14px; }
-    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; }
-    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
     .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
     .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
     hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
     <div class="kb-nav-group">
       <a class="kb-nav-btn kb-back" href="../index.html#roadmap-ieee-ies-genai-2027">← 返回该赛题三区看板</a>
@@ -79,17 +110,20 @@
 <ul><li>链接：<a href="https://ai.ieee-ies.org/" target="_blank" rel="noopener">IEEE IES 官网</a> | 知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 迭代框架：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></li><li>当前状态：<code>REGISTERED_IN_REVIEW</code>（20%，单人队伍与 200 词 Proposal 已提交等待 <code>2027-01</code> 初筛入围通知，本地沙盒验证加速 <code>118.1×–7,398.3×</code>）。</li></ul>
 <div class="kb-callout kb-callout-summary"><div class="kb-callout-title">What / Why / How 统一闭环</div><div class=kb-callout-body>- <strong>What</strong>：在 <code>2027-01</code> 获选入围后推进至 3–6 页初稿与 6 页 IEEE 双栏 IRAI 2027 正文，发表面向工业硬件与嵌入式设计的“验证引导生成式 AI”方法并竞逐 <code>\$9,000</code> 奖金。<br />- <strong>Why</strong>：纯神经代理或开环 GenAI 会在硬设计规则（DRC）边界附近产生物理不可行幻觉；将 GenAI 耦合进确定性闭环 DRC + 物理验证器才能建立 IEEE 同行评审认可的科学有效性。<br />- <strong>How</strong>：以可复现闭环 DRC + 物理代理基准实验支撑 6 页 IEEE 双栏对比消融（<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>）；若入围审稿反馈质疑神经代理跨领域方差，立即收束为纯确定性形式化 DRC 守卫 RAG/Agent 验证协议（<code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code>）。</div></div>
 <h2>1. 赛制要求与允许语言/工具</h2>
-<ul><li><strong>赛制与里程碑</strong>：</li><li>三阶段里程碑：200 词 Proposal（报名 <code>2026-12-31</code>）→ <code>3–6</code> 页 Draft → <code>6</code> 页 IEEE 双栏终稿（IRAI 2027 通道）。</li><li>强制要求透明的 GenAI/AI 使用声明与可复现结果基准。</li><li>评审权重：技术深度与原创性、结果有效性、合规与 AI 披露、IEEE 同行评议质量。</li><li><strong>允许语言/工具</strong>：<code>Python + C++17</code> 闭环 DRC/物理验证套件、IEEE LaTeX 双栏模板、确定性代理误差上界与 DRC 可行性校验器。</li><li><strong>硬限制与禁用项</strong>：</li><li>终稿严格不超过 <code>6 页</code> IEEE 双栏；零专有硬件 IP 暴露（仅使用可公开复现基准）。</li><li>严禁未披露的 AI 生成结论或不可复现的私有指标；严禁跳过 <code class="kb-math-inline">g_{\text{DRC}}(x) \ge 0</code> 硬校验直接采信生成输出。</li></ul>
+<ul><li><strong>赛制与里程碑</strong>：<ul><li>三阶段里程碑：200 词 Proposal（报名 <code>2026-12-31</code>）→ <code>3–6</code> 页 Draft → <code>6</code> 页 IEEE 双栏终稿（IRAI 2027 通道）。</li><li>强制要求透明的 GenAI/AI 使用声明与可复现结果基准。</li><li>评审权重：技术深度与原创性、结果有效性、合规与 AI 披露、IEEE 同行评议质量。</li></ul></li><li><strong>允许语言/工具</strong>：<code>Python + C++17</code> 闭环 DRC/物理验证套件、IEEE LaTeX 双栏模板、确定性代理误差上界与 DRC 可行性校验器。</li><li><strong>硬限制与禁用项</strong>：<ul><li>终稿严格不超过 <code>6 页</code> IEEE 双栏；零专有硬件 IP 暴露（仅使用可公开复现基准）。</li><li>严禁未披露的 AI 生成结论或不可复现的私有指标；严禁跳过 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mtext mathvariant="normal">DRC</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow></math></span> 硬校验直接采信生成输出。</li></ul></li></ul>
 <h2>2. 题目物理/业务含义与考察内容</h2>
-<ul><li><strong>物理/业务含义</strong>：工业嵌入式与硬件协同设计中的闭环验证引导生成式 AI——让生成式模型在硬物理定律与几何/电气设计规则（DRC）反例反馈驱动下迭代生成合法设计。</li><li><strong>核心考察内容</strong>：</li><li><strong>生成式提案与确定性 DRC/物理可行域硬门禁的耦合机制</strong>；</li><li><strong>神经代理近似误差 <code class="kb-math-inline">|\hat{f}(x) - f_{\text{exact}}(x)|</code> 相对于真实仿真的不确定性边界控制</strong>；</li><li><strong>消融实验严谨性与合规 AI 披露透明度</strong>。</li></ul>
+<ul><li><strong>物理/业务含义</strong>：工业嵌入式与硬件协同设计中的闭环验证引导生成式 AI——让生成式模型在硬物理定律与几何/电气设计规则（DRC）反例反馈驱动下迭代生成合法设计。</li><li><strong>核心考察内容</strong>：<ol><li><strong>生成式提案与确定性 DRC/物理可行域硬门禁的耦合机制</strong>；</li><li><strong>神经代理近似误差 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mtext mathvariant="normal">exact</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></math></span> 相对于真实仿真的不确定性边界控制</strong>；</li><li><strong>消融实验严谨性与合规 AI 披露透明度</strong>。</li></ol></li></ul>
 <h2>3. 前沿方法、显式公式与理论极限</h2>
-<ul><li><strong>物理约束生成可行域与代理误差上界</strong>： $$\min_{x}\ \hat{f}(x)\quad \text{s.t.}\quad g_{\text{DRC}}(x) \ge 0,\quad |\hat{f}(x) - f_{\text{exact}}(x)| \le \varepsilon_{\text{surr}}$$</li><li>理论极限：近激活 DRC 约束边界的候选采纳率受限于代理函数的 Lipschitz 近似误差 <code class="kb-math-inline">\varepsilon_{\text{surr}}</code>。</li><li><strong>验证引导的“规格→反例”闭环反馈循环（沙盒 <code>118.1×–7,398.3×</code> 加速）</strong>： $$x_{k+1} = \text{GenAI}\big(x_k,\, \text{DRC\_counterexample}(x_k)\big)$$</li><li>理论极限：当反例能够精确定位违约约束子集时，迭代在凸/分段线性 DRC 流形上单调收敛。</li><li><strong>纯形式化 DRC 守卫 RAG 与 Agent 验证协议（Fallback）</strong>： $$\text{PassRate} = P\big(g_{\text{DRC}}(x_{\text{final}}) \ge 0 \mid \text{counterexample\_loop}\big)$$</li><li>理论极限：将神经模型彻底限制为候选修补提议器，所有通过/失败均由 <code>100%</code> 确定性规则裁决，消除代理漂移争议。</li></ul>
+<ul><li><strong>物理约束生成可行域与代理误差上界</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><munder><mo>min</mo><mi>x</mi></munder><mspace width="0.222em"></mspace><mover><mi>f</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">s.t.</mtext><mspace width="1.0em"></mspace><msub><mi>g</mi><mtext mathvariant="normal">DRC</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mtext mathvariant="normal">exact</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>ε</mi><mtext mathvariant="normal">surr</mtext></msub></mrow></math></div>
+<ul><li>理论极限：近激活 DRC 约束边界的候选采纳率受限于代理函数的 Lipschitz 近似误差 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ε</mi><mtext mathvariant="normal">surr</mtext></msub></math></span>。</li></ul></li><li><strong>验证引导的“规格→反例”闭环反馈循环（沙盒 <code>118.1×–7,398.3×</code> 加速）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mtext mathvariant="normal">GenAI</mtext><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">DRC_counterexample</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow></math></div>
+<ul><li>理论极限：当反例能够精确定位违约约束子集时，迭代在凸/分段线性 DRC 流形上单调收敛。</li></ul></li><li><strong>纯形式化 DRC 守卫 RAG 与 Agent 验证协议（Fallback）</strong>：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">PassRate</mtext><mo>=</mo><mi>P</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mtext mathvariant="normal">DRC</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mtext mathvariant="normal">final</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn><mo>∣</mo><mtext mathvariant="normal">counterexample_loop</mtext><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow></math></div>
+<ul><li>理论极限：将神经模型彻底限制为候选修补提议器，所有通过/失败均由 <code>100%</code> 确定性规则裁决，消除代理漂移争议。</li></ul></li></ul>
 <h2>4. 下一轮假设 A 及依据</h2>
-<ul><li><strong>Hypothesis A（<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>）</strong>：围绕“开环 GenAI vs 闭环 DRC + 不确定性门控物理代理验证”搭建可复现嵌入式设计基准消融实验，撰写入围 6 页 IEEE 双栏论文。</li><li><strong>依据</strong>：同时交出 <code>100%</code> 零 DRC 违约输出与本地验证的 <code>118.1×–7,398.3×</code> 加速比，直接切中 IEEE IES 对科学有效性与工程可扩展性的双重要求。</li><li><strong>Go / Kill 门禁</strong>：</li><li><code>Go</code>：入围后所有终稿候选设计 <code>100%</code> 满足 <code class="kb-math-inline">g_{\text{DRC}}(x) \ge 0</code> 且所有图表数值由可公开脚本一键复现。</li><li><code>Kill</code>：入围评委质疑神经代理在跨任务上的泛化误差方差。</li></ul>
+<ul><li><strong>Hypothesis A（<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>）</strong>：围绕“开环 GenAI vs 闭环 DRC + 不确定性门控物理代理验证”搭建可复现嵌入式设计基准消融实验，撰写入围 6 页 IEEE 双栏论文。</li><li><strong>依据</strong>：同时交出 <code>100%</code> 零 DRC 违约输出与本地验证的 <code>118.1×–7,398.3×</code> 加速比，直接切中 IEEE IES 对科学有效性与工程可扩展性的双重要求。</li><li><strong>Go / Kill 门禁</strong>：<ul><li><code>Go</code>：入围后所有终稿候选设计 <code>100%</code> 满足 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mtext mathvariant="normal">DRC</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow></math></span> 且所有图表数值由可公开脚本一键复现。</li><li><code>Kill</code>：入围评委质疑神经代理在跨任务上的泛化误差方差。</li></ul></li></ul>
 <h2>5. 假设 A 失败回退方案及依据</h2>
 <ul><li><strong>Fallback Plan（<code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code>）</strong>：若初筛反馈要求更严苛的确定性消融或质疑代理精度，将论文范围收敛至纯精确规则/DRC 守卫 Agent 验证与反例自动修复协议。</li><li><strong>依据</strong>：剔除近似神经代理的判决权重后，每一组实验指标均具备 <code>100%</code> 确定性可审计性，极易通过 IEEE 同行评议。</li></ul>
 <h2>6. 预测与实际偏差追踪及模型优化闭环</h2>
-<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td>提案基准检查 (<code>2026-12-26</code>)</td><td>神经代理预测 <code>0</code> 违约候选可行</td><td>约束边界微扰在精确 DRC/物理检查下失效（$</td><td>\hat{f} - f</td><td>&gt; \varepsilon_{\text{surr}}$）</td><td>无硬门禁时假可行率 <code>3%–12%</code></td><td>神经代理平滑化模糊了阶跃跳变的硬设计规则阈值</td><td>在搜索内环强制施加 <code class="kb-math-inline">g_{\text{DRC}}(x) \ge 0</code> 硬过滤器与不确定性阈值回退，高不确定性边界候选直连精确仿真器</td></tr></tbody></table></div>
+<div class="kb-table-wrap"><table><thead><tr><th>轮次/日期</th><th>预测代理分</th><th>实际实测分</th><th>有向偏差 (<code>signed_delta</code>)</th><th>根因定位</th><th>优化与策略更新</th></tr></thead><tbody><tr><td>提案基准检查 (<code>2026-12-26</code>)</td><td>神经代理预测 <code>0</code> 违约候选可行</td><td>约束边界微扰在精确 DRC/物理检查下失效（<span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>f</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><msub><mi>ε</mi><mtext mathvariant="normal">surr</mtext></msub></mrow></math></span>）</td><td>无硬门禁时假可行率 <code>3%–12%</code></td><td>神经代理平滑化模糊了阶跃跳变的硬设计规则阈值</td><td>在搜索内环强制施加 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mtext mathvariant="normal">DRC</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow></math></span> 硬过滤器与不确定性阈值回退，高不确定性边界候选直连精确仿真器</td></tr></tbody></table></div>
 <h2>7. Fastest-Maze 状态与分支指针</h2>
 <ul><li><strong>Maze State File</strong>：<code>[local-path]</code>（<code>ledger_backed: false</code>, <code>direction: higher</code>）</li><li><strong>Current Node</strong>：<code>R1_SHORTLIST_REVIEW_PENDING</code></li><li><strong>Active Branch (Hypothesis A)</strong>：<code>P_CLOSED_LOOP_DRC_SURROGATE_GENAI</code>（<code>zero_gain_streak: 0</code>）</li><li><strong>Fallback Branch</strong>：<code>P_FORMAL_DRC_RAG_VERIFICATION_PROTOCOL</code></li><li><strong>Pruned Dead Ends</strong>：<code>OPEN_LOOP_GENAI_NO_DRC</code>, <code>PROPRIETARY_UNREPRODUCIBLE_BENCH</code></li></ul>
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_START --&gt;</p>
@@ -100,5 +134,6 @@
 <p>&lt;!-- ROADMAP_WWH_FEASIBILITY_END --&gt;</p>
     </article>
   </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
 </body>
 </html>

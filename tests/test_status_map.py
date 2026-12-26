@@ -425,7 +425,9 @@ def test_active_ai_competitions_roadmaps_feasibility_semantic_separation_and_mat
         assert len(all_node_formula_refs) == len(set(all_node_formula_refs)), (
             f"{iid}: duplicate formula_refs shared across different stages: {all_node_formula_refs}"
         )
-        assert tried_count >= 1 and untried_count >= 1
+        assert tried_count >= 1
+        if not bool((rm.get("maze_state") or {}).get("reopen_phase0_recommended")):
+            assert untried_count >= 1
 
         # Fastest-Maze synced state & feasibility parity
         maze = rm["maze_state"]
@@ -645,3 +647,60 @@ def test_delivery_gate_detects_unpushed_commits(tmp_path):
     violations = check_delivery_gate(sample, repo_map={"kaggle-ple": local})
     assert len(violations) == 1
     assert violations[0].startswith("UNPUSHED_COMMITS:")
+
+
+def test_kb_mathml_rendering_nested_lists_and_table_pipes():
+    """All generated KB HTML pages must emit valid MathML Core without raw $$/LaTeX leaks or broken table pipes."""
+    kb_dir = ROOT / "docs" / "kb"
+    raw_latex_re = re.compile(
+        r"\\(?:begin|end|frac|hat|Delta|alpha|varepsilon|epsilon|sum|min|max|cdot|leftarrow|le|ge|in\b|Omega|text|texttt|left|right|big|quad|qquad|circ)\b"
+    )
+    pages = sorted(kb_dir.glob("*.html"))
+    assert len(pages) >= 14
+
+    total_math = 0
+    for page in pages:
+        txt = page.read_text(encoding="utf-8")
+        body = txt.split('<article class="kb-article">', 1)[1].split("</article>", 1)[0]
+        body_no_code = re.sub(r"<pre[\s\S]*?</pre>", "", body)
+        body_no_code = re.sub(r"<code>[\s\S]*?</code>", "", body_no_code)
+        total_math += len(re.findall(r"<math\b", body_no_code))
+        assert "$$" not in body_no_code, f"Raw $$ leaked in {page.name}"
+        assert raw_latex_re.findall(body_no_code) == [], (
+            f"Raw LaTeX leaked in {page.name}: {raw_latex_re.findall(body_no_code)[:5]}"
+        )
+        assert "kb-math-fallback" not in body_no_code, f"Unexpected fallback math in {page.name}"
+        assert "$1.0$" not in body_no_code, f"Unrendered numeric inline math $1.0$ in {page.name}"
+
+    assert total_math >= 200
+
+    # Fastest-Maze specific assertions: piecewise cases mtable, fractions mfrac, and unified numbered Section 2 list
+    maze_html = (kb_dir / f"{MAZE_TECH_SLUG}.html").read_text(encoding="utf-8")
+    assert "<mtable>" in maze_html
+    assert "<mfrac>" in maze_html
+    assert maze_html.count('class="kb-math-block"') == 4
+    sec2 = maze_html.split("<h2>2.", 1)[1].split("<h2>3.", 1)[0]
+    assert sec2.count("<ol>") == 1, f"Section 2 must be a single <ol>, got {sec2.count('<ol>')}"
+    assert sec2.count("<li>") == 3, f"Section 2 must have 3 <li> items, got {sec2.count('<li>')}"
+    assert "<ul>" in maze_html and "<li><code>self_built_tool_performance</code>" in maze_html
+
+    # Table pipe inside |$...$| math in ieee-ies-genai-2027.html must not split row into extra <td> cells
+    ies_html = (kb_dir / "ieee-ies-genai-2027.html").read_text(encoding="utf-8")
+    for tr in re.findall(r"<tr>[\s\S]*?</tr>", ies_html):
+        if "surr" in tr:
+            tds = re.findall(r"<td[^>]*>([\s\S]*?)</td>", tr)
+            assert len(tds) == 6, f"Pipe inside math split table row into {len(tds)} cells"
+            assert any("<math" in td for td in tds)
+            break
+    else:
+        raise AssertionError("Expected surrogate formula table row in ieee-ies-genai-2027.html")
+
+    # Mobile & offline self-containment checks on docs/index.html
+    index_html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert "<script src=" not in index_html.lower()
+    assert 'rel="stylesheet"' not in index_html.lower()
+    assert 'id="comp-quick-jump"' in index_html
+    assert 'id="fab-top"' in index_html
+    for tok in FORBIDDEN_SUBSTRINGS:
+        assert tok not in index_html
+        assert tok not in maze_html
