@@ -5470,6 +5470,41 @@
                     "metric_delta": "+0.000274 (+2.74 bps) new online record; streak=0"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-frontieror-R32-CROSSVERIFY-001",
+                "timestamp": "2026-12-27T01:03:57Z",
+                "competition_slug": "frontieror",
+                "round_id": "R32",
+                "step": "R32 Dual-DR & Independent Zero-History Cross-Verification",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "APPROVE_SURGICAL_R32_U1_TO_U4_PREGATES",
+                "outcome": "Completed R32 Dual-DR (Gemini 49.7KB + AWS Quick 59.2KB) + Independent Zero-History Cross-Verification (71.5KB, caught LM-FOR-R32-01..11 including FIFO infeasibility trap, v12rc7 K>=60 regression trap, and cordeau2006:3260 t=32.3s cold-JIT ambush); approved R32-U3 (nagy+bodur), R32-U1 (stocksim), R32-U2 (barnhart), R32-U4 (cordeau+wang) for native m6-solver-vm 2-vCPU Docker pre-gates.",
+                "session_id": "a563272a-bb87-4fd4-b02c-77405bed7fd0",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "独立交叉验证通过连分式有理重构与 c0cfabd0/v12-rc7 逐行 diff 锁定了 nagy l2 (+178.1 bps)、bodur l5 (+21.7 bps)、barnhart (+16.1 bps 至精确上界 1.0)、stocksim L2 隧道断崖修复及 cordeau t=32.3s 冷 JIT 伏击消除五大确定性杠杆，同时拦截了双引擎 11 项会导致 score=0 或回退的地雷。",
+                  "en": "Independent cross-verification via rational reconstruction and c0cfabd0/v12-rc7 diffs pinpointed 5 high-certainty gains across nagy (+178bps on l2), bodur (+21.7bps on l5), barnhart (+16.1bps to exact 1.0), stocksim Wave-2 tunneling recovery, and cordeau t=32.3s cold-JIT elimination while catching 11 fatal landmines (LM-FOR-R32-01..11)."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "playbooks/optimization_or.md",
+                  "anti-patterns/Docker-Py314-No-Numba-Trap.md"
+                ],
+                "analysis_docs": [
+                  "dr:FrontierOR_DR_R32_Gemini_20261227.md",
+                  "dr:FrontierOR_DR_R32_AWSQuick_20261227.md",
+                  "dr:FrontierOR_DR_R32_CrossVerification_20261227.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "Cross-verification reconstructed exact rational ratios across 6 online submissions (0.0 IEEE-754 residual), verified 5-point c0cfabd0 diff on nagy2015 n<140 and 9-line margin double-count on bodur2017, and caught 11 landmines LM-FOR-R32-01..11.",
+                    "basis": "empirical_measurement",
+                    "citation": "[REDACTED_PATH] | solutions/sol-frontieror.md",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]"
+                  }
+                ]
               }
             ]
           },
@@ -7643,6 +7678,41 @@
                     "metric_delta": "+396Q unfused boundary overflow proved -> True Stage 2+3 Fusion required"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-quantumai-R45-RETRO-CALIB-001",
+                "timestamp": "2026-12-27T00:40:44Z",
+                "competition_slug": "quantumai",
+                "round_id": "R45",
+                "step": "R40-R44 5-Round Retrospective & R45 Two-Tier Calibration",
+                "route_node_id": "P_DQI_ORBITAL_FOLDING_CONVERTER",
+                "decision": "CALIBRATE_R45_ZERO_TWIST_SHRINKING_ORBITAL_AND_BASEFIELD_CORE",
+                "outcome": "Completed R40-R44 Dual-DR + Independent Zero-History Cross-Verification (verify_r45_retro_cross.py 6/6 PASS, caught LM-R45-01..07); approved Tier-1 Zero-Twist CSWAP + 70-Word Shrinking-Payload 16-Step Orbital Stage-3 + max_b=4 + omit24 (<304.97B) and Tier-2 Base-Field F_{2^12} 35-Round Core (<=214.95B).",
+                "session_id": "a563272a-bb87-4fd4-b02c-77405bed7fd0",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "全 Stage-3 零成本预言机下界证实保留 17 组 F_{2^24} Stage 1+2 在 896Q 下底板为 239.60B > 214.95B，同时 Gemini 扫描内求逆 (680k-1.83M CCX) 与 AWS Quick 线性算子假说 (34次非线性) 均被证伪；采用原地收缩载荷轨道折叠 + Zero-Twist 不回移 K_bar(z) 先破 build_v6 (<304.97B)，再以基域 F_{2^12} 35 轮核心攻克 <=214.95B #1 缓冲线。",
+                  "en": "Full-Stage-3 0-CCX oracle proves keeping 17-group F_{2^24} Stage 1+2 floors at 239.60B @ 896Q > 214.95B while falsifying Gemini in-scan division and AWS Quick affine linearity; calibrated R45 into Tier-1 Zero-Twist + 70-word shrinking-payload orbital Stage-3 (<304.97B) and Tier-2 base-field F_{2^12} 35-round core (<=214.95B)."
+                },
+                "kb_nodes": [
+                  "competitions/google-verifiable-quantum-circuit-compilation.md",
+                  "solutions/sol-quantumai.md",
+                  "anti-patterns/Unfused-Stage-Boundary-Symplectic-Capacity-Trap.md"
+                ],
+                "analysis_docs": [
+                  "retrospectives/QuantumAI-5Round-Retro-R40-R44.md",
+                  "dr:QuantumAI_5Round_Retro_R40-R44_Gemini_20261227.md",
+                  "dr:QuantumAI_5Round_Retro_R40-R44_AWSQuick_20261227.md",
+                  "dr:QuantumAI_5Round_Retro_R40-R44_CrossVerification_20261227.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "verify_r45_retro_cross.py passed 6/6 finite-field & 64-trajectory coherent OP_HMR tests (ValErr=0, PhsErr=0, DirtyAnc=0), catching LM-R45-01..07 and proving 70-word shrinking-payload orbital folding fits <=35/35 B-container words.",
+                    "basis": "mathematical_proof",
+                    "citation": "[REDACTED_PATH] | retrospectives/QuantumAI-5Round-Retro-R40-R44.md",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]"
+                  }
+                ]
               }
             ]
           },
@@ -8043,7 +8113,7 @@
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/name-that-llm",
       "demo_url": "",
-      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model GPU Ensemble (`#60094733`) **Completed** at `public_score = 0.407` (**`#9,011 / 11,557`**, LB #1 `Xiaoh = 0.862`; verified local OOF BA `0.4508`). `2026-12-26` 已完成 R1 双引擎 DR + 交叉验证及 Exp 1–5 严格嵌套 5 折零泄漏 4 布局融合（锁定 `MEAN_4L = 0.799812`，`+210.29 bps` vs SOTA v1，`A_18_even = 0.832095`，`win_prob = 1.0`），通过 Kaggle Dual-T4 `FAST_COMMIT` v2 （`version=2`，`1,048.2s` `7/7` 全绿）与 `cforge gate --strict-kb`，已正式提交实盘 `#60513529`（`PENDING` 双 T4 评测中，今日剩 `4/5` 配额）。 [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
+      "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model GPU Ensemble (`#60094733`) **Completed** at `public_score = 0.407` (**`#9,011 / 11,557`**, LB #1 `Xiaoh = 0.862`; verified local OOF BA `0.4508`). R1 Exp 1–5 locked nested 5-fold leak-free `MEAN_4L = 0.799812` (`+210.29 bps` vs SOTA v1, `A_18_even = 0.832095`, `win_prob = 1.0`) and passed Dual-T4 `FAST_COMMIT` v2 (`7/7` in `1,048.2s`), while live hidden-test rerun `#60513529` exposed a `9h00m` runtime timeout (11 sequential stages without outer `8h38m` `SIGKILL` snapshot guard); recorded `R1_60513529_TIMEOUT` (`streak=1`, `gate=ALLOW`) and launched Round 2 Dual-Engine DR (`5/5` daily subs available). [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "#9,011 / 11,557 (LB #1: 0.862)",
       "public_score": "0.407 (#60094733) / OOF BA 0.4508",
@@ -8172,7 +8242,7 @@
           "pruned_dead_ends": [
             "P_STAT_STYLOMETRY_ONLY"
           ],
-          "zero_gain_streak": 0,
+          "zero_gain_streak": 1,
           "slug": "name-that-llm",
           "ledger_backed": true,
           "direction": "higher",
@@ -9322,7 +9392,7 @@
           "project": "LLM 文本溯源与文体曲率分类器",
           "public_rank": "#9,011 / 11,557（实时榜一: 0.862）",
           "public_score": "0.407 (#60094733) / 本地 OOF BA 0.4508",
-          "notes": "无网环境 5 折 8 模型基线（`#60094733`）线上已出分 `0.407`（`#9,011 / 11,557`，榜一 `0.862`）。2026-12-26 已完成 R1 双引擎 DR + 交叉验证与 Exp 1–5 严格嵌套 5 折无泄漏 4 布局融合，锁定 `MEAN_4L = 0.799812`（`+210.29 bps` vs SOTA v1，`18/p = 0.832095`，`win_prob = 1.0`），过 Kaggle Dual-T4 `FAST_COMMIT` v2（`7/7` 全绿）与 `cforge gate --strict-kb` 后已提交实盘 `#60513529`（`PENDING` 双 T4 隐藏集重跑中，今日配额剩 `4/5`）。"
+          "notes": "无网环境 5 折 8 模型基线（`#60094733`）线上已出分 `0.407`（`#9,011 / 11,557`，榜一 `0.862`）。R1 Exp 1–5 严格嵌套 5 折无泄漏 4 布局锁定 `MEAN_4L = 0.799812`（`+210.29 bps` vs SOTA v1，`18/p = 0.832095`）并过 Dual-T4 `FAST_COMMIT` v2（`7/7` 全绿），实盘 `#60513529` 暴露隐藏大测试集 11 阶段无外层 `8h38m` `SIGKILL` 快照守护撞 `9h00m` 超时（`streak=1`, `gate=ALLOW`）；今日 `5/5` 配额满额，已启动 Round 2 双引擎独立 DR 攻坚 `<=8h25m` 帕累托压缩与 `>0.862` 突破。"
         },
         "en": {
           "name": "Kaggle — Name That LLM",
@@ -9332,7 +9402,7 @@
           "project": "LLM Provenance & Stylometric Classifier",
           "public_rank": "#9,011 / 11,557 (LB #1: 0.862)",
           "public_score": "0.407 (#60094733) / OOF BA 0.4508",
-          "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model baseline (#60094733) scored 0.407 (#9,011 / 11,557; LB #1 0.862; local OOF BA 0.4508). Completed R1 dual-engine DR + cross-verification and Exp 1–5 nested 5-fold leak-free 4-layout fusion on 2026-12-26 (locked MEAN_4L = 0.799812, +210.29 bps vs SOTA v1, A_18_even = 0.832095, win_prob = 1.0), passed Kaggle Dual-T4 FAST_COMMIT v2 (version=2, 1,048.2s 7/7 checks) and cforge gate --strict-kb, and submitted live run #60513529 (PENDING Dual-T4 rerun, 4/5 daily quota left). [Factory v2.1 sandbox: 147.0×–569.7× CPU]"
+          "notes": "Zero-Internet 5-Fold StratifiedGroupKFold 8-Model baseline (#60094733) scored 0.407 (#9,011 / 11,557; LB #1 0.862; local OOF BA 0.4508). R1 Exp 1–5 locked nested 5-fold leak-free MEAN_4L = 0.799812 (+210.29 bps vs SOTA v1, A_18_even = 0.832095, win_prob = 1.0) and passed Dual-T4 FAST_COMMIT v2 (7/7), while live rerun #60513529 hit the 9h00m runtime cap due to 11 sequential stages without an outer 8h38m SIGKILL snapshot guard (streak=1, gate=ALLOW); 5/5 daily quota available today, Round 2 dual-engine DR launched for <=8h25m Pareto compression and >0.862 #1 breakthrough. [Factory v2.1 sandbox: 147.0×–569.7× CPU]"
         }
       }
     },
