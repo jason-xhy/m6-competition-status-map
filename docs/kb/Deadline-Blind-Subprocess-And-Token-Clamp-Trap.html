@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" href="data:," />
+  <title>反模式：多阶段 GPU 推理假传截止时间戳、隐藏 Token 截断与稠密 Gram 矩阵超时陷阱（Deadline-Blind Subprocess &amp; Token-Clamp Trap） — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fanti-patterns%2FDeadline-Blind-Subprocess-And-Token-Clamp-Trap">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>反模式：多阶段 GPU 推理假传截止时间戳、隐藏 Token 截断与稠密 Gram 矩阵超时陷阱（Deadline-Blind Subprocess &amp; Token-Clamp Trap）</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (anti-patterns/Deadline-Blind-Subprocess-And-Token-Clamp-Trap.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> anti-patterns</span><span class="kb-chip"><strong>Vault 路径:</strong> anti-patterns/Deadline-Blind-Subprocess-And-Token-Clamp-Trap.md</span><span class="kb-chip"><strong>状态:</strong> falsified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-27</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>反模式：多阶段 GPU 推理假传截止时间戳、隐藏 Token 截断与稠密 Gram 矩阵超时陷阱</h1>
+<div class="kb-callout kb-callout-danger"><div class="kb-callout-title">触发指纹与避坑铁律</div><div class=kb-callout-body>在受严格墙钟限制（如 Kaggle <code>9h 00m = 32,400s</code>，含最终 <code>nbconvert</code> HTML 导出）且隐藏测试集行数 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>N</mi><mtext mathvariant="normal">test</mtext></msub></math></span> 未知的零联网多模型 GPU 重跑赛中，<strong>绝对禁止</strong>：<br />1. 仅凭 <code>N=3</code> 的 <code>FAST_COMMIT</code> 冒烟通过即推定隐藏集不会超时，或在子进程入口传入 <code>NB_T0</code> 却不在函数体内执行超时中断；<br />2. 将倒数阶段软上限设在 <code>8h 48m</code> 而忽略其后残余后处理 Cell 与容器 <code>nbconvert</code>（<code>3–6 min</code>）的收尾耗时；<br />3. 在全量测试集上调用 <code>(X @ X.T).toarray()</code> 物化稠密 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></span> 余弦矩阵；<br />4. 调大簇窗口 <code>max_k</code>（如 <code>6 -&gt; 8</code>）时漏查底层 <code>min(max_cluster_tokens, pack_tokens)</code> 默认 <code>1280</code> 截断导致簇被静默切碎；<br />5. 在仅约 <code>2,000</code> 行竞赛数据上从原始基座冷启动微调大模型 LoRA 去对抗已多轮收敛的公开 Soup 权重。</div></div>
+<h2>实证证伪证据（2026-12-27 <code>Name That LLM</code> <code>#60513529</code> 实盘超时与 13,909 行源码审计）</h2>
+<ol><li><strong>假传 <code>NB_T0</code> 与贪婪尾阶段致 <code>9h 00m</code> 容器硬杀</strong>：<code>run_bicl</code>（4 个 14B–31B 模型串行）、<code>run_spec5f_bundle</code>、<code>V1</code>、<code>kimi_apply</code>、<code>_clm_member</code>、<code>duel_apply</code> 均无共享纪元墙钟超时（其中 3 个模块接收 <code>NB_T0</code> 形参但完全未读），<code>Stage 7</code> 将软硬上限设为 <code>8h48m / 8h51m</code>，导致后续 Cell 38/39 与 <code>nbconvert</code> 越过 <code>32,400s</code>。</li><li><strong>两处稠密 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></span> <code>.toarray()</code> 内存与算力炸弹</strong>：<code>infer.py</code> L8471 在调用 C++17 流式聚类前无条件跑 <code>(Xc @ Xc.T).toarray()</code>（<code>N=20k</code> 单次 <code>3.2 GB</code> <code>float64</code>），Cell 38 <code>flash_neighbors</code> 连续两次累加 <code>(z @ z.T).toarray()</code>。</li><li><strong>隐藏 <code>1280</code> Token 预算静默切碎跨响应窗口</strong>：<code>BICL_SPECS</code> 虽设 <code>max_k=6</code>，但仅 <code>gemma</code> 显式传入 <code>max_cluster_tokens=1900, pack_tokens=2048</code>，权重最高的 <code>mistral</code>（<code>NF4</code>, <code>w=0.2987</code>）被 <code>min(1280, 1280)</code> 强行切回 3–4 篇小块。</li><li><strong>小样本冷启动 LoRA 负增益</strong>：2,159 行冷启动 440-step LoRA 较 <code>stupidxie/ntl-v24-assets</code> 退化 <code>-9.8 bps</code>（5 折嵌套权重全为 <code>0.0</code>）。</li></ol>
+<h2>正确替代方案</h2>
+<ul><li><strong>双层硬守护 + 吞吐自适应准入门禁</strong>：外层以 <code>subprocess.Popen(..., start_new_session=True)</code> 在 <strong><code>31,080s</code>（<code>8h 38m</code>）</strong> 发送 <code>os.killpg(..., SIGKILL)</code> 并原子提升最新 SHA-256 校验通过的 <code>*.ready.parquet</code>（预留 <code>22 min</code> 给收尾与 <code>nbconvert</code>）；内层按 <code>len(test_df) × 实测吞吐</code> 动态门控各阶段，所有子进程统一绑定 <code>NTL_DEADLINE_EPOCH</code> 与硬 <code>timeout</code>。</li><li><strong>全链路稀疏 CSR Top-K 替代 <code>.toarray()</code></strong>：保持 TF-IDF Gram 分块或纯 CSR 行内 Top-2 扫描（内存 <code>&lt; 150 MB</code>，耗时 <code>&lt; 30s</code>）。</li><li><strong>收敛权重 Warm-Start Continual LoRA + TIES-Merge + 缓存 <code>Z</code> 零主干开销蒸馏头</strong>：从公开收敛适配器热启动微调并复用单次前向缓存的 <code>Z</code> 训练多教师/成对孪生头，同步显式解锁 <code>max_cluster_tokens=1900, pack_tokens=2048</code>。</li></ul>
+    </article>
+  </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
+</body>
+</html>

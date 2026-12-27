@@ -111,7 +111,7 @@
 <h2>关键原则</h2>
 <ul><li><strong>种子保底</strong>：如 <code>stocksim2026 r58</code> 丢掉 <code>_volume_dw_rmp_seed</code> / <code>_milp_collapsed_trunk_seed</code> 致 <code>L5</code> 跌入 <code>8.64M</code> 劣盆地，而 <code>r59</code> 保留 0–10s 暖启后 <code>L4</code> 直降 <code>-106,437</code>。</li><li><strong>完整降温曲线</strong>：不要把 SA 降温切成多个碎片阶段；前段暖启时间严格受控，主体连续交给 C++17 引擎跑满预算，末尾仅留 <code>&lt;=5.5s</code> 单次 <code>threads=1, parallel=&quot;off&quot;</code> HiGHS SPP。</li><li><strong>避免 Python↔C++ 高频细粒度封送</strong>：把整段搜索循环（而不是单次 <code>eval</code> 回调）放进 C++17，避免封送开销吞掉加速收益（Round 6 教训）。</li><li><strong>按实例规模自适应路由</strong>：不同规模实例可按确定性特征阈值（如 <code>ni &gt;= 12</code>、<code>K &lt;= 200 or K &gt;= 300</code>）路由至最优引擎，确保 5/5 零退化。</li></ul>
 <h2>关联赛事与反例</h2>
-<ul><li>实证赛事：<a class="kb-wikilink" href="./frontieror-challenge.html">frontieror-challenge</a> / <a class="kb-wikilink" href="./sol-frontieror.html">sol-frontieror</a></li><li>反面教训：<span class="kb-wikilink-ref">Clean-Slate-Cpp-Rewrite-Regression</span> · <a class="kb-wikilink" href="./HiGHS-Parallel-SubMIP-Contention.html">HiGHS-Parallel-SubMIP-Contention</a></li></ul>
+<ul><li>实证赛事：<a class="kb-wikilink" href="./frontieror-challenge.html">frontieror-challenge</a> / <a class="kb-wikilink" href="./sol-frontieror.html">sol-frontieror</a></li><li>反面教训：<a class="kb-wikilink" href="./Clean-Slate-Cpp-Rewrite-Regression.html">Clean-Slate-Cpp-Rewrite-Regression</a> · <a class="kb-wikilink" href="./HiGHS-Parallel-SubMIP-Contention.html">HiGHS-Parallel-SubMIP-Contention</a></li></ul>
     </article>
   </main>
   <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>

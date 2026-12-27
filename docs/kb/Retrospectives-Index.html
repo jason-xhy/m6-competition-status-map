@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" href="data:," />
+  <title>AI 比赛阶段复盘总结总目录（5-Round Retrospectives） — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fretrospectives%2FRetrospectives-Index">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>AI 比赛阶段复盘总结总目录（5-Round Retrospectives）</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (retrospectives/Retrospectives-Index.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> retrospectives</span><span class="kb-chip"><strong>Vault 路径:</strong> retrospectives/Retrospectives-Index.md</span><span class="kb-chip"><strong>状态:</strong> verified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-27</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>AI 比赛阶段复盘总结总目录</h1>
+<blockquote><strong>规则（2026-12-24 用户明确指令 &amp; 2026-12-26 R1 决策追溯升级）</strong>：<br />- <strong>不要求 0/5/10/15 倍数</strong>：从 <strong>2026-12-24 本轮结束后</strong>（FrontierOR R19 结束、QuantumAI R31 结束）立即启动一次独立阶段总结，此后按每间隔 5 轮滚动触发（FrontierOR: <code>R19 → R24 → R29...</code>；QuantumAI: <code>R31 → R36 → R41...</code>）。<br />- <strong>先追溯复盘、再总结选型（<code>director retro-check</code> 强制门禁）</strong>：每份新 5 轮复盘文档必须在 YAML frontmatter 中先回放并显式列出 <code>decisions_reviewed[]</code>（对应 <code>compete-director/competitions/&lt;slug&gt;/decisions.jsonl</code>）与 <code>route_nodes_reviewed[]</code>（对应 <code>maze_state.json</code> / 路线树节点），未覆盖不得发起下一轮方案选择。<br />- <strong>结果不佳强制 <code>grill-me</code> 五轴根因审计（Fail-Closed）</strong>：若 5 轮窗口内存在 <code>zero_gain_streak &gt;= 1</code>、真实验证分未严格提升、或线上-本地偏差 <code>signed_delta &lt; 0</code>，复盘文档必须填写带实证引用的 <code>grill_me_audit</code> 五轴审查，缺一轴即阻断：<br />  1. <code>self_built_tool_performance</code>（自研工具性能/吞吐/冷编译瓶颈）<br />  2. <code>logic_bugs</code>（逻辑缺陷/热启动/求解器 bug）<br />  3. <code>wrong_method</code>（方法/邻域/代理损失不对）<br />  4. <code>wrong_direction</code>（方向/子题优先级误配）<br />  5. <code>wrong_problem_framing_model</code>（解题框架/数学模型/CV 分布建模不对）<br />- <strong>强制独立成篇与独立命名</strong>：严禁混写进常规轮次 DR 报告。每份阶段复盘包含双引擎独立报告 + 独立会话交叉验证定案，同步归档至：<br />  1. Google Drive <code>Deep Research/AI-Competitions/&lt;Competition&gt;/&lt;Competition&gt;_5Round_Retro_R&lt;start&gt;-R&lt;end&gt;_&lt;Engine|CrossVerification&gt;_&lt;YYYYMMDD&gt;.md</code><br />  2. 本目录 <code>[local-path] Vault/Compete-Forge/retrospectives/</code><br />- 返回知识中枢：<span class="kb-wikilink-ref">00-Home</span> | 全量 DR 索引：<span class="kb-wikilink-ref">DR-Reports-Index</span> | 方法论：<a class="kb-wikilink" href="./Fastest-Maze-Competition-Iteration.html">Fastest-Maze-Competition-Iteration</a></blockquote>
+<h2>FrontierOR Challenge（<a class="kb-wikilink" href="./frontieror-challenge.html">frontieror-challenge</a> / <a class="kb-wikilink" href="./sol-frontieror.html">sol-frontieror</a>）</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>阶段窗口</th><th>触发锚点</th><th>状态</th><th>独立总结页（Obsidian 直读）</th><th>Google Drive 多引擎报告 + 交叉验证归档</th></tr></thead><tbody><tr><td><code>R28–R32</code>（<code>R32</code> 锚点复盘：双轴子榜 <code>95.45%</code> 缺口归因、五轴 <code>grill-me</code> 审计、查明 8 槽位 SMT 超线程误杀 <code>nagy n&gt;=210</code> / <code>bodur</code> 零 <code>L60</code> 漏测 / <code>cordeau</code> <code>polish_dl</code> 僵尸进程 / <code>OpenEvolve</code> <code>codex</code> 限额停摆、拦截 <code>LM-FOR-R33-01..09</code> 并校准 <code>R33</code> 4 槽物理核 <code>AB/BA</code> 双层冲刺）</td><td>R32 结束后触发（下一锚点：<strong><code>R37</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><a class="kb-wikilink" href="./FrontierOR-5Round-Retro-R28-R32.html">FrontierOR-5Round-Retro-R28-R32</a></td><td>1. <a href="https://drive.google.com/file/d/13Aiz_foGVZ_tHV4_wWrLqFC9ovkE_nXf/view" target="_blank" rel="noopener"> TOK0 </a>（<code>41,906</code> B）&lt;br&gt;2. <a href="https://drive.google.com/file/d/1mNJE31aZbCYaFZ2ae64UeXECKyEfYl8w/view" target="_blank" rel="noopener"> TOK2 </a>（<code>20,786</code> B）&lt;br&gt;3. <a href="https://drive.google.com/file/d/1zs8ExPThLJTFo9rK6lv1CMBRBztQwC2f/view" target="_blank" rel="noopener"> TOK4 </a>（<code>46,193</code> B）</td></tr><tr><td><code>R24–R27</code>（<code>R28</code> 锚点复盘：剖析 9 项前门 <code>KILL</code>、<code>stocksim</code> <code>solve.py:5746</code> <code>est_disc&lt;=342</code> 块最优 Nash 壁垒与 <code>Phase 0 + R28-U1..U3</code> 校准）</td><td>R27 结束后触发（下一锚点：<strong><code>R33</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><a class="kb-wikilink" href="./FrontierOR-5Round-Retro-R24-R27.html">FrontierOR-5Round-Retro-R24-R27</a></td><td>1. <a href="https://drive.google.com/file/d/1eI08p3Zofh8s7WnKmUUp-YZ9HPWD91J0/view" target="_blank" rel="noopener"> TOK0 </a>（<code>55,926</code> B）&lt;br&gt;2. <a href="https://drive.google.com/file/d/1-nQ0rDZ-9Swz1ISVrUrk_wlsoSt34S-7/view" target="_blank" rel="noopener"> TOK2 </a>（<code>45,342</code> B）&lt;br&gt;3. <a href="https://drive.google.com/file/d/1DKrv8lnEQ3iCD5sz99a9IdV7UoazzSm0/view" target="_blank" rel="noopener"> TOK4 </a>（<code>70,652</code> B）</td></tr><tr><td><code>R19–R23</code>（含 <code>R24-U1..U4</code> 实测前门与 <code>R24</code> 校准）</td><td>R23 结束后触发（下一锚点：<strong><code>R28</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><a class="kb-wikilink" href="./FrontierOR-5Round-Retro-R19-R23.html">FrontierOR-5Round-Retro-R19-R23</a></td><td>1. <a href="https://drive.google.com/file/d/1R5T2d2IUEcNnu9ZTu0-anPoY6yMoueG6/view" target="_blank" rel="noopener"> TOK0 </a>&lt;br&gt;2. <a href="https://drive.google.com/file/d/1HgFLoxVagV6YP2VAIM5fIq5uhYeAXJVQ/view" target="_blank" rel="noopener"> TOK1 </a>&lt;br&gt;3. <a href="https://drive.google.com/file/d/1iy045GUGi-NcF6Q2lmZYQNX9jLs2gMx7/view" target="_blank" rel="noopener"> TOK2 </a>&lt;br&gt;4. <a href="https://drive.google.com/file/d/1K2zAgBkWD0TtZi-jU5PNSV1H_VuICxzc/view" target="_blank" rel="noopener"> TOK3 </a>&lt;br&gt;5. <a href="https://drive.google.com/file/d/1vMsAx4EE5i1SVaD7aXMMO7OYjrtbvu1J/view" target="_blank" rel="noopener"> TOK4 </a></td></tr><tr><td><code>R15–R19</code>（含历史汇总与 <code>R20–R24</code> 校准）</td><td>R19 结束后触发（下一锚点：<strong><code>R24</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><span class="kb-wikilink-ref">FrontierOR-5Round-Retro-R15-R19</span></td><td>1. <a href="https://drive.google.com/file/d/1qm8mw7F_0z2UtuEamz1L--sE13V1E9N1/view" target="_blank" rel="noopener"> TOK0 </a>&lt;br&gt;2. <a href="https://drive.google.com/file/d/18TM_-6GoCRZzMcPGEWDEXfRT5lryNCMb/view" target="_blank" rel="noopener"> TOK1 </a>&lt;br&gt;3. <a href="https://drive.google.com/file/d/1NOQkNGXnnELluC-8nVRXeGnKGkxWMKCh/view" target="_blank" rel="noopener"> TOK2 </a></td></tr></tbody></table></div>
+<h2>QuantumAI — Verifiable Quantum Circuit Compilation（<a class="kb-wikilink" href="./google-verifiable-quantum-circuit-compilation.html">google-verifiable-quantum-circuit-compilation</a> / <a class="kb-wikilink" href="./sol-quantumai.html">sol-quantumai</a>）</h2>
+<div class="kb-table-wrap"><table><thead><tr><th>阶段窗口</th><th>触发锚点</th><th>状态</th><th>独立总结页（Obsidian 直读）</th><th>Google Drive 多引擎报告 + 交叉验证归档</th></tr></thead><tbody><tr><td><code>R40–R44</code>（<code>R44</code> 锚点复盘：五轴 <code>grill-me</code> 根因审计、全 Stage-3 <code>0-CCX</code> 预言机下界 <code>239.60B</code>、拦截 <code>LM-R45-01..07</code> 七大陷阱与 <code>R45</code> Zero-Twist + <code>70</code> 词原地收缩轨道 Stage-3 / 基域双层校准）</td><td>R44 结束后触发（下一锚点：<strong><code>R49</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><a class="kb-wikilink" href="./QuantumAI-5Round-Retro-R40-R44.html">QuantumAI-5Round-Retro-R40-R44</a></td><td>1. <a href="https://drive.google.com/file/d/1aqM7-0LlsT5leiRC4Bunys6cGOeDSbLP/view" target="_blank" rel="noopener"> TOK0 </a>（<code>37,246</code> B）&lt;br&gt;2. <a href="https://drive.google.com/file/d/1_FEvWJxacPdFlfGF65TcVYNU7YsBruM0/view" target="_blank" rel="noopener"> TOK2 </a>（<code>40,723</code> B）&lt;br&gt;3. <a href="https://drive.google.com/file/d/1KGbBO9iFP051F-RvAxB0BgGuxDC0DFXa/view" target="_blank" rel="noopener"> TOK4 </a>（<code>48,436</code> B）</td></tr><tr><td><code>R36–R39</code>（<code>R40</code> 锚点复盘：汇总 17 项前门不可达定理、拦截 <code>LM-R40-01..10</code> 十大陷阱与 <code>R40–R44</code> 原地分块 Schur / 黄金口袋校准）</td><td>R39 结束后触发（下一锚点：<strong><code>R45</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><a class="kb-wikilink" href="./QuantumAI-5Round-Retro-R36-R39.html">QuantumAI-5Round-Retro-R36-R39</a></td><td>1. <a href="https://drive.google.com/file/d/1krsABegUNB-2WSEIzb4mru95FJ9L_nfP/view" target="_blank" rel="noopener"> TOK0 </a>（<code>49,822</code> B）&lt;br&gt;2. <a href="https://drive.google.com/file/d/1o3v0Jk8rPYnwlaQeCNXWj7MmGLJA73qK/view" target="_blank" rel="noopener"> TOK2 </a>（<code>30,227</code> B）&lt;br&gt;3. <a href="https://drive.google.com/file/d/10SbD1pIonlaud2cWimBN28BwQSzlgkFl/view" target="_blank" rel="noopener"> TOK4 </a>（<code>64,319</code> B）</td></tr><tr><td><code>R31–R35</code>（含 <code>R36-U4/U1</code> Modal 2×A100 实测与 <code>R36–R40</code> 校准）</td><td>R35 结束后触发（下一锚点：<strong><code>R40</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><span class="kb-wikilink-ref">QuantumAI-5Round-Retro-R31-R35</span></td><td>1. <a href="https://drive.google.com/file/d/18RRKD7d1FjVBx3hgsmQn02bcy6NOKmS8/view" target="_blank" rel="noopener"> TOK0 </a>&lt;br&gt;2. <a href="https://drive.google.com/file/d/1mqp-BLr7uTBsMeVDktwQgEHtIy-z-Gm1/view" target="_blank" rel="noopener"> TOK1 </a>&lt;br&gt;3. <a href="https://drive.google.com/file/d/1X-Tv6zmXCFZfwunQVSBbOpgsjHsXgJta/view" target="_blank" rel="noopener"> TOK2 </a>&lt;br&gt;4. <a href="https://drive.google.com/file/d/1ekJ8FQG2Jyp8HlJH3XtGdxekPPi4vQQD/view" target="_blank" rel="noopener"> TOK3 </a>&lt;br&gt;5. <a href="https://drive.google.com/file/d/109TmKhxrcFrMzpywdbQpEqPjoxrVKkiX/view" target="_blank" rel="noopener"> TOK4 </a></td></tr><tr><td><code>R27–R31</code>（含历史汇总与 <code>R32–R36</code> 校准）</td><td>R31 结束后触发（下一锚点：<strong><code>R36</code></strong>）</td><td><strong><code>已全量闭环归档</code></strong></td><td><span class="kb-wikilink-ref">QuantumAI-5Round-Retro-R27-R31</span></td><td>1. <a href="https://drive.google.com/file/d/1Uk5bfHvDZY34g7rNEJVH6xGMw9z-p5Xe/view" target="_blank" rel="noopener"> TOK0 </a>&lt;br&gt;2. <a href="https://drive.google.com/file/d/1kHYx9QvpzJ2jzlKNje6xCoP-ckS0QXZV/view" target="_blank" rel="noopener"> TOK1 </a>&lt;br&gt;3. <a href="https://drive.google.com/file/d/1fXqYl9lOCk0vtNEE1rVihGVJOV9AevQ7/view" target="_blank" rel="noopener"> TOK2 </a></td></tr></tbody></table></div>
+    </article>
+  </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
+</body>
+</html>
