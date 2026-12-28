@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" href="data:," />
+  <title>反模式：在含重复作者或非纯恢复簇上无纯度门禁强施互斥指派 DP 崩盘陷阱（Impure-Cluster Mutual-Exclusion Collapse Trap） — Compete-Forge 知识库</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --panel:#0d1424; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --purple:#a78bfa; --danger:#f87171; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.68; overflow-x:hidden; }
+    .kb-topbar { position:sticky; top:0; z-index:20; background:rgba(9,13,22,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-nav-group { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .kb-nav-btn { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; background:#0f172a; color:var(--accent); text-decoration:none; border:1px solid #334155; display:inline-flex; align-items:center; min-height:34px; }
+    .kb-nav-btn:hover { background:#1e293b; border-color:var(--accent); }
+    .kb-nav-btn.kb-back { background:rgba(52,211,153,.14); color:var(--ok); border-color:rgba(52,211,153,.4); }
+    .kb-nav-btn.kb-obs { background:rgba(167,139,250,.14); color:#c4b5fd; border-color:rgba(167,139,250,.4); }
+    .kb-wrap { max-width:980px; margin:0 auto; padding:24px 18px 72px; min-width:0; }
+    .kb-hero { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; min-width:0; }
+    .kb-hero h1 { margin:0 0 6px; font-size:22px; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
+    .kb-sub { font-size:13px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kb-meta-chips { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
+    .kb-chip { padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid #334155; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kb-chip strong { color:var(--accent); }
+    .kb-article { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .kb-article h1, .kb-article h2, .kb-article h3, .kb-article h4 { color:var(--text); margin-top:1.35em; margin-bottom:0.5em; line-height:1.35; }
+    .kb-article h1 { font-size:20px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-top:0; }
+    .kb-article h2 { font-size:17px; color:var(--accent); border-bottom:1px solid #1e293b; padding-bottom:6px; }
+    .kb-article h3 { font-size:15px; color:var(--ok); }
+    .kb-article p { margin:0.65em 0; color:#e2e8f0; font-size:14.5px; }
+    .kb-article ul, .kb-article ol { margin:0.55em 0 0.85em; padding-left:22px; color:#cbd5e1; font-size:14.5px; }
+    .kb-article li > ul, .kb-article li > ol { margin:0.4em 0 0.35em; padding-left:20px; }
+    .kb-article li { margin-bottom:7px; }
+    .kb-article a { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(56,189,248,.45); }
+    .kb-article a:hover { color:#7dd3fc; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.86em; color:#e2e8f0; background:#0b1220; padding:2px 6px; border-radius:5px; border:1px solid #1e293b; overflow-wrap:anywhere; }
+    pre { background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:14px; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
+    pre code { background:transparent; border:none; padding:0; font-size:12.5px; white-space:pre; }
+    math { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math","Apple Symbols",math,serif; color:#ede9fe; font-size:1.05em; }
+    math[display="block"] { font-size:1.12em; color:#f5f3ff; }
+    .kb-math-inline { color:#ede9fe; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.28); border-radius:5px; padding:1px 5px; display:inline; }
+    .kb-math-inline.is-wide { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; -webkit-overflow-scrolling:touch; }
+    .kb-math-block { display:block; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:14px 16px; margin:12px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; text-align:center; }
+    .kb-math-block math { display:inline-block; min-width:min-content; }
+    .kb-math-fallback { font-family:"STIX Two Math","Cambria Math",ui-monospace,Menlo,serif; color:#ede9fe; font-size:0.96em; }
+    blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:#0d1424; border-radius:0 8px 8px 0; color:#cbd5e1; font-size:13.5px; }
+    .kb-callout { margin:14px 0; padding:12px 15px; border-radius:10px; background:#0d1424; border:1px solid #334155; border-left:4px solid var(--accent); }
+    .kb-callout-abstract, .kb-callout-tip { border-left-color:var(--ok); }
+    .kb-callout-warning, .kb-callout-caution { border-left-color:var(--warn); }
+    .kb-callout-title { font-weight:700; font-size:13.5px; color:var(--accent); margin-bottom:4px; }
+    .kb-callout-body { font-size:13.5px; color:#e2e8f0; }
+    .kb-table-wrap { overflow-x:auto; margin:12px 0; max-width:100%; border:1px solid var(--border); border-radius:10px; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:13px; background:#0d1424; }
+    th, td { padding:9px 11px; border-bottom:1px solid #1e293b; text-align:left; vertical-align:top; }
+    th { background:#111827; color:var(--accent); font-weight:700; }
+    .kb-wikilink-ref { color:#c4b5fd; font-weight:600; }
+    .kb-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+    .kb-idx-card { background:#0d1424; border:1px solid var(--border); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .kb-idx-card h3 { margin:0; font-size:15px; color:var(--text); overflow-wrap:anywhere; }
+    .kb-idx-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+    .kb-idx-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+    .kb-fab-top { position:fixed; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30; width:42px; height:42px; border-radius:50%; background:rgba(15,23,42,.92); color:var(--accent); border:1px solid rgba(56,189,248,.45); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+    .kb-fab-top:hover { background:#1e293b; }
+    hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+    @media (max-width:768px) {
+      .kb-topbar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 12px; gap:6px; }
+      .kb-topbar::-webkit-scrollbar { display:none; }
+      .kb-nav-group { flex-wrap:nowrap; flex-shrink:0; gap:6px; }
+      .kb-nav-btn { white-space:nowrap; min-height:36px; padding:6px 10px; font-size:12px; }
+      .kb-wrap { padding:14px 12px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-hero { padding:14px; border-radius:12px; margin-bottom:14px; }
+      .kb-hero h1 { font-size:18.5px; }
+      .kb-sub { font-size:12.5px; margin-bottom:10px; }
+      .kb-article { padding:14px; border-radius:12px; }
+      .kb-article h1 { font-size:17.5px; }
+      .kb-article h2 { font-size:15.5px; }
+      .kb-article h3 { font-size:14.5px; }
+      .kb-article p, .kb-article ul, .kb-article ol { font-size:14.5px; }
+      .kb-article ul, .kb-article ol { padding-left:18px; }
+      .kb-math-block { padding:11px 10px; text-align:left; }
+      math[display="block"] { font-size:1.0em; }
+    }
+    @media (max-width:520px) {
+      .kb-wrap { padding:12px 10px calc(68px + env(safe-area-inset-bottom)); }
+      .kb-article, .kb-hero { padding:12px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <nav class="kb-topbar" aria-label="Knowledge Base Navigation">
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-back" href="../index.html#roadmaps">← 返回竞赛三区看板</a>
+      <a class="kb-nav-btn" href="./index.html">📚 知识库目录</a>
+      <a class="kb-nav-btn" href="./Fastest-Maze-Competition-Iteration.html">🧭 Fastest-Maze 方法论</a>
+    </div>
+    <div class="kb-nav-group">
+      <a class="kb-nav-btn kb-obs" href="obsidian://open?vault=Obsidian%20Vault&amp;file=Compete-Forge%2Fanti-patterns%2FImpure-Cluster-Mutual-Exclusion-Collapse-Trap">Obsidian 打开 ↗</a>
+    </div>
+  </nav>
+  <main class="kb-wrap">
+    <header class="kb-hero">
+      <h1>反模式：在含重复作者或非纯恢复簇上无纯度门禁强施互斥指派 DP 崩盘陷阱（Impure-Cluster Mutual-Exclusion Collapse Trap）</h1>
+      <div class="kb-sub">Compete-Forge 脱敏知识节点 (anti-patterns/Impure-Cluster-Mutual-Exclusion-Collapse-Trap.md) · 支持技术路线图追溯直达</div>
+      <div class="kb-meta-chips"><span class="kb-chip"><strong>目录分类:</strong> anti-patterns</span><span class="kb-chip"><strong>Vault 路径:</strong> anti-patterns/Impure-Cluster-Mutual-Exclusion-Collapse-Trap.md</span><span class="kb-chip"><strong>状态:</strong> falsified</span><span class="kb-chip"><strong>更新日期:</strong> 2026-12-28</span></div>
+    </header>
+    <article class="kb-article">
+      <h1>反模式：在含重复作者或非纯恢复簇上无纯度门禁强施互斥指派 DP 崩盘陷阱</h1>
+<div class="kb-callout kb-callout-danger"><div class="kb-callout-title">触发指纹与避坑铁律</div><div class=kb-callout-body>在训练集满足“每 Prompt 每模型恰好 1 篇（100% 互斥）”但隐藏测试集簇由无监督文本嵌入聚类恢复、可能混入同作者多题文本（Repeated Author）或跨题合并噪声簇的溯源/匹配赛中，<strong>绝对禁止</strong>：<br />1. 仅凭“无重复作者”的 <code>A_18 / B_4 / C_2 / D_1</code> 4 布局 CV 暴涨（如 <code>A_18_even = 0.89585</code>），就在未校验簇纯度的情况下强行施加 <code>w_floor = 0.15</code>（85% 权重）精确一对一互斥 bitmask DP（<code>distinct_marginals</code>）；<br />2. 在多阶段后处理管线中，对已融合下游特征（如 <code>V1</code>）的 <code>refined_lp</code> 二次重复调用上游校准器（如 <code>STv2 + Surface60</code>）；<br />3. 在零联网（<code>HF_HUB_OFFLINE=1</code>）容器中加载新版 <code>transformers</code> <code>Qwen3</code> 模型时漏检 <code>hasattr(PreTrainedModel, &quot;set_use_kernels&quot;)</code> 并传 <code>use_kernels=False</code>，导致运行时尝试联网拉取 <code>kernels-community/rotary</code> 崩溃。</div></div>
+<h2>实证证伪证据（2026-12-28 <code>Name That LLM</code> <code>#60585011</code> <code>0.766 -&gt; 0.715</code> 根因复现）</h2>
+<ol><li><strong>重复作者簇灾难性排斥（<code>-1,704.5 bps</code>）</strong>：当同一模型回答了语义相近的 3 道子题被 <code>Qwen3-Embedding-8B</code> 聚入同一恢复簇时，<code>distinct_marginals</code> 强迫其中 2 篇改判给次优兄弟模型；本地 <code>G_repeated_author_3</code> 基准复现单这一项即暴跌 <code>-1,704.5 bps</code>，线上实盘从 <code>0.766</code> 跌至 <code>0.715</code>（<code>-510 bps</code>）。</li><li><strong>仅用 JS 散度门控无法区分“高置信重复作者”与“高置信互斥簇”</strong>：重复作者簇内多行同时高置信指向同一列 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math></span>，行间平均 JS 散度反而极低，若误把低 JS 或高熵当作放行信号会精准踩雷。</li></ol>
+<h2>正确替代方案</h2>
+<ul><li><strong>C++17 Poisson-Binomial 期望不同作者数纯度门禁（<code>ntl_purity_gated_distinct_dp_batch</code>）</strong>：<ul><li>对大小为 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>4</mn><mo>,</mo><mn>12</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></span> 的恢复簇，先由单行软概率 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><mtext mathvariant="normal">softmax</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mi>/</mi><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></span> 计算列质量上限 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>max</mo><mi>c</mi></msub><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>≤</mo><mn>1.38</mn></mrow></math></span>，以及期望不同作者比例（Poisson-Binomial 纯度比）：<div class="kb-math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">PB_ratio</mtext><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0.78</mn></mrow></math></div></li><li>凡单列质量堆积 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>&gt;</mo><mn>1.38</mn></mrow></math></span> 或 <span class="kb-math-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext mathvariant="normal">PB_ratio</mtext><mo>&lt;</mo><mn>0.78</mn></mrow></math></span> 的疑似重复作者簇，<strong>100% 跳过互斥 DP（<code>dp_groups = 0</code>）</strong>，仅保留温和全局 100-iter Sinkhorn 列先验平衡。</li></ul></li><li><strong>9-Regime 强制零退化门禁</strong>：除 <code>A_18..D_1</code> 外，任何跨行后处理必须同时通过 <code>E_noisy_merged</code>、<code>F_agglo_thr058</code>、<code>G_repeated_author_3</code>、<code>H_repeated_author_6</code>、<code>I_repeated_author_12</code> 及零重叠 <code>Unseen Bank (1,280 rows)</code> 的双侧 Bootstrap 零退化检验（实测 R4 在 <code>G/H/I</code> 上 <code>dp_groups = 0</code> 且净增 <code>+240.9 ~ +244.6 bps</code>）。</li></ul>
+    </article>
+  </main>
+  <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
+</body>
+</html>

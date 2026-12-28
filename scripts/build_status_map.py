@@ -14,6 +14,7 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "competitions.json"
 TOOLS_MANIFEST_PATH = ROOT / "data" / "tools_manifest.json"
+DAILY_SUMMARIES_PATH = ROOT / "data" / "daily_summaries.json"
 README_PATH = ROOT / "README.md"
 DOCS_DIR = ROOT / "docs"
 HTML_PATH = DOCS_DIR / "index.html"
@@ -126,6 +127,7 @@ I18N: dict[str, dict[str, Any]] = {
         "headerSub": "28 项全量组合追踪 · 12 场现役 AI 竞赛三区看板 · how 多轴技术路线树 · 交互式 Trade-off · u20x 看板 & 三平台免 VPN 工具",
         "hdrKbIndex": "📚 知识库总览",
         "hdrKbMaze": "🧭 Fastest-Maze 方法论",
+        "hdrDaily": "📅 每日进展",
         "hdrU20x": "🖥️ u20x 控制面",
         "hdrTools": "🧰 三平台工具下载",
         "lastSync": "最近同步",
@@ -223,6 +225,7 @@ I18N: dict[str, dict[str, Any]] = {
             "jumpLabel": "⚡ 快速直达现役竞赛看板",
             "jumpPlaceholder": "选择 12 场现役竞赛直接跳转...",
             "toRoadmaps": "🗺️ 看板",
+            "toDaily": "📅 日报",
             "toU20x": "🖥️ u20x",
             "toTools": "🧰 工具",
             "backTopAria": "返回顶部",
@@ -290,6 +293,16 @@ I18N: dict[str, dict[str, Any]] = {
             "parallelTitle": "全变量归一化平行坐标剖面",
             "resetWeights": "重置默认权重",
             "tableScrollHint": "← 左右滑动查看完整指标列 →",
+        },
+        "daily": {
+            "title": "每日 AI 比赛进展总结（按日期归档）",
+            "subtitle": "每日晚 21:00 自动同步当日本地实测、双引擎 DR 与线上提交进展；点击日期标签切换历史日报",
+            "countBadge": "已归档 {n} 天",
+            "empty": "暂无已归档的每日比赛进展记录。",
+            "tier1Lbl": "Tier 1 · 主力冲榜赛",
+            "tier2Lbl": "Tier 2 · 实质推进赛",
+            "jumpBtn": "查看看板 ↓",
+            "busKbTitle": "知识库沉淀与跨赛总线队列",
         },
         "u20x": {
             "title": "u20x 控制面实时看板（同域嵌入 / 独立模式）",
@@ -396,6 +409,7 @@ I18N: dict[str, dict[str, Any]] = {
         "headerSub": "28-item portfolio tracker · 3-zone boards · how-only multi-axis route trees · interactive trade-off · u20x live control plane & 3-platform downloads",
         "hdrKbIndex": "📚 KB Library",
         "hdrKbMaze": "🧭 Fastest-Maze Guide",
+        "hdrDaily": "📅 Daily Log",
         "hdrU20x": "🖥️ u20x Control Plane",
         "hdrTools": "🧰 3-Platform Downloads",
         "lastSync": "Last Sync",
@@ -493,6 +507,7 @@ I18N: dict[str, dict[str, Any]] = {
             "jumpLabel": "⚡ Jump to Active Competition",
             "jumpPlaceholder": "Jump directly to any of 12 boards...",
             "toRoadmaps": "🗺️ Boards",
+            "toDaily": "📅 Daily",
             "toU20x": "🖥️ u20x",
             "toTools": "🧰 Tools",
             "backTopAria": "Back to top",
@@ -560,6 +575,16 @@ I18N: dict[str, dict[str, Any]] = {
             "parallelTitle": "All-Variable Normalized Parallel Profile",
             "resetWeights": "Reset Weights",
             "tableScrollHint": "← Swipe horizontally for all columns →",
+        },
+        "daily": {
+            "title": "Daily AI Competition Progress Summaries (By Date)",
+            "subtitle": "Updated nightly at 21:00 with verified local benchmarks, dual-engine DR audits, and live submissions; click any date pill to browse history",
+            "countBadge": "{n} days logged",
+            "empty": "No daily progress summaries archived yet.",
+            "tier1Lbl": "Tier 1 · Flagship Active",
+            "tier2Lbl": "Tier 2 · Active Advances",
+            "jumpBtn": "View Board ↓",
+            "busKbTitle": "Knowledge Base & Cross-Competition Bus Queue",
         },
         "u20x": {
             "title": "u20x Control Plane Live Dashboard (Same-Origin Embed / Standalone)",
@@ -665,6 +690,20 @@ I18N: dict[str, dict[str, Any]] = {
 
 def load_data() -> dict[str, Any]:
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
+
+
+def load_daily_summaries() -> dict[str, Any]:
+    """Load data/daily_summaries.json sorted newest-date first."""
+    if not DAILY_SUMMARIES_PATH.is_file():
+        return {"schema": "m6-daily-summaries/v1", "updated_at": "", "entries": []}
+    raw = json.loads(DAILY_SUMMARIES_PATH.read_text(encoding="utf-8"))
+    entries = list(raw.get("entries") or [])
+    entries.sort(key=lambda e: str(e.get("date") or ""), reverse=True)
+    return {
+        "schema": str(raw.get("schema") or "m6-daily-summaries/v1"),
+        "updated_at": str(raw.get("updated_at") or ""),
+        "entries": entries,
+    }
 
 
 def load_tools_manifest() -> dict[str, Any]:
@@ -3279,6 +3318,101 @@ def _render_tradeoff_panel(item: dict[str, Any], lang: str) -> str:
     </div>"""
 
 
+def _render_daily_entry_body(entry: dict[str, Any], lang: str = "zh") -> str:
+    dt = I18N[lang]["daily"]
+    headline = _loc(entry.get("headline"), lang, "")
+    overview = _loc(entry.get("overview"), lang, "")
+    metrics = entry.get("metrics") or []
+    metrics_html = "".join(
+        f"""<div class="daily-metric-chip">
+          <span class="daily-metric-lbl">{html.escape(_loc(m.get("label"), lang, ""))}</span>
+          <strong class="daily-metric-val">{html.escape(str(m.get("value") or ""))}</strong>
+        </div>"""
+        for m in metrics
+    )
+    comps = entry.get("competitions") or []
+    comp_cards: list[str] = []
+    for c in comps:
+        cid = str(c.get("id") or "")
+        tier = str(c.get("tier") or "tier1")
+        tier_lbl = dt["tier1Lbl"] if tier == "tier1" else dt["tier2Lbl"]
+        tier_cls = "daily-tier-1" if tier == "tier1" else "daily-tier-2"
+        cname = _loc(c.get("name"), lang, cid)
+        score_line = _loc(c.get("score_line"), lang, "")
+        status_tag = _loc(c.get("status_tag"), lang, "")
+        hl_obj = c.get("highlights") or {}
+        hl_list = hl_obj.get(lang) or hl_obj.get("zh") or hl_obj.get("en") or []
+        hl_items = "".join(f"<li>{html.escape(str(x))}</li>" for x in hl_list)
+        jump_html = (
+            f'<a class="daily-jump-link" href="#roadmap-{html.escape(cid)}">{html.escape(dt["jumpBtn"])}</a>'
+            if cid
+            else ""
+        )
+        comp_cards.append(
+            f"""<article class="daily-comp-card" data-comp-id="{html.escape(cid)}" data-tier="{html.escape(tier)}">
+              <div class="daily-comp-head">
+                <div>
+                  <span class="daily-tier-pill {tier_cls}">{html.escape(tier_lbl)}</span>
+                  <h4>{html.escape(cname)}</h4>
+                </div>
+                <div class="daily-comp-actions">
+                  <span class="badge b-sub">{html.escape(status_tag)}</span>
+                  {jump_html}
+                </div>
+              </div>
+              <div class="daily-score-line">{html.escape(score_line)}</div>
+              <ul class="daily-hl-list">{hl_items}</ul>
+            </article>"""
+        )
+    bus_obj = entry.get("bus_and_kb") or {}
+    bus_list = bus_obj.get(lang) or bus_obj.get("zh") or bus_obj.get("en") or []
+    bus_html = ""
+    if bus_list:
+        bus_items = "".join(f"<li>{html.escape(str(x))}</li>" for x in bus_list)
+        bus_html = f"""<div class="daily-bus-box">
+          <h4>{html.escape(dt["busKbTitle"])}</h4>
+          <ul>{bus_items}</ul>
+        </div>"""
+    return f"""<div class="daily-entry-card" data-date="{html.escape(str(entry.get("date") or ""))}">
+      <div class="daily-entry-top">
+        <span class="daily-date-badge">{html.escape(str(entry.get("date") or ""))}</span>
+        <h3 class="daily-headline">{html.escape(headline)}</h3>
+      </div>
+      <p class="daily-overview">{html.escape(overview)}</p>
+      <div class="daily-metrics-row">{metrics_html}</div>
+      <div class="daily-comps-grid">{"".join(comp_cards)}</div>
+      {bus_html}
+    </div>"""
+
+
+def _render_daily_summaries_section(daily_summaries: dict[str, Any], lang: str = "zh") -> str:
+    dt = I18N[lang]["daily"]
+    entries = daily_summaries.get("entries") or []
+    count_badge = dt["countBadge"].format(n=len(entries))
+    if not entries:
+        tabs_html = ""
+        body_html = f'<div class="u20x-standalone-card"><p>{html.escape(dt["empty"])}</p></div>'
+    else:
+        tabs_html = "".join(
+            f'<button type="button" class="daily-date-tab{" active" if idx == 0 else ""}" '
+            f'data-daily-date="{html.escape(str(e.get("date") or ""))}" '
+            f'aria-pressed="{"true" if idx == 0 else "false"}">{html.escape(str(e.get("date") or ""))}</button>'
+            for idx, e in enumerate(entries)
+        )
+        body_html = _render_daily_entry_body(entries[0], lang=lang)
+    return f"""<section id="daily-summaries" class="portal-section">
+      <div class="portal-sec-head">
+        <div>
+          <h2 id="daily-sec-title">{html.escape(dt["title"])}</h2>
+          <div class="sub" id="daily-sec-sub">{html.escape(dt["subtitle"])}</div>
+        </div>
+        <span class="badge b-sub" id="daily-count-badge">{html.escape(count_badge)}</span>
+      </div>
+      <div class="daily-date-tabs" id="daily-date-tabs" role="tablist" aria-label="Daily summary dates">{tabs_html}</div>
+      <div id="daily-summary-body">{body_html}</div>
+    </section>"""
+
+
 def _render_u20x_section(lang: str = "zh") -> str:
     ut = I18N[lang]["u20x"]
     return f"""<section id="u20x-control-plane" class="portal-section">
@@ -3557,12 +3691,16 @@ def _safe_script_json(obj: Any) -> str:
 def build_html(
     data: dict[str, Any],
     tools_manifest: dict[str, Any] | None = None,
+    daily_summaries: dict[str, Any] | None = None,
 ) -> str:
     if tools_manifest is None:
         tools_manifest = load_tools_manifest()
+    if daily_summaries is None:
+        daily_summaries = load_daily_summaries()
     items = data["items"]
     items_json = _safe_script_json(items)
     tools_manifest_json = _safe_script_json(tools_manifest)
+    daily_summaries_json = _safe_script_json(daily_summaries)
     status_labels_json = _safe_script_json(STATUS_LABELS)
     node_status_labels_json = _safe_script_json(NODE_STATUS_LABELS)
     feas_labels_json = _safe_script_json(FEASIBILITY_LABELS)
@@ -3580,6 +3718,7 @@ def build_html(
         for it in active_items
     )
     roadmaps_html = "\n".join(_render_roadmap_panel(it, lang="zh") for it in active_items)
+    daily_html = _render_daily_summaries_section(daily_summaries, "zh")
     u20x_html = _render_u20x_section("zh")
     tools_html = _render_tools_section(tools_manifest, "zh")
     count_init = zh_rm["countTpl"].format(v=len(active_items), t=len(active_items))
@@ -3775,6 +3914,38 @@ def build_html(
     .tool-dl-btn {{ font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; background:rgba(52,211,153,.14); color:#6ee7b7; border:1px solid rgba(52,211,153,.4); text-decoration:none; overflow-wrap:anywhere; max-width:100%; }}
     .tool-dl-btn:hover {{ background:rgba(52,211,153,.24); }}
     .tool-up-link {{ font-size:11.5px; color:var(--accent); text-decoration:none; }}
+
+    /* Daily Progress Summaries (By Date) */
+    .daily-date-tabs {{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }}
+    .daily-date-tab {{ padding:6px 12px; border-radius:999px; border:1px solid #334155; background:#0f172a; color:var(--muted); font-size:12.5px; font-weight:600; cursor:pointer; transition:all .15s ease; }}
+    .daily-date-tab:hover {{ border-color:var(--accent); color:var(--text); }}
+    .daily-date-tab.active {{ background:rgba(56,189,248,.16); border-color:var(--accent); color:#e0f2fe; }}
+    .daily-entry-card {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; }}
+    .daily-entry-top {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
+    .daily-date-badge {{ font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(56,189,248,.18); color:#bae6fd; border:1px solid rgba(56,189,248,.45); font-variant-numeric:tabular-nums; }}
+    .daily-headline {{ margin:0; font-size:16px; color:var(--text); line-height:1.35; overflow-wrap:anywhere; }}
+    .daily-overview {{ margin:0; font-size:13px; color:#cbd5e1; line-height:1.55; overflow-wrap:anywhere; }}
+    .daily-metrics-row {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:10px; }}
+    .daily-metric-chip {{ background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:3px; min-width:0; }}
+    .daily-metric-lbl {{ font-size:11px; color:var(--muted); }}
+    .daily-metric-val {{ font-size:13.5px; color:var(--text); overflow-wrap:anywhere; }}
+    .daily-comps-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:12px; min-width:0; }}
+    .daily-comp-card {{ background:#0b1220; border:1px solid #1e293b; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:7px; min-width:0; max-width:100%; }}
+    .daily-comp-head {{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }}
+    .daily-comp-head h4 {{ margin:4px 0 0; font-size:14.5px; color:var(--text); overflow-wrap:anywhere; }}
+    .daily-comp-actions {{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }}
+    .daily-tier-pill {{ display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; }}
+    .daily-tier-1 {{ background:rgba(52,211,153,.14); color:#6ee7b7; border:1px solid rgba(52,211,153,.4); }}
+    .daily-tier-2 {{ background:rgba(167,139,250,.14); color:#ddd6fe; border:1px solid rgba(167,139,250,.38); }}
+    .daily-jump-link {{ font-size:11.5px; color:var(--accent); text-decoration:none; font-weight:600; }}
+    .daily-jump-link:hover {{ text-decoration:underline; }}
+    .daily-score-line {{ font-size:12px; font-weight:600; color:#fde68a; background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.22); border-radius:7px; padding:5px 8px; overflow-wrap:anywhere; }}
+    .daily-hl-list {{ margin:0; padding-left:18px; font-size:12.5px; color:#cbd5e1; display:flex; flex-direction:column; gap:4px; }}
+    .daily-hl-list li {{ overflow-wrap:anywhere; line-height:1.48; }}
+    .daily-bus-box {{ background:#0c1424; border:1px solid #1e293b; border-left:3px solid var(--accent); border-radius:10px; padding:11px 14px; }}
+    .daily-bus-box h4 {{ margin:0 0 6px; font-size:13px; color:var(--accent); }}
+    .daily-bus-box ul {{ margin:0; padding-left:18px; font-size:12.5px; color:#cbd5e1; display:flex; flex-direction:column; gap:3px; }}
+    .daily-bus-box li {{ overflow-wrap:anywhere; }}
 
     .fsm-inspector {{ border-top:1px solid #1e293b; background:#0c1424; padding:12px 14px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%; }}
     .fsm-insp-head {{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; }}
@@ -4030,6 +4201,7 @@ def build_html(
       <nav class="hdr-nav-strip" aria-label="Primary quick links">
         <a class="hdr-nav-link" id="hdr-kb-index" href="./kb/index.html">{html.escape(zh["hdrKbIndex"])}</a>
         <a class="hdr-nav-link" id="hdr-kb-maze" href="./kb/{MAZE_TECH_SLUG}.html">{html.escape(zh["hdrKbMaze"])}</a>
+        <a class="hdr-nav-link" id="hdr-daily" href="#daily-summaries">{html.escape(zh["hdrDaily"])}</a>
         <a class="hdr-nav-link" id="hdr-u20x" href="#u20x-control-plane">{html.escape(zh["hdrU20x"])}</a>
         <a class="hdr-nav-link" id="hdr-tools" href="#tools-downloads">{html.escape(zh["hdrTools"])}</a>
       </nav>
@@ -4064,10 +4236,13 @@ def build_html(
         {quick_jump_opts}
       </select>
       <div class="mobile-quick-links">
+        <a id="mq-daily" href="#daily-summaries">{html.escape(zh_mn["toDaily"])}</a>
         <a id="mq-u20x" href="#u20x-control-plane">{html.escape(zh_mn["toU20x"])}</a>
         <a id="mq-tools" href="#tools-downloads">{html.escape(zh_mn["toTools"])}</a>
       </div>
     </div>
+
+    {daily_html}
 
     <section id="roadmaps" class="roadmaps-section">
       <div class="rm-sec-head">
@@ -4112,6 +4287,7 @@ def build_html(
   <script>
     const ITEMS = {items_json};
     const TOOLS_MANIFEST = {tools_manifest_json};
+    const DAILY_SUMMARIES = {daily_summaries_json};
     const STATUS_LABELS = {status_labels_json};
     const NODE_STATUS_LABELS = {node_status_labels_json};
     const FEASIBILITY_LABELS = {feas_labels_json};
@@ -4123,6 +4299,7 @@ def build_html(
     let currentLang = "zh";
     let renderedRoadmapsLang = "zh";
     let activeFilter = "all";
+    let selectedDailyDate = ((DAILY_SUMMARIES && DAILY_SUMMARIES.entries && DAILY_SUMMARIES.entries[0]) || {{}}).date || "";
     const expandedNodes = new Set();
     const selectedRouteNode = new Map();
     const selectedFsmState = new Map();
@@ -4253,6 +4430,8 @@ def build_html(
       document.getElementById("hdr-sub").textContent = t.headerSub;
       document.getElementById("hdr-kb-index").textContent = t.hdrKbIndex;
       document.getElementById("hdr-kb-maze").textContent = t.hdrKbMaze;
+      const hdrDaily = document.getElementById("hdr-daily");
+      if (hdrDaily) hdrDaily.textContent = t.hdrDaily;
       document.getElementById("hdr-u20x").textContent = t.hdrU20x;
       document.getElementById("hdr-tools").textContent = t.hdrTools;
       document.getElementById("hdr-sync-lbl").textContent = t.lastSync;
@@ -4287,6 +4466,12 @@ def build_html(
       document.getElementById("roadmaps-empty").textContent = t.roadmaps.empty;
       document.getElementById("u20x-sec-title").textContent = t.u20x.title;
       document.getElementById("u20x-sec-sub").textContent = t.u20x.subtitle;
+      const dailyTitle = document.getElementById("daily-sec-title");
+      if (dailyTitle) dailyTitle.textContent = t.daily.title;
+      const dailySub = document.getElementById("daily-sec-sub");
+      if (dailySub) dailySub.textContent = t.daily.subtitle;
+      const mqDaily = document.getElementById("mq-daily");
+      if (mqDaily) mqDaily.textContent = t.mobileNav.toDaily;
       document.getElementById("tools-sec-title").textContent = t.tools.title;
       document.getElementById("tools-sec-sub").textContent = t.tools.subtitle;
       document.getElementById("tools-vpn-badge").textContent = t.tools.vpnFreeBadge;
@@ -4917,6 +5102,57 @@ def build_html(
         if (vmSwitch) vmSwitch.hidden = true;
         mount.innerHTML = `<div class="u20x-standalone-card" id="u20x-standalone-card"><strong id="u20x-standalone-title">${{esc(ut.standaloneTitle)}}</strong><p id="u20x-standalone-desc">${{esc(ut.standaloneDesc)}}</p></div>`;
       }}
+    }}
+
+    function renderDailySummaries() {{
+      const dt = I18N[currentLang].daily;
+      const entries = (DAILY_SUMMARIES && DAILY_SUMMARIES.entries) || [];
+      const badge = document.getElementById("daily-count-badge");
+      if (badge) badge.textContent = dt.countBadge.replace("{{n}}", String(entries.length));
+      const tabsEl = document.getElementById("daily-date-tabs");
+      const bodyEl = document.getElementById("daily-summary-body");
+      if (!tabsEl || !bodyEl) return;
+      if (!entries.length) {{
+        tabsEl.innerHTML = "";
+        bodyEl.innerHTML = `<div class="u20x-standalone-card"><p>${{esc(dt.empty)}}</p></div>`;
+        return;
+      }}
+      if (!selectedDailyDate || !entries.some(e => e.date === selectedDailyDate)) {{
+        selectedDailyDate = entries[0].date;
+      }}
+      tabsEl.innerHTML = entries.map(e => {{
+        const isAct = e.date === selectedDailyDate;
+        return `<button type="button" class="daily-date-tab${{isAct ? " active" : ""}}" data-daily-date="${{esc(e.date)}}" aria-pressed="${{isAct ? "true" : "false"}}">${{esc(e.date)}}</button>`;
+      }}).join("");
+      const entry = entries.find(e => e.date === selectedDailyDate) || entries[0];
+      const metricsHtml = (entry.metrics || []).map(m =>
+        `<div class="daily-metric-chip"><span class="daily-metric-lbl">${{esc(loc(m.label, currentLang, ""))}}</span><strong class="daily-metric-val">${{esc(String(m.value || ""))}}</strong></div>`
+      ).join("");
+      const compsHtml = (entry.competitions || []).map(c => {{
+        const cid = String(c.id || "");
+        const tier = String(c.tier || "tier1");
+        const tierLbl = tier === "tier1" ? dt.tier1Lbl : dt.tier2Lbl;
+        const tierCls = tier === "tier1" ? "daily-tier-1" : "daily-tier-2";
+        const hlObj = c.highlights || {{}};
+        const hlList = hlObj[currentLang] || hlObj.zh || hlObj.en || [];
+        const hlHtml = hlList.map(x => `<li>${{esc(String(x))}}</li>`).join("");
+        const jumpHtml = cid ? `<a class="daily-jump-link" href="#roadmap-${{esc(cid)}}">${{esc(dt.jumpBtn)}}</a>` : "";
+        return `<article class="daily-comp-card" data-comp-id="${{esc(cid)}}" data-tier="${{esc(tier)}}">` +
+          `<div class="daily-comp-head"><div><span class="daily-tier-pill ${{tierCls}}">${{esc(tierLbl)}}</span><h4>${{esc(loc(c.name, currentLang, cid))}}</h4></div>` +
+          `<div class="daily-comp-actions"><span class="badge b-sub">${{esc(loc(c.status_tag, currentLang, ""))}}</span>${{jumpHtml}}</div></div>` +
+          `<div class="daily-score-line">${{esc(loc(c.score_line, currentLang, ""))}}</div>` +
+          `<ul class="daily-hl-list">${{hlHtml}}</ul></article>`;
+      }}).join("");
+      const busObj = entry.bus_and_kb || {{}};
+      const busList = busObj[currentLang] || busObj.zh || busObj.en || [];
+      const busHtml = busList.length
+        ? `<div class="daily-bus-box"><h4>${{esc(dt.busKbTitle)}}</h4><ul>${{busList.map(x => `<li>${{esc(String(x))}}</li>`).join("")}}</ul></div>`
+        : "";
+      bodyEl.innerHTML = `<div class="daily-entry-card" data-date="${{esc(entry.date)}}">` +
+        `<div class="daily-entry-top"><span class="daily-date-badge">${{esc(entry.date)}}</span><h3 class="daily-headline">${{esc(loc(entry.headline, currentLang, ""))}}</h3></div>` +
+        `<p class="daily-overview">${{esc(loc(entry.overview, currentLang, ""))}}</p>` +
+        `<div class="daily-metrics-row">${{metricsHtml}}</div>` +
+        `<div class="daily-comps-grid">${{compsHtml}}</div>${{busHtml}}</div>`;
     }}
 
     function renderToolsSection() {{
@@ -5702,6 +5938,7 @@ def build_html(
       renderKpis();
       renderGrid();
       renderRoadmaps(forceRebuild);
+      renderDailySummaries();
       mountU20xSection();
       renderToolsSection();
       if (lightboxContext) {{
@@ -5859,6 +6096,12 @@ def build_html(
         return;
       }}
 
+      const dailyTab = ev.target.closest(".daily-date-tab");
+      if (dailyTab && dailyTab.dataset.dailyDate) {{
+        selectedDailyDate = dailyTab.dataset.dailyDate;
+        renderDailySummaries();
+        return;
+      }}
       const closeRtBtn = ev.target.closest("[data-close-rt-insp]");
       if (closeRtBtn) {{
         selectRouteTreeNode(closeRtBtn.dataset.closeRtInsp, "", false);
@@ -6042,6 +6285,12 @@ def build_html(
         applyTransform(vp, ro, z, px, py);
         return;
       }}
+      const dailyTab = ev.target.closest(".daily-date-tab");
+      if (dailyTab && dailyTab.dataset.dailyDate) {{
+        selectedDailyDate = dailyTab.dataset.dailyDate;
+        renderDailySummaries();
+        return;
+      }}
       const closeRtBtn = ev.target.closest("[data-close-rt-insp]");
       if (closeRtBtn) {{
         selectRouteTreeNode(closeRtBtn.dataset.closeRtInsp, "", false);
@@ -6085,12 +6334,13 @@ def build_html(
 def main() -> int:
     data = load_data()
     tools_manifest = load_tools_manifest()
+    daily_summaries = load_daily_summaries()
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     KB_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     readme_content = build_readme(data)
-    html_content = build_html(data, tools_manifest=tools_manifest)
+    html_content = build_html(data, tools_manifest=tools_manifest, daily_summaries=daily_summaries)
     kb_pages = build_kb_pages(data)
 
     README_PATH.write_text(readme_content, encoding="utf-8")

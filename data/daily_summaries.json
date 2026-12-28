@@ -1,0 +1,159 @@
+{
+  "schema": "m6-daily-summaries/v1",
+  "updated_at": "2026-12-28 22:01+08:00",
+  "entries": [
+    {
+      "date": "2026-12-28",
+      "headline": {
+        "zh": "5 场赛事实质推进 · Name That LLM R4 提交 #60610827 · FrontierOR R34-A/B 排队 · ModelScope R2 & HOST R1 闭环落地",
+        "en": "5 Competitions Advanced · Name That LLM R4 #60610827 Submitted · FrontierOR R34-A/B Queued · ModelScope R2 & HOST R1 Shipped"
+      },
+      "overview": {
+        "zh": "Tier 1 三大主力冲榜赛全线 ACTIVE / ALLOW；今日完成 FrontierOR R34/R2、QuantumAI R47、Name That LLM R4、ModelScope 2027 R1–R3、IEEE HOST 2027 R1 多份双引擎 DR 与零历史交叉验证，DR 报告总库同步至 202 篇，新增 1 篇反模式并加固总线元拒答拦截。",
+        "en": "All 3 Tier-1 flagship competitions remain ACTIVE/ALLOW. Completed dual-engine DR and zero-history cross-verification across FrontierOR R34/R2, QuantumAI R47, Name That LLM R4, ModelScope 2027 R1-R3, and IEEE HOST 2027 R1 (202 DR reports indexed), archived 1 new anti-pattern, and hardened bus refusal filtering."
+      },
+      "metrics": [
+        {
+          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "value": "5"
+        },
+        {
+          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "value": "202"
+        },
+        {
+          "label": { "zh": "今日线上提交", "en": "Live Submissions" },
+          "value": "3 (FOR R34-A/B · NTL #60610827)"
+        },
+        {
+          "label": { "zh": "总线夜间队列", "en": "Overnight Bus Queue" },
+          "value": "2 running / 1 queued"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "frontieror-challenge",
+          "tier": "tier1",
+          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "score_line": {
+            "zh": "1.03454370 (R33) vs #1 1.041681 · streak=0",
+            "en": "1.03454370 (R33) vs #1 1.041681 · streak=0"
+          },
+          "status_tag": { "zh": "R34-A/B 排队评测", "en": "R34-A/B Queued" },
+          "highlights": {
+            "zh": [
+              "完成 R34 三件套（Gemini DR + AWS Quick + 独立交叉验证）归档 Drive，证实 8 公榜权重 0.00%、仅 17 私榜计分，定位 HiGHS 1.15.1 饿死 RINS 根因。",
+              "已提交 R34-A (474c29cd) 与 R34-B (9e836112) 排队评测，同步推进 R34-C 三族零退化冲榜（下一复盘锚点 R37）。",
+              "完成 R2 交叉验证与 agent/stress_core 纯 C++17 重构：pytest 从 20/22 升至 24/24 PASS（Track 1 0 改动），张量生成 27.91×、Wentges 对偶平滑定价 22.45× 提速。"
+            ],
+            "en": [
+              "Archived R34 dual-engine DR + cross-verification to Drive; verified 8 public instances carry 0.00% weight (17 private scored) and isolated HiGHS 1.15.1 RINS starvation.",
+              "Queued R34-A (474c29cd) and R34-B (9e836112) online while advancing R34-C zero-regression tail wrapper (next retro anchor: R37).",
+              "Shipped pure C++17 agent/stress_core refactor: pytest upgraded from 20/22 to 24/24 PASS (Track 1 untouched), delivering 27.91x stress-tensor and 22.45x Wentges dual-smoothing speedups."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-quantum-circuit",
+          "tier": "tier1",
+          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "score_line": {
+            "zh": "本地 build_v6 33.81753× vs #1 37.99796× · streak=1",
+            "en": "Local build_v6 33.81753x vs #1 37.99796x · streak=1"
+          },
+          "status_tag": { "zh": "R47 三件套闭环", "en": "R47 DR Closed" },
+          "highlights": {
+            "zh": [
+              "完成 R47 三件套（Gemini DR + AWS Quick + 独立交叉验证）并归档 Drive。",
+              "定位 R46 +97,946 CCX 退化源于 901 > 900 的 1-qubit 原地乘法窄化悬崖（Verifier 无 900Q 硬上限，r47_kmb_probe @ 902Q 全权重 w=0..35 零误差立省 -99,320 CCX 至 372,825.8）及 r44_dwx_opt.hpp 三处人为截断。",
+              "正合入 R47 DWX 不动点剥离 + unextract 24 位虚拟逆与基域 Block-Feistel HGCD 冲刺 < 304.9721B（下一复盘锚点 R49）。"
+            ],
+            "en": [
+              "Completed and archived R47 dual-engine DR + zero-history cross-verification to Drive.",
+              "Identified R46 +97,946 CCX regression from the 901 > 900 1-qubit in-place narrowing cliff (Verifier has no 900Q cap; r47_kmb_probe @ 902Q saves -99,320 CCX at zero error across w=0..35) plus three artificial cutoffs in r44_dwx_opt.hpp.",
+              "Integrating R47 DWX fixed-point peeling, 24-bit virtual inverse unextract, and base-field Block-Feistel HGCD toward < 304.9721B (next retro anchor: R49)."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-name-that-llm",
+          "tier": "tier1",
+          "name": { "zh": "Kaggle Name That LLM ($50k)", "en": "Kaggle Name That LLM ($50k)" },
+          "score_line": {
+            "zh": "线上 0.766 (#60552812) / R4 OOF 0.8087 vs #1 0.866 · streak=0",
+            "en": "Live 0.766 (#60552812) / R4 OOF 0.8087 vs #1 0.866 · streak=0"
+          },
+          "status_tag": { "zh": "R4 #60610827 评测中", "en": "R4 #60610827 Pending" },
+          "highlights": {
+            "zh": [
+              "完成 R4 三件套与 9-Regime 零退化架构升级：C++17 ntl_forensics.cpp 落地 Poisson-Binomial 纯度门禁 DP，根治 R3 重复作者簇崩盘（从 -1,704.5 bps 翻转为 +240.9 ~ +244.6 bps）。",
+              "融合 Modal A100 5 折无泄漏 Qwen3-14B Pair Reader（+344.5 bps），规范 4 布局 5 折峰值升至 MEAN_4L = 0.808658（+35.75 bps vs R2）。",
+              "修复离线 transformers use_kernels=False 崩溃，Dual-T4 FAST_COMMIT v6 6/6 全绿后正式提交 #60610827（余 3/5 日配额），同步封存 Local Buffer v2（clm14_mate_zcal）。"
+            ],
+            "en": [
+              "Shipped R4 9-Regime zero-regression upgrade: C++17 ntl_forensics.cpp Poisson-Binomial purity-gated DP eliminated the R3 repeated-author collapse (-1,704.5 bps -> +240.9..+244.6 bps).",
+              "Fused leak-free 5-fold Modal A100 Qwen3-14B Pair Reader (+344.5 bps), lifting canonical 4-layout 5-fold MEAN_4L to 0.808658 (+35.75 bps vs R2).",
+              "Fixed offline transformers use_kernels=False crash, passed Dual-T4 FAST_COMMIT v6 6/6 green, submitted live #60610827 (3/5 quota left), and archived Local Buffer v2 (clm14_mate_zcal)."
+            ]
+          }
+        },
+        {
+          "id": "modelscope-2027",
+          "tier": "tier2",
+          "name": { "zh": "魔搭 AI 公开赛 2027 (Track 4.3 RSI)", "en": "ModelScope 2027 (Track 4.3 RSI)" },
+          "score_line": {
+            "zh": "R2 de0640b · 44/44 pytest · 48 题 Py/C++ 1.00 零遗忘",
+            "en": "R2 de0640b · 44/44 pytest · 48 Py/C++ tasks 1.00 zero forgetting"
+          },
+          "status_tag": { "zh": "R2 落地 · R3 DR 已归档", "en": "R2 Shipped · R3 DR Archived" },
+          "highlights": {
+            "zh": [
+              "R2 闭环推送 origin/main (de0640b)：修补 sandbox.py sys.exit(0) 逃逸，落地进程隔离 WorkerPool JSON-RPC（1.661 ms，147.18× 提速，8/8 RHB-v2 100% 拦截）。",
+              "48 题实时 Py/C++17 Unity-DLL 矩阵达 0.25 -> 1.00（1.505s，forgetting=0.0）；FlowPlan 降步数 -41.82%、降 token -80.98%；S4 降重学轮次 -66.67%。",
+              "R3 双引擎 DR（TASK-20261228-P0-03-MS2027-RSI-DR）已完稿归档 Drive，待交叉验证落地。"
+            ],
+            "en": [
+              "Shipped R2 to origin/main (de0640b): closed sandbox.py sys.exit(0) bypass and deployed process-split JSON-RPC WorkerPool (1.661 ms, 147.18x faster, 8/8 RHB-v2 blocked).",
+              "48-task live Py/C++17 Unity-DLL matrix reached 0.25 -> 1.00 in 1.505s (0.0 forgetting); FlowPlan cut steps -41.82% and tokens -80.98%; S4 cut re-learning rounds -66.67%.",
+              "Archived R3 dual-engine DR (TASK-20261228-P0-03-MS2027-RSI-DR) to Drive, ready for cross-verification."
+            ]
+          }
+        },
+        {
+          "id": "ieee-host-2027",
+          "tier": "tier2",
+          "name": { "zh": "IEEE HOST 2027 — GhostGate", "en": "IEEE HOST 2027 — GhostGate" },
+          "score_line": {
+            "zh": "R1 C++17 libghostgate_core · 11/11 pytest · 12/12 召回 · 57.88 MB RSS",
+            "en": "R1 C++17 libghostgate_core · 11/11 pytest · 12/12 recall · 57.88 MB RSS"
+          },
+          "status_tag": { "zh": "R1 落地 · R2 DR 在跑", "en": "R1 Shipped · R2 DR Running" },
+          "highlights": {
+            "zh": [
+              "R1 零信任交叉验证拦截虚构 z3-solver 5.5.0 API 与 SCOAP 死循环/Miter 内存爆炸缺陷，落地零依赖 C++17 libghostgate_core（Dual-CSR SCOAP + COI 见证重放 + 1-step 归纳 Miter）。",
+              "实测 pytest 11/11 PASS (0.28s)，多类木马召回从 25.0% 升至 100.0% (12/12) 且 0 误隔离；200k 节点仅占 57.88 MB RSS（远低于 250 MB 红线），1-step Miter 5.86 ms。",
+              "已派发 R2 DR（TASK-20261228-P0-02-HOST2027-GHOSTGATE-DR）与 DeepThink 夜间在跑，冲刺 2027-01-08 放题。"
+            ],
+            "en": [
+              "R1 zero-trust audit caught hallucinated z3-solver 5.5.0 API, SCOAP loop divergence, and Miter RAM blowup; shipped zero-dependency C++17 libghostgate_core.",
+              "Verified 11/11 pytest PASS (0.28s), 100.0% (12/12) multi-class Trojan recall with 0 false quarantines, 57.88 MB RSS at 200k nodes, and 5.86 ms 1-step inductive Miter.",
+              "Dispatched R2 DR (TASK-20261228-P0-02-HOST2027-GHOSTGATE-DR) & DeepThink overnight ahead of the 2027-01-08 task drop."
+            ]
+          }
+        }
+      ],
+      "bus_and_kb": {
+        "zh": [
+          "知识库新增反模式 Impure-Cluster-Mutual-Exclusion-Collapse-Trap，DR-Reports-Index 同步至 202 篇。",
+          "compete-forge-bus 加固 CLARIFICATION_REFUSAL_RE，拦截 AWS Quick 元拒答混入有效报告。",
+          "夜间总线在跑：TASK-20261228-P0-02-HOST2027-GHOSTGATE-DR、TASK-20261228-P1-05-HOST2027-GHOSTGATE-DEEPTHINK；排队：TASK-20261228-P0-03-FOR-DR。"
+        ],
+        "en": [
+          "Archived anti-pattern Impure-Cluster-Mutual-Exclusion-Collapse-Trap and synced DR-Reports-Index to 202 reports.",
+          "Hardened CLARIFICATION_REFUSAL_RE in compete-forge-bus to reject AWS Quick epistemic meta-refusals.",
+          "Overnight bus — in_progress: TASK-20261228-P0-02-HOST2027-GHOSTGATE-DR & P1-05-HOST2027-GHOSTGATE-DEEPTHINK; queue: TASK-20261228-P0-03-FOR-DR."
+        ]
+      }
+    }
+  ]
+}

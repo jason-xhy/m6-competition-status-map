@@ -19,6 +19,7 @@ from scripts.build_status_map import (
     build_html,
     build_kb_pages,
     build_readme,
+    load_daily_summaries,
     load_data,
     load_tools_manifest,
 )
@@ -180,9 +181,34 @@ def test_status_map_integrity_kb_pages_and_no_pii():
         assert IP_FILENAME_RE.findall(content) == [], f"Forbidden hardware IP filename leaked in {label}"
         assert "手工联动修改" not in content, f"Legacy generic cliché '手工联动修改' leaked in {label}"
 
-    for expected in ("#162 / 1,109", "1.034134", "1.83875", "33.81753", "#9,011 / 11,557"):
+    for expected in ("#162 / 1,109", "1.0345437", "1.83875", "33.81753", "0.766"):
         assert expected in readme
         assert expected in html
+
+
+def test_daily_summaries_schema_rendering_and_hygiene():
+    raw_daily = (ROOT / "data" / "daily_summaries.json").read_text(encoding="utf-8")
+    for forbidden in FORBIDDEN_SUBSTRINGS:
+        assert forbidden not in raw_daily, f"Forbidden {forbidden!r} leaked in data/daily_summaries.json"
+    assert IP_FILENAME_RE.findall(raw_daily) == []
+
+    daily = load_daily_summaries()
+    entries = daily.get("entries") or []
+    assert len(entries) >= 1
+    dates = [str(e.get("date") or "") for e in entries]
+    assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) for d in dates)
+    assert dates == sorted(dates, reverse=True)
+    assert "2026-12-28" in dates
+    for entry in entries:
+        _assert_localized_text(entry.get("headline"), f"daily[{entry['date']}].headline")
+        _assert_localized_text(entry.get("overview"), f"daily[{entry['date']}].overview")
+        assert isinstance(entry.get("competitions"), list) and len(entry["competitions"]) >= 1
+
+    html_doc = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert 'id="daily-summaries"' in html_doc
+    assert 'id="hdr-daily"' in html_doc
+    assert 'data-daily-date="2026-12-28"' in html_doc
+    assert "const DAILY_SUMMARIES =" in html_doc
 
 
 def test_all_28_items_have_bilingual_i18n():

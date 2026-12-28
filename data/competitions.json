@@ -239,14 +239,14 @@
       "category": "competition",
       "platform": "ModelScope",
       "status": "REGISTERED_IN_REVIEW",
-      "progress_pct": 80,
+      "progress_pct": 88,
       "prize_or_grant": "Cash + Compute + Token Grant",
       "deadline_bj": "2027-01-10 18:00 (Reg) / 2027-03 (Final)",
       "project": "Long-Horizon RSI Bench + AI Engineering Factory L4/L5",
       "repo_url": "https://github.com/jason-xhy/long-horizon-rsi-bench",
       "submission_url": "https://modelscope.cn/active/AIHT2027",
       "demo_url": "",
-      "notes": "Registration submitted & awaiting review; public repo long-horizon-rsi-bench published on GitHub (5/5 tests passing: 12-task RSI CLI + live subprocess code execution benchmark, forgetting_rate=0.0). [Factory v2.1: 155.1×–2,535.0× CPU]",
+      "notes": "Registration submitted & awaiting review; on 2026-12-28 shipped R2 closed-loop upgrade (commit de0640b on origin/main): 44/44 pytest PASS (36.10s), process-split JSON-RPC WorkerPool at 1.661 ms (147.18x faster, 8/8 RHB-v2 100% blocked), 48-task live Py/C++17 Unity-DLL matrix 0.25 -> 1.00 in 1.505s (forgetting_rate=0.0), FlowPlan -41.82% steps / -80.98% tokens, S4 -66.67% re-learning rounds; R3 dual-engine DR archived to Drive.",
       "factory_delivery_commit": "332685c",
       "is_active_ai_competition": true,
       "kb_slug": "modelscope-2027",
@@ -1455,7 +1455,7 @@
           "project": "长程递归自改进基准 (long-horizon-rsi-bench) + AI 工程工厂 L4/L5",
           "public_rank": "",
           "public_score": "",
-          "notes": "报名已提交待审核；公开仓库 long-horizon-rsi-bench 已发布至 GitHub（5/5 单元测试通过：12 任务 RSI CLI 与子进程代码执行基准，遗忘率 forgetting_rate=0.0）。[Factory v2.1: 155.1×–2,535.0× CPU]"
+          "notes": "报名已提交待审核；2026-12-28 完成 **R2 闭环升级并推送 `de0640b`**：`44/44 pytest` 全绿（`36.10s`），进程隔离 `WorkerPool` JSON-RPC 延迟降至 `1.661 ms`（`147.18×` 提速，`8/8` RHB-v2 `100%` 拦截），48 题实时 Py/C++17 Unity-DLL 矩阵达 `0.25 -> 1.00`（`1.505s`，`forgetting_rate=0.0`），`FlowPlan` 降步数 `-41.82%` / 降 token `-80.98%`，S4 降重学轮次 `-66.67%`；R3 双引擎 DR 已归档 Drive。"
         },
         "en": {
           "name": "ModelScope AI Challenge 2027 (Track 4.3 Long-Horizon RSI)",
@@ -1465,7 +1465,7 @@
           "project": "Long-Horizon RSI Bench + AI Engineering Factory L4/L5",
           "public_rank": "",
           "public_score": "",
-          "notes": "Registration submitted & awaiting review; public repo long-horizon-rsi-bench published on GitHub (5/5 tests passing: 12-task RSI CLI + live subprocess code execution benchmark, forgetting_rate=0.0). [Factory v2.1: 155.1×–2,535.0× CPU]"
+          "notes": "Registration submitted & awaiting review; on 2026-12-28 shipped R2 closed-loop upgrade (commit de0640b on origin/main): 44/44 pytest PASS (36.10s), process-split JSON-RPC WorkerPool at 1.661 ms (147.18x faster, 8/8 RHB-v2 100% blocked), 48-task live Py/C++17 Unity-DLL matrix 0.25 -> 1.00 in 1.505s (forgetting_rate=0.0), FlowPlan -41.82% steps / -80.98% tokens, S4 -66.67% re-learning rounds; R3 dual-engine DR archived to Drive."
         }
       }
     },
@@ -1475,14 +1475,14 @@
       "category": "competition",
       "platform": "PilotCrew / IEEE HOST",
       "status": "ENROLLED_WAITING_TASKS",
-      "progress_pct": 60,
+      "progress_pct": 75,
       "prize_or_grant": ">$5,000 (3 Tracks)",
       "deadline_bj": "2026-12-18 (Reg Locked) / 2027-03-09..27 (Contest)",
       "project": "Hardware-Software Security Verification",
       "repo_url": "",
       "submission_url": "https://pilotcrew.ai/competition/ieee-host-2027-hardware-hacking-challenge-ghostgate",
       "demo_url": "",
-      "notes": "PilotCrew enrollment verified (Registered); 5/5 local GhostGate CWE/SVA & RTL Trojan scanner tests passing ahead of Mar 9–27, 2027 competition window. [Factory v2.1 sandbox: 112.1×–440.4× CPU]",
+      "notes": "PilotCrew enrollment verified (Registered); on 2026-12-28 closed R1 dual-engine audit & shipped zero-dependency C++17 libghostgate_core: 11/11 pytest PASS (0.28s), 12/12 (100%) multi-class Trojan recall with 0 false quarantines, 57.88 MB peak RSS at 200k nodes, and 5.86 ms 1-step inductive Miter. R2 DR & DeepThink dispatched overnight ahead of the 2027-01-08 task drop.",
       "factory_delivery_scope": "sandbox_only",
       "is_active_ai_competition": true,
       "kb_slug": "ieee-host-2027",
@@ -2697,7 +2697,7 @@
           "project": "软硬件安全形式化验证套件",
           "public_rank": "",
           "public_score": "",
-          "notes": "PilotCrew 参赛注册已确认；本地 5/5 GhostGate CWE/SVA 与 RTL 硬件木马扫描测试全部通过，静待 2027 年 1 月 8 日放题与 3 月正赛。[Factory v2.1 沙盒: 112.1×–440.4× CPU]"
+          "notes": "PilotCrew 参赛注册已确认；2026-12-28 完成 **R1 零信任审计并落地零依赖 C++17 `libghostgate_core`**：`11/11 pytest` 全绿（`0.28s`），多类木马召回从 `25.0%` 升至 **`100.0%` (`12/12`)** 且 `0` 误隔离，200k 节点仅占 **`57.88 MB` RSS**（远低于 `250 MB` 红线），1-step 归纳 Miter 耗时 `5.86 ms`；已派发 R2 DR 与 DeepThink 夜间在跑，冲刺 2027-01-08 放题。"
         },
         "en": {
           "name": "IEEE HOST 2027 — GhostGate",
@@ -2707,7 +2707,7 @@
           "project": "Hardware-Software Security Verification",
           "public_rank": "",
           "public_score": "",
-          "notes": "PilotCrew enrollment verified (Registered); 5/5 local GhostGate CWE/SVA & RTL Trojan scanner tests passing ahead of Mar 9–27, 2027 competition window. [Factory v2.1 sandbox: 112.1×–440.4× CPU]"
+          "notes": "PilotCrew enrollment verified (Registered); on 2026-12-28 closed R1 dual-engine audit & shipped zero-dependency C++17 libghostgate_core: 11/11 pytest PASS (0.28s), 12/12 (100%) multi-class Trojan recall with 0 false quarantines, 57.88 MB peak RSS at 200k nodes, and 5.86 ms 1-step inductive Miter. R2 DR & DeepThink dispatched overnight ahead of the 2027-01-08 task drop."
         }
       }
     },
@@ -3962,11 +3962,11 @@
       "repo_url": "",
       "submission_url": "https://frontieror-challenge.com/dashboard/submissions",
       "demo_url": "",
-      "notes": "`R24` (`7ef07ccc-16af-429e-9a5d-ad83b9536684`, `python-3.14` + `numba==0.68.1` + `pyscipopt==6.3.0` + `pyvrp==0.14.1`) **Completed** on `2026-12-26` at **`1.034134` (8/8 passed, 25/25 instances)** — **`#162 / 1,109`** (`+0.001125` vs `v12-rc7` `1.0330`, `+0.0015` vs `v12-rc1` `1.0326`; live #1 `1.041681`, gap `0.007547`; `3/4` daily quota left). Per-problem online (`R24`): `nagy2015` `1.1103`, `wang2019_lmts` `1.0861`, `stocksim2026` `1.0473`, `cordeau2006` `1.0303`, `bodur2017` `1.0007`, `fischetti1998` `1.0000`, `hoffman1993` `1.0000`, `barnhart2000` `0.9984`. Official 2026-12-23 update: Testing scores don't count; Stage 1 opens `2027-01-04` (`4 wks × 10 problems`, `20–40%` unseen, `1 sub/day Mon–Fri`); Track 1 (Main) & Track 2 (Autonomous OR Harness, `sandbox_output=true`) physically decoupled. `R28 Phase 0` proved `R24 == z_MIP*` on `01_t6..06_t8`; `Round 30` dual-engine DR + cross-verification completed `2026-12-26` (`m6-solver-vm` `TERMINATED`).",
+      "notes": "Online best advanced to R33 (ce3526ae) = 1.03454370 (25/25 PASS, +1.36 bps vs R31, up from R24 1.034134 at #162 / 1,109; live #1 = 1.041681, gap 0.007137). On 2026-12-28, R34 dual-engine DR + cross-verification closed (confirming 8 public instances carry 0.00% weight & isolating HiGHS 1.15.1 RINS starvation); R34-A (474c29cd) and R34-B (9e836112) queued online while R34-C advances. Pure C++17 agent/stress_core refactor passed 24/24 pytest (Track 1 untouched, 27.91x tensor / 22.45x Wentges speedups).",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "#162 / 1,109 (Testing; LB #1: 1.041681)",
-      "public_score": "1.034134 (8/8 passed, R24)",
-      "rank_updated_at": "2026-12-26 12:33+08:00",
+      "public_score": "1.0345437 (R33) / R24 1.034134",
+      "rank_updated_at": "2026-12-28 22:00+08:00",
       "is_active_ai_competition": true,
       "kb_slug": "frontieror-challenge",
       "kb_path": "competitions/frontieror-challenge.md",
@@ -4098,7 +4098,7 @@
             "P_SINGLE_FAMILY_SOLO",
             "P_MULTI_FAMILY_PORTFOLIO_COUPLED"
           ],
-          "zero_gain_streak": 1,
+          "zero_gain_streak": 0,
           "slug": "frontieror",
           "ledger_backed": true,
           "direction": "higher",
@@ -5589,6 +5589,41 @@
                     "derivation_or_empirical_link": "https://drive.google.com/file/d/1i_3eApMImgDpPHAXqdW3XU8bb7TpJ1LK/view"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-frontieror-R34-CROSSVERIFY-001",
+                "timestamp": "2026-12-28T06:51:18Z",
+                "competition_slug": "frontieror",
+                "round_id": "R34",
+                "step": "Step 1 Closure: Dual-Engine R34 DR + Independent Zero-History Cross-Verification & R34-C Monotone Tail Spec",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "EXECUTE_R34C_MONOTONE_TAIL_NAGY_BARNHART_STOCKSIM_ON_M6_VM",
+                "outcome": "Completed FrontierOR R34 Dual-Engine DR (Gemini 20.0KB Drive 1dklsOjr5Ym1mPHhg8nBplUd3INsXqPHj + AWS Quick 49.3KB Drive 1hh7zXZhXcFQEUib1Bp3EQDjnvpVdBUdv) and Independent Zero-History Cross-Verification (42.7KB Drive 1kufLUWAQ5oie3a_SnLlfBPZTBk1o1Cyb); proved 8 public instances carry 0.00% weight across R31/R32/R33 (<1e-15 residual), uncovered HiGHS 1.15.1 RINS-starvation landmine when objective_bound is set with warm_vals=None, diagnosed R32 days<=9 Numba disable (-304.6 bps) and R34-P3 adv11 lead=3 horizon-freeze (-63.4 bps), and locked surgical R34-C zero-perturbation monotone wrappers on nagy2015, barnhart2000, and stocksim2026.",
+                "session_id": "d949296a-91f8-4e5d-9e5d-5fb4a4b06869",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "零历史交叉验证对 R31/R32/R33 官方 JSON 反算证实 8 个公榜权重严格为 0.00%，仅 17 个私榜计分（barnhart l1=12.50%, nagy/cordeau/bodur=6.25%, stocksim/wang=4.17%），并揪出 HiGHS 1.15.1 在 warm_vals=None 时设 objective_bound=best_cost-0.5 饿死 RINS 的根因（R33 nagy -220.7 bps 及 stocksim Stage-2A 0 解）以及 adv11 lead=3 跨层冻结根因；在保持 [0, 47.3s/47.4s/40.8s] 基线轨迹零扰动前提下，通过单调尾部包裹升级 nagy2015、barnhart2000 与 stocksim2026 冲击 Live #1。",
+                  "en": "Zero-history cross-verification reverse-calculated R31/R32/R33 official JSONs to <1e-15 proving 0.00% public weight (17 private instances = 100% score), uncovered HiGHS 1.15.1 RINS starvation under warmless objective_bound (explaining R33 nagy -220.7 bps and stocksim Stage-2A 0-solution waste), and pinpointed adv11 lead=3 cone freezing; locked zero-perturbation monotone tail upgrades for nagy2015, barnhart2000, and stocksim2026."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "anti-patterns/Py314-HiGHS-ORTools-SONAME-Collision.md",
+                  "anti-patterns/HiGHS-Parallel-SubMIP-Contention.md"
+                ],
+                "analysis_docs": [
+                  "dr:FrontierOR_DR_R34_Gemini_20261228.md",
+                  "dr:FrontierOR_DR_R34_AWSQuick_20261228.md",
+                  "dr:FrontierOR_DR_R34_CrossVerification_20261228.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "Exact arithmetic over official_r31_a7082dce.json, official_r32_0c70e82e.json, and official_r33_ce3526ae.json (1.03454370) proves 0.00% public weight and exposes warmless objective_bound RINS starvation plus adv11 lead=3 d=4..6 freeze.",
+                    "basis": "empirical_measurement",
+                    "citation": "dr:FrontierOR_DR_R34_CrossVerification_20261228.md | solutions/sol-frontieror.md",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1kufLUWAQ5oie3a_SnLlfBPZTBk1o1Cyb/view"
+                  }
+                ]
               }
             ]
           },
@@ -5972,8 +6007,8 @@
           "deadline_bj": "2026-12-28 12:59（测试期）/ 2027-01-04..02-01（第一阶段）",
           "project": "M6 可验证运筹求解引擎（主赛道）",
           "public_rank": "#162 / 1,109（测试期；榜一: 1.041681）",
-          "public_score": "1.034134（8/8 题全过，R24）",
-          "notes": "`R24` 于 2026-12-26 在官方沙盒 25/25 实例全过取得 `1.034134`，位列 `#162 / 1,109`（较 `v12-rc7` 提升 `+0.001125`，距实时榜一 `1.041681` 差 `0.007547`，当日剩余 3/4 次配额）。2026-12-23 官方规则更新：测试期分数不计入决赛，第一阶段 2027-01-04 开启（4 周×10 题，20–40% 未见新题，工作日每日 1 次）；赛道 1 与赛道 2 物理隔离。R28 Phase-0 已证 R24 在中规模 `01_t6..06_t8` 达到理论最优；R30 双引擎 DR 与交叉验证已收官，正以 OpenEvolve R31 冲击多题族耦合增益。"
+          "public_score": "1.0345437 (R33 线上最佳) / R24 1.034134",
+          "notes": "线上实盘最佳刷新至 `R33` (`ce3526ae`) = **`1.03454370`**（`25/25 PASS`，由 `R24` `1.034134` `#162 / 1,109` 持续攀升，距实时榜一 `1.041681` 差 `0.007137`）。2026-12-28 完成 **`R34` 三件套**（证伪 8 公榜权重严格 `0.00%`、揪出 HiGHS `1.15.1` 饿死 RINS 根因），已提交 **`R34-A` (`474c29cd`)** 与 **`R34-B` (`9e836112`)** 排队评测并推进 **`R34-C`**；同步完成 `agent/stress_core` 纯 C++17 重构（`24/24 pytest`，张量 `27.91×` / Wentges `22.45×` 提速，Track 1 `0` 改动）。"
         },
         "en": {
           "name": "FrontierOR Challenge (Agentic Operations Research)",
@@ -5982,8 +6017,8 @@
           "deadline_bj": "2026-12-28 12:59 (Reg/Test) / 2027-01-04..02-01 (Stage 1)",
           "project": "M6 Verified Engineering (Main Track)",
           "public_rank": "#162 / 1,109 (Testing; LB #1: 1.041681)",
-          "public_score": "1.034134 (8/8 passed, R24)",
-          "notes": "R24 completed on 2026-12-26 at 1.034134 (8/8 families, 25/25 instances), ranking #162 / 1,109 (+0.001125 vs v12-rc7; live #1 at 1.041681, gap 0.007547; 3/4 daily quota left). Per-problem online: nagy2015 1.1103, wang2019_lmts 1.0861, stocksim2026 1.0473, cordeau2006 1.0303, bodur2017 1.0007, fischetti1998 1.0000, hoffman1993 1.0000, barnhart2000 0.9984. Stage 1 opens 2027-01-04 (4 wks x 10 problems, 20-40% unseen, 1 sub/day Mon-Fri). R28 Phase 0 proved R24 hits z_MIP* on med stocksim; R30 dual-engine DR + cross-verification finished."
+          "public_score": "1.0345437 (R33 online best) / R24 1.034134",
+          "notes": "Online best advanced to R33 (ce3526ae) = 1.03454370 (25/25 PASS, up from R24 1.034134 at #162 / 1,109; live #1 = 1.041681, gap 0.007137). On 2026-12-28, R34 dual-engine DR + cross-verification closed (confirming 8 public instances carry 0.00% weight & isolating HiGHS 1.15.1 RINS starvation); R34-A (474c29cd) and R34-B (9e836112) queued online while R34-C advances. Pure C++17 agent/stress_core refactor passed 24/24 pytest (Track 1 untouched, 27.91x tensor / 22.45x Wentges speedups)."
         }
       }
     },
@@ -6032,18 +6067,18 @@
       "category": "competition",
       "platform": "Kaggle",
       "status": "SUBMITTED",
-      "progress_pct": 88,
+      "progress_pct": 90,
       "prize_or_grant": "$150,000",
       "deadline_bj": "2027-01-14 (Entry) / 2027-01-21 (Final)",
       "project": "Verifiable Quantum Circuit Optimizer (invsqrt / dqi / chemistry)",
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/submissions",
       "demo_url": "",
-      "notes": "线上提交仍保留 v2 `#60031164`（`public_score = 1.83875`，`#5,119 / 5,679`）。`2026-12-26` 实时 LB #1 `Entangled Team` 已升至 **`37.99796×`**。本地封存最新全量 native C++ `kickmix.so` 验证版 **`build_v6 = 33.81753×`**（`inv 35.1083×` / `dqi 80.1367×` / `df 13.7463×`，`17/17` 电路全绿，`+0.507%` vs `build_v4 = 33.64688×`；保留 `build_v5 = 33.64678×` 裕度版）。已完成 `R36–R39` 独立 5 轮阶段复盘；`Round 41` 终局退役公开 Python `kv_unfused5` 补丁考古，并由 C++20 `102,400` shots 零误差证实原地顺序合流 Thiele `Arch_A` 达 **`882Q / E[Toff]=284,156 / Cost_B=263.330B`**（较 `build_v6` 净降 **`-41.64B [-13.65%]`**）。已启动 **`Round 42` 双引擎独立 DR** 攻坚 C++20 `.kmb` 原生发射与 `-52k` Toffoli 压缩；`m6-solver-vm` `TERMINATED`、`0` 活跃 Modal 容器。",
+      "notes": "Online submission remains v2 #60031164 (1.83875, #5,119 / 5,679) while live LB #1 sits at 37.99796x. Local native C++ kickmix.so verified build_v6 holds 33.81753x (304.9721B, 17/17 zero-error circuits). On 2026-12-28, R47 dual-engine DR + zero-history cross-verification closed: isolated R46 +97,946 CCX regression to the 901 > 900 1-qubit narrowing cliff (r47_kmb_probe @ 902Q saves -99,320 CCX at zero error across w=0..35) and three artificial cutoffs in r44_dwx_opt.hpp; integrating R47 DWX fixed-point peeling, 24-bit virtual inverse unextract, and base-field Block-Feistel HGCD toward < 304.9721B.",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "#5,119 / 5,679 (LB #1: 37.99796; local verified: 33.81753)",
       "public_score": "1.83875 (online) / 33.81753 (local build_v6)",
-      "rank_updated_at": "2026-12-26 12:33+08:00",
+      "rank_updated_at": "2026-12-28 22:00+08:00",
       "is_active_ai_competition": true,
       "kb_slug": "google-verifiable-quantum-circuit-compilation",
       "kb_path": "competitions/google-verifiable-quantum-circuit-compilation.md",
@@ -7959,6 +7994,40 @@
                     "derivation_or_empirical_link": "https://drive.google.com/file/d/1AcwguM7BTPL-7QLsOTGVyrN0jNWd_232/view"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-quantumai-R47-CROSSVERIFY-001",
+                "timestamp": "2026-12-28T06:51:19Z",
+                "competition_slug": "quantumai",
+                "round_id": "R47",
+                "step": "Step 1 Closure: Dual-Engine R47 DR + Independent Zero-History Cross-Verification & Tier-1/Tier-2 C++20 Execution Plan",
+                "route_node_id": "P_DQI_SHINKA_FUSED_413_EVOLVE",
+                "decision": "EXECUTE_R47_DWX_FIXPOINT_VIRTUAL_INVERSE_AND_FEISTEL_HGCD",
+                "outcome": "Completed QuantumAI R47 Dual-Engine DR (Gemini 29.2KB Drive 1sn1z1pMrpa50zP30Noi_r7Dsg3mKNXdP + AWS Quick 62.5KB Drive 1quR-9A8uBsr79tHX1wfXK7k3qDTqZXrO) and Independent Zero-History Cross-Verification (30.9KB Drive 1tmbQsbd9mx2gJK2kp3xYllotcYM8fzJY); intercepted LM-R47-01..05, proved R46 +97,945.8 CCX came from 877+24=901>900 1-qubit narrowing cliff (verified r47_kmb_probe @ 902Q cuts -99,320 CCX to 372,825.75 with 0 errors across w=0..35), identified 3 artificial truncations in r44_dwx_opt.hpp (iter<3, t_cnt>192, max_scan=24576), and locked Tier-1 (<304.9721B) + Tier-2 deg=35 Block-Feistel HGCD (<=214.95B).",
+                "session_id": "d949296a-91f8-4e5d-9e5d-5fb4a4b06869",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "零历史源码交叉验证证伪了异地 99-ancilla 假设，精确定位 R46 +97,945.8 CCX 来自 66 次原地 multiply_forward99_ext 在 877+24=901>900 触发的 1-qubit 窄化悬崖（官方 verify_submission_dqi.py 无 900Q 上限，r47_kmb_probe @ 902Q 全权重 0 误差实测立砍 -99,320 CCX），同时揪出 r44_dwx_opt.hpp 三处人为截断阻碍 0-CCX CZ_IF 级联擦除；Tier-1 解锁 DWX 不动点剥离 + unextract 24 位塔式虚拟逆击穿 build_v6 (<304.9721B)，Tier-2 以 deg=35 基域 Block-Feistel HGCD 冲刺 <=214.95B。",
+                  "en": "Zero-history C++20 audit falsified the 99-ancilla premise, proved R46's +97,945.8 CCX came from a 1-qubit (877+24=901>900) in-place narrowing cliff (r47_kmb_probe @ 902Q cuts -99,320 CCX with 0 errors across w=0..35), and exposed 3 artificial truncations in r44_dwx_opt.hpp blocking the 0-CCX CZ_IF cascade; locked Tier-1 DWX fixpoint + unextract virtual inverse (<304.9721B) and Tier-2 deg=35 Block-Feistel HGCD (<=214.95B)."
+                },
+                "kb_nodes": [
+                  "competitions/google-verifiable-quantum-circuit-compilation.md",
+                  "solutions/sol-quantumai.md",
+                  "anti-patterns/Unfused-Stage-Boundary-Symplectic-Capacity-Trap.md"
+                ],
+                "analysis_docs": [
+                  "dr:QuantumAI_DR_R47_Gemini_20261228.md",
+                  "dr:QuantumAI_DR_R47_AWSQuick_20261228.md",
+                  "dr:QuantumAI_DR_R47_CrossVerification_20261228.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "r47_kmb_probe --qubit-cap 910 --soft-cap 902 passed all 36 error weights w=0..35 (ValErr=PhsErr=DirtyAnc=MbucErr=0) cutting E[Toff] from 472,146 to 372,825.75 (-99,320 CCX), and r44_dwx_opt.hpp inspection confirmed iter<3, t_cnt>192, and max_scan=24576 truncations.",
+                    "basis": "empirical_measurement",
+                    "citation": "dr:QuantumAI_DR_R47_CrossVerification_20261228.md | solutions/sol-quantumai.md",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1tmbQsbd9mx2gJK2kp3xYllotcYM8fzJY/view"
+                  }
+                ]
               }
             ]
           }
@@ -8206,7 +8275,7 @@
           "project": "可验证量子电路优化器 (invsqrt / dqi / chemistry)",
           "public_rank": "#5,119 / 5,679（实时榜一: 37.99796；本地验证: 33.81753）",
           "public_score": "1.83875（线上）/ 33.81753（本地 build_v6）",
-          "notes": "线上保留 v2 `#60031164`（`1.83875`，`#5,119 / 5,679`）；实时榜一已升至 `37.99796×`。本地封存 C++ `kickmix.so` 全绿验证版 `build_v6 = 33.81753×`（inv 35.1083× / dqi 80.1367× / df 13.7463×，17/17 电路零误差）。已完成 R36–R39 阶段复盘；R41 停用公开 Python 补丁思路，R42 产出 884Q C++20 `.kmb` 全流程零误差编译器（Cost_B=427.52B），正通过 R43 ShinkaEvolve 攻坚 `unextract` 与 `convert/unconvert` -131k CCX 压缩。"
+          "notes": "线上保留 v2 `#60031164`（`1.83875`，`#5,119 / 5,679`）；实时榜一 `37.99796×`。本地封存 C++ `kickmix.so` 全绿验证版 `build_v6 = 33.81753×`（`304.9721B`，17/17 零误差）。2026-12-28 完成 **`R47` 三件套**闭环归档，查明 `R46` `+97,946` CCX 退化源于 `901 > 900` 的 1-qubit 原地乘法窄化悬崖（Verifier 无 `900Q` 硬上限，`r47_kmb_probe @ 902Q` 全权重 `w=0..35` 零误差立省 `-99,320` CCX）及 `r44_dwx_opt.hpp` 三处人为截断；正合入 DWX 不动点剥离 + `unextract` 24 位虚拟逆与基域 Block-Feistel HGCD 冲刺 `< 304.9721B`。"
         },
         "en": {
           "name": "Google Quantum AI — Verifiable Quantum Circuit Compilation",
@@ -8216,7 +8285,7 @@
           "project": "Verifiable Quantum Circuit Optimizer (invsqrt / dqi / chemistry)",
           "public_rank": "#5,119 / 5,679 (LB #1: 37.99796; local verified: 33.81753)",
           "public_score": "1.83875 (online) / 33.81753 (local build_v6)",
-          "notes": "Online submission remains v2 #60031164 (1.83875, #5,119 / 5,679) while live LB #1 reached 37.99796x. Local native C++ kickmix.so verified build_v6 sits at 33.81753x (inv 35.1083x / dqi 80.1367x / df 13.7463x, 17/17 zero-error circuits). Completed R36-R39 5-round retro; R41 retired public Python kv_unfused5 patching; R42 built a zero-error 884Q C++20 .kmb v2 compiler (Cost_B=427.52B) and launched R43 ShinkaEvolve targeting -131k CCX in unextract and convert/unconvert."
+          "notes": "Online submission remains v2 #60031164 (1.83875, #5,119 / 5,679) while live LB #1 sits at 37.99796x. Local native C++ kickmix.so verified build_v6 holds 33.81753x (304.9721B, 17/17 zero-error circuits). On 2026-12-28, R47 dual-engine DR + zero-history cross-verification closed: isolated R46 +97,946 CCX regression to the 901 > 900 1-qubit narrowing cliff (r47_kmb_probe @ 902Q saves -99,320 CCX at zero error across w=0..35) and three artificial cutoffs in r44_dwx_opt.hpp; integrating R47 DWX fixed-point peeling, 24-bit virtual inverse unextract, and base-field Block-Feistel HGCD toward < 304.9721B."
         }
       }
     },
@@ -8226,18 +8295,18 @@
       "category": "competition",
       "platform": "Kaggle",
       "status": "SUBMITTED",
-      "progress_pct": 90,
+      "progress_pct": 93,
       "prize_or_grant": "$50,000",
       "deadline_bj": "2027-01 (1 mo to go)",
       "project": "LLM Provenance & Stylometric Classifier",
       "repo_url": "",
       "submission_url": "https://www.kaggle.com/competitions/name-that-llm",
       "demo_url": "",
-      "notes": "R2 Dual-T4 v3 (#60552812) **Completed** zero-timeout at **`public_score = 0.766`** (**`+0.3590` / `+3,590 bps`** leap over #60094733 `0.407`; live LB #1 `Cong Lu = 0.866`, gap `0.100`; strictly-nested 5-fold leak-free `MEAN_4L = 0.805083`, `A_18_even = 0.837292`, `Gem37 = 0.6267`, Dual-T4 `FAST_COMMIT` v3 `5/5` PASS, `streak=0`, `gate=ALLOW`). Migrated to Pool 3 (`gemini-4-hydrogen`, weekly $25/$25 recovered) to launch Round 3 Dual-Engine DR + Zero-History Cross-Verification targeting >0.866 #1 and >=0.875 buffer. [Factory v2.1 sandbox: 147.0×–569.7× CPU]",
+      "notes": "Live scored best remains R2 #60552812 = 0.766 (+3,590 bps vs 0.407; live LB #1 Cong Lu = 0.866, gap 0.100). On 2026-12-28, completed R4 9-Regime zero-regression upgrade: C++17 ntl_forensics.cpp Poisson-Binomial purity-gated DP fixed R3 repeated-author collapse (-1,704.5 bps -> +240.9..+244.6 bps), fused leak-free 5-fold Modal A100 Qwen3-14B Pair Reader (+344.5 bps) to reach MEAN_4L = 0.808658 (+35.75 bps vs R2), fixed offline transformers use_kernels=False, passed Dual-T4 FAST_COMMIT v6 6/6 green, submitted live #60610827 (PENDING, 3/5 daily quota left), and archived Local Buffer v2 (clm14_mate_zcal).",
       "factory_delivery_scope": "sandbox_only",
       "public_rank": "Score 0.766 (LB #1: 0.866)",
-      "public_score": "0.766 (#60552812) / 4L OOF 0.8051",
-      "rank_updated_at": "2026-12-28 07:22+08:00",
+      "public_score": "0.766 (#60552812) / R4 OOF 0.8087 (#60610827 PENDING)",
+      "rank_updated_at": "2026-12-28 22:00+08:00",
       "is_active_ai_competition": true,
       "kb_slug": "name-that-llm",
       "kb_path": "competitions/name-that-llm.md",
@@ -9219,6 +9288,78 @@
                     "derivation_or_empirical_link": "dr:NameThatLLM_DR_R2_CrossVerification_20261227.md"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC_NTL_R3_E1_E2_E3_20261228",
+                "timestamp": "2026-12-28T00:21:23Z",
+                "competition_slug": "name-that-llm",
+                "round_id": "R3_E1_E2_E3",
+                "step": "E1+E2+E3_DECOUPLED_DP",
+                "route_node_id": "P_BICLUSTER_MULTI_READER_STACK",
+                "decision": "Purge Bug A (top+0.05 FINAL_LOGITS corruption) and Bug B (max_k=6, n_tta=1); add C++17 OpenMP ntl_distinct_marginals_batch + JS-gated terminal Layer 5; submit #60585011 (v4)",
+                "outcome": "Local 5-fold CV: A_18_even=0.89585 (+586 bps), MEAN_4L=0.81776 (+127 bps); FAST_COMMIT v4 5/5 PASS (1092.3s); submitted #60585011",
+                "session_id": "relay15_r3_e1_e2_e3",
+                "source": "pi-relay15-r3",
+                "rationale": {
+                  "zh": "Round 3 双引擎独立 DR 与零历史交叉验证一致确认根治 Bug A/B 并在终端 Layer 5 部署 JS 门控 C++17 精确 bitmask DP，5 折 CV 暴涨至 A_18_even=0.89585 / MEAN_4L=0.81776，FAST_COMMIT v4 5/5 通过并提交 #60585011。",
+                  "en": "Round 3 Dual-Engine DR + Zero-History Cross-Verification converged on decoupling FINAL_LOGITS and deploying JS-gated C++17 exact distinct_marginals DP at terminal Layer 5."
+                },
+                "kb_nodes": [
+                  "competitions/name-that-llm.md"
+                ],
+                "analysis_docs": [
+                  "dr:NameThatLLM_DR_R3_CrossVerification_20261228.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "Decoupling FINAL_LOGITS + terminal JS-gated C++17 distinct_marginals DP + ODIR boosts 5-fold CV to A_18_even=0.89585 / MEAN_4L=0.81776",
+                    "basis": "empirical_measurement",
+                    "citation": "work/r3_cross_verification.md",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1eKaru_dlbc8g0WBLc2vVHOhRcP2q_A5J/view"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-name-that-llm-R4-60610827-20261228",
+                "timestamp": "2026-12-28T11:16:00Z",
+                "competition_slug": "name-that-llm",
+                "round_id": "R4",
+                "step": "Round 4 9-Regime Zero-Regression Calibration, Dual-T4 FAST_COMMIT v6, cforge gate --strict-kb, Live Submission #60610827 & Buffer v2 Staging",
+                "route_node_id": "P_BICLUSTER_MULTI_READER_STACK",
+                "decision": "SUBMIT_R4_DUALT4_V6_60610827_AND_HOLD_CLM14_ZCAL_AS_BUFFER_V2",
+                "outcome": "Verified 6/6 gates on Kaggle Dual-T4 FAST_COMMIT v6 (1147.73s, enable_gpu=true, including live pair_reader_worker Qwen3-14B Dual-T4 forward smoke & offline use_kernels=False fix); passed cforge gate --strict-kb (MEAN_4L=0.808658, +35.75 bps vs R2, +298.75 bps vs v1, non_improving_streak=4); submitted #60610827 to name-that-llm (3/5 daily subs remaining); staged clm14_mate_zcal (alpha=0.35, +118.5 bps TrainOOF / +63.4 bps UnseenBank) in work/r4_buffer_v2_clm14_zcal/.",
+                "session_id": "454fb092-59ca-404e-ab77-04d2350fd160",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "R3 #60585011 (0.715) 根因实证为无纯度门禁互斥 DP 在重复作者簇 G_repeated_author_3 上暴跌 -1704.5 bps；R4 引入 5 折无泄漏 Qwen3-14B Pair Reader (0.35 sim, 单模 +344.5 bps) 与 C++17 Poisson-Binomial 纯度门禁 DP (k=4..12, pb_ratio>=0.78, max_col_mass<=1.38)，在 G/H/I 重复作者簇实现 dp_groups=0 零误触发并翻转至 +240.9~+244.6 bps，规范 4 布局 5 折达 0.808658；而 clm14-c1 因 UnseenBank 双侧 95% CI 下界 -8.6 bps < 0 严守零退化铁律设为 false 并封存为 Local Buffer v2。",
+                  "en": "R3 #60585011 (0.715) regressed because ungated distinct_marginals DP collapsed -1704.5 bps on repeated-author clusters; R4 fuses 5-fold leak-free Qwen3-14B Pair Reader (0.35 sim, +344.5 bps standalone) with C++17 Poisson-Binomial purity-gated DP (k=4..12, pb_ratio>=0.78, max_col_mass<=1.38), achieving dp_groups=0 and +240.9..+244.6 bps on G/H/I repeated-author regimes and MEAN_4L=0.808658; clm14-c1 (+118.5 bps TrainOOF, +63.4 bps UnseenBank with -8.6 bps 95% CI lo) is strictly held in Local Buffer v2."
+                },
+                "kb_nodes": [
+                  "competitions/name-that-llm.md",
+                  "solutions/sol-name-that-llm.md",
+                  "playbooks/llm_authorship.md",
+                  "anti-patterns/Impure-Cluster-Mutual-Exclusion-Collapse-Trap.md",
+                  "techniques/Statistical-CV-Gate.md"
+                ],
+                "analysis_docs": [
+                  "dr:NameThatLLM_DR_R4_Gemini_20261228.md",
+                  "dr:NameThatLLM_DR_R4_AWSQuick_20261228.md",
+                  "dr:NameThatLLM_DR_R4_CrossVerification_20261228.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R4 stack locks canonical 4-layout 5-fold MEAN_4L=0.808658 (+35.75 bps vs R2 0.805083, +298.75 bps vs v1 0.778783) with strict 9-regime positivity (min +85.2 bps on D_1_dir1; +240.9..+244.6 bps & dp_groups=0 on G/H/I repeated-author regimes vs R3 -1704.5 bps) and +44.5 bps (387/500 wins) on 1,280 Unseen Bank.",
+                    "basis": "empirical_measurement",
+                    "citation": "work/r4_canonical_4layout_report.json | work/r4_calibration_decision.json | work/gate_report.json",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1svXX0Fds0yko7fU6H2wIjuIP1AWJjII3/view"
+                  },
+                  {
+                    "claim": "Kaggle Dual-T4 FAST_COMMIT v6 (enable_gpu=true) passed 6/6 gates in 1147.73s including live pair_reader_worker Qwen3-14B forward smoke; cforge gate --strict-kb passed (SHA-256 8ec476c35b6824a1dbb7745ec4bc2308cd40d2d4d758e82ef4e69042159dbed3); live submission #60610827 submitted with Local Buffer v2 staged.",
+                    "basis": "empirical_measurement",
+                    "citation": "sota_fast_commit_output/fast_commit_verification.json | kaggle_submission_receipt.json (#60610827) | work/r4_buffer_v2_clm14_zcal/buffer_v2_validation_report.json",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1pT652DPENz4pcLHsERHD7rJv5ioOFqTR/view"
+                  }
+                ]
               }
             ]
           },
@@ -9581,8 +9722,8 @@
           "deadline_bj": "2027-01（约剩 1 个月）",
           "project": "LLM 文本溯源与文体曲率分类器",
           "public_rank": "线上 0.766（实时榜一: 0.866）",
-          "public_score": "0.766 (#60552812) / 4L OOF 0.8051",
-          "notes": "R2 Dual-T4 v3（`#60552812`）**零超时顺利出分 `0.766`**（较 `#60094733` 的 `0.407` 暴涨 **`+0.3590` / `+3,590 bps`**；最新实时榜一 `Cong Lu = 0.866`，差距 `0.100`；本地严格嵌套 5 折零泄漏 `MEAN_4L = 0.805083`，`18/p = 0.837292`，`Gem37 = 0.6267`，Dual-T4 `FAST_COMMIT` v3 `5/5` 全绿，`streak=0`, `gate=ALLOW`）。已迁移至额度恢复的 Pool 3（`gemini-4-hydrogen`）启动 Round 3 双引擎独立 DR + 零历史交叉验证冲击 `>0.866` 榜首与 `>=0.875` 缓冲。"
+          "public_score": "0.766 (#60552812) / R4 OOF 0.8087 (#60610827 评测中)",
+          "notes": "当前已计分最佳 `R2 #60552812 = 0.766`（`+3,590 bps` vs `0.407`；实时榜一 `Cong Lu = 0.866`，差 `0.100`）。2026-12-28 完成 **R4 9-Regime 零退化升级**：C++17 `ntl_forensics.cpp` Poisson-Binomial 纯度门禁 DP 根治 R3 重复作者簇崩盘（`-1,704.5 bps` → `+240.9 ~ +244.6 bps`），融合 Modal A100 5 折无泄漏 `Qwen3-14B Pair Reader`（`+344.5 bps`）将规范 4 布局峰值推至 **`MEAN_4L = 0.808658`**（`+35.75 bps` vs R2）；修复离线 `use_kernels=False` 崩溃并通过 Dual-T4 `FAST_COMMIT v6` `6/6` 全绿，已提交实盘 **`#60610827`（评测中，余 `3/5` 配额）**并封存 Local Buffer v2（`clm14_mate_zcal`）。"
         },
         "en": {
           "name": "Kaggle — Name That LLM",
@@ -9591,8 +9732,8 @@
           "deadline_bj": "2027-01 (1 mo to go)",
           "project": "LLM Provenance & Stylometric Classifier",
           "public_rank": "Score 0.766 (LB #1: 0.866)",
-          "public_score": "0.766 (#60552812) / 4L OOF 0.8051",
-          "notes": "R2 Dual-T4 v3 (#60552812) **Completed** zero-timeout at **`public_score = 0.766`** (**`+0.3590` / `+3,590 bps`** leap over #60094733 `0.407`; live LB #1 `Cong Lu = 0.866`, gap `0.100`; strictly-nested 5-fold leak-free `MEAN_4L = 0.805083`, `A_18_even = 0.837292`, `Gem37 = 0.6267`, Dual-T4 `FAST_COMMIT` v3 `5/5` PASS, `streak=0`, `gate=ALLOW`). Migrated to Pool 3 (`gemini-4-hydrogen`, weekly $25/$25 recovered) to launch Round 3 Dual-Engine DR + Zero-History Cross-Verification targeting >0.866 #1 and >=0.875 buffer. [Factory v2.1 sandbox: 147.0×–569.7× CPU]"
+          "public_score": "0.766 (#60552812) / R4 OOF 0.8087 (#60610827 PENDING)",
+          "notes": "Live scored best remains R2 #60552812 = 0.766 (+3,590 bps vs 0.407; live LB #1 Cong Lu = 0.866, gap 0.100). On 2026-12-28, completed R4 9-Regime zero-regression upgrade: C++17 ntl_forensics.cpp Poisson-Binomial purity-gated DP fixed R3 repeated-author collapse (-1,704.5 bps -> +240.9..+244.6 bps), fused leak-free 5-fold Modal A100 Qwen3-14B Pair Reader (+344.5 bps) to reach MEAN_4L = 0.808658 (+35.75 bps vs R2), fixed offline transformers use_kernels=False, passed Dual-T4 FAST_COMMIT v6 6/6 green, submitted live #60610827 (PENDING, 3/5 daily quota left), and archived Local Buffer v2 (clm14_mate_zcal)."
         }
       }
     },
