@@ -12619,6 +12619,8 @@
           <div class="sub" id="u20x-sec-sub">通过 u20x 永久域名访问时以同源 iframe 实时嵌入控制面；独立预览时展示安全状态卡片（零 404 请求）</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="u20x-switch-vm-gemini" class="rm-top-link" type="button" hidden style="cursor:pointer;">🖥️ 切到 VM Gemini 任务面板</button>
+          <a id="u20x-vm-gemini-tab" class="rm-top-link" href="/vm-gemini" target="_blank" rel="noopener" hidden>🖥️ 新标签打开 VM Gemini ↗</a>
           <a id="u20x-open-tab" class="rm-top-link" href="/" target="_blank" rel="noopener" hidden>新标签打开 u20x ↗</a>
           <span class="badge b-reg" id="u20x-mode-badge">独立静态预览模式</span>
         </div>
@@ -13616,16 +13618,41 @@
       const badge = document.getElementById("u20x-mode-badge");
       const mount = document.getElementById("u20x-mount");
       const openTab = document.getElementById("u20x-open-tab");
+      const vmTab = document.getElementById("u20x-vm-gemini-tab");
+      const vmSwitch = document.getElementById("u20x-switch-vm-gemini");
       if (!mount || !badge) return;
       if (isU20x) {
         badge.textContent = ut.embedBadge;
         if (openTab) { openTab.hidden = false; openTab.textContent = ut.openNewTab; }
+        if (vmTab) { vmTab.hidden = false; }
+        if (vmSwitch) {
+          vmSwitch.hidden = false;
+          if (!vmSwitch.dataset.bound) {
+            vmSwitch.dataset.bound = "1";
+            vmSwitch.addEventListener("click", () => {
+              const fr = document.getElementById("u20x-embed-frame");
+              if (!fr) return;
+              const showingVm = fr.dataset.view === "vm-gemini";
+              if (showingVm) {
+                fr.src = "/?embed=1";
+                fr.dataset.view = "u20x";
+                vmSwitch.textContent = "🖥️ 切到 VM Gemini 任务面板";
+              } else {
+                fr.src = "/vm-gemini";
+                fr.dataset.view = "vm-gemini";
+                vmSwitch.textContent = "← 切回 u20x 总控台";
+              }
+            });
+          }
+        }
         if (!document.getElementById("u20x-embed-frame")) {
-          mount.innerHTML = `<iframe id="u20x-embed-frame" src="/?embed=1" title="u20x Live Control Plane"></iframe>`;
+          mount.innerHTML = `<iframe id="u20x-embed-frame" data-view="u20x" src="/?embed=1" title="u20x Live Control Plane"></iframe>`;
         }
       } else {
         badge.textContent = ut.standaloneBadge;
         if (openTab) openTab.hidden = true;
+        if (vmTab) vmTab.hidden = true;
+        if (vmSwitch) vmSwitch.hidden = true;
         mount.innerHTML = `<div class="u20x-standalone-card" id="u20x-standalone-card"><strong id="u20x-standalone-title">${esc(ut.standaloneTitle)}</strong><p id="u20x-standalone-desc">${esc(ut.standaloneDesc)}</p></div>`;
       }
     }
