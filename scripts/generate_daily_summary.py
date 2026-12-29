@@ -506,7 +506,11 @@ def commit_and_push(target_date: str) -> str:
         return f"git commit failed: {cm.stdout.strip()} {cm.stderr.strip()}"
     ps = _run_cmd(["git", "push"], ROOT)
     if ps.returncode != 0:
-        return f"Committed locally; git push failed: {ps.stderr.strip()}"
+        env = dict(os.environ)
+        env["GIT_SSH_COMMAND"] = "ssh -o ProxyCommand='nc -X connect -x 127.0.0.1:7897 %h %p'"
+        ps2 = subprocess.run(["git", "push"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
+        if ps2.returncode != 0:
+            return f"Committed locally; git push failed: {ps2.stderr.strip() or ps.stderr.strip()}"
     return f"Committed and pushed: {msg}"
 
 
