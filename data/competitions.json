@@ -2370,6 +2370,40 @@
                     "metric_delta": "Active: 5/5 ready for Jan 8"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-ieee-host-2027-R3-001",
+                "timestamp": "2026-12-28T17:45:46Z",
+                "competition_slug": "ieee-host-2027",
+                "round_id": "R3",
+                "step": "Round 3 Dual-Engine Cross-Verification, C++17 CDCL-CEGIS/k-Induction/memv2-ROW/GGSccSigV2 Implementation & R4 Formal-Verification Dispatch",
+                "route_node_id": "P_MULTI_TRACK_HUNT_FIX_CWE_SVA",
+                "decision": "ADOPT_R3_CDCL_CEGIS_KINDUCTION_ROW_AND_DISPATCH_R4",
+                "outcome": "26/26 pytest (0.37s); 26/26 corpus recall (+23.1 pp vs R2, 0 clean FPs); 64KB mem_v2 ROW CAM 69 nodes (37.69 ms); 128b sshr (2.64 ms, iverilog-verified); exact CDCL Miter + CEGIS caught 1-in-2^32 regression (0xb7a7cb97) and synthesized +0.05% UNSAT patch (1.03 ms); AXI4-Lite k=1 induction + SVA mutation kill 0.0%->100.0% (18/18, 47.82 ms); GGSccSigV2 3/3 (0.426 ms); RSS 76.66 MB; dispatched R4 TASK-20261229-P0-04-HOST2027-GHOSTGATE-DR (commit 6c5cf0d)",
+                "session_id": "5fa89269-a373-488d-b24e-39a7600326a3",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "基于 Gemini R3 (95 源) 与 AWS Quick R3 交叉验证：修正 Tseitin EQ/ULT 子句计数错算 (7W-3/6W)、证伪 Sinz 非 GAC 误断、拦截 GGCdclResult 4B 隐式填充与 mem_v2 >16Kb 崩溃悬崖，落地有界 McCarthy ROW CAM、逐位精确 CDCL-CEGIS Miter、AXI4-Lite k-归纳 + IR 变异杀死率评分器及 GGSccSigV2，并以纯形式化验证术语派发 R4 根除双用途误拦。",
+                  "en": "Cross-verified Gemini R3 (95 sources) vs AWS Quick R3: caught Tseitin EQ/ULT clause errors (7W-3/6W), Sinz GAC false caveat, GGCdclResult 4B padding trap, and mem_v2 >16Kb cliff; landed bounded McCarthy ROW CAM, exact CDCL-CEGIS miter, AXI4-Lite k-induction + mutation-kill scorer, and GGSccSigV2 (26/26 recall, 76.66 MB RSS), and dispatched R4 in strict formal-verification terminology."
+                },
+                "kb_nodes": [
+                  "competitions/ieee-host-2027.md",
+                  "solutions/ieee-host-2027_R3_CrossVerification.md",
+                  "playbooks/hardware_security.md",
+                  "techniques/Cpp17-ABI-Safe-Shared-Lib.md"
+                ],
+                "analysis_docs": [
+                  "solutions/ieee-host-2027_R3_CrossVerification.md",
+                  "dr:HOST2027-GHOSTGATE_DR_R3_CrossVerification_20261229.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "Exact C++17 CDCL-CEGIS miter, AXI4-Lite k-induction + mutation-kill scorer, 64KB mem_v2 McCarthy ROW CAM, 128b dynamic sshr, and GGSccSigV2 reach 26/26 (100%) recall and 100% mutation kill at 76.66 MB RSS with 0 clean false quarantines.",
+                    "basis": "empirical_measurement",
+                    "citation": "solutions/ieee-host-2027_R3_CrossVerification.md | ghostgate_kit/benchmark_r3.py",
+                    "derivation_or_empirical_link": "pytest 26/26 (0.37s); benchmark_r3.py 26/26 recall, 18/18 mutants killed (47.82 ms), CEGIS UNSAT +0.05% area (1.03 ms), 64KB SRAM 69 nodes (37.69 ms), peak RSS 76.66 MB <= 250 MB"
+                  }
+                ]
               }
             ]
           },
@@ -4103,7 +4137,7 @@
           "ledger_backed": true,
           "direction": "higher",
           "target_score": 1.045,
-          "best_verified_score": 1.034408,
+          "best_verified_score": 1.03481854,
           "active_edge_id": "P_PHASE0_R32_INSTANCE_DECOMP",
           "fallback_edge_id": null,
           "reopen_phase0_recommended": true,
@@ -4112,7 +4146,7 @@
             "zh": "回退分支 P_PHASE0_R32_INSTANCE_DECOMP 属于需重开 Phase-0 的正交路线；若当前分支触发 K=2 熔断，请执行 `director transition frontieror --to reopen-phase0`。",
             "en": "Fallback 'P_PHASE0_R32_INSTANCE_DECOMP' is a post-reopen-phase0 orthogonal branch; if 'P_OPENEVOLVE_OR_HEURISTIC' trips K=2, run `director transition frontieror --to reopen-phase0`."
           },
-          "updated_at": "2026-12-26T23:17:03Z",
+          "updated_at": "2026-12-28T17:55:13Z",
           "current_action_summary": {
             "zh": "正在执行 R31 v2 OpenEvolve 多题族级联演化（当前连续无收益计数 1/2），目标在 2 核 Docker 沙盒上扣除 -0.004866 代理偏差后仍 >= 1.0435。",
             "en": "Executing R31 v2 OpenEvolve multi-family cascade (zero_gain_streak 1/2), targeting >= 1.0435 on native 2-vCPU Docker after applying -0.004866 proxy bias."
@@ -4141,9 +4175,9 @@
               "risk_penalty": 0.5,
               "calibration_bias": 0.0,
               "delta_s_cal": 0.00039999999999995595,
-              "h_rem": 0.9622356495468317,
+              "h_rem": 0.9607129036503643,
               "eff_gain": 0.0002666666666666373,
-              "priority": -0.2402922457200413,
+              "priority": -0.23991155924592444,
               "go_gate": "",
               "go_gate_i18n": {
                 "zh": "无（账本已判饱和）",
@@ -4180,9 +4214,9 @@
               "risk_penalty": 0.5,
               "calibration_bias": 0.0,
               "delta_s_cal": 9.999999999998899e-05,
-              "h_rem": 0.9905589123867079,
+              "h_rem": 0.9901782259125911,
               "eff_gain": 6.666666666665932e-05,
-              "priority": -0.24757306143001032,
+              "priority": -0.2474778898114811,
               "go_gate": "",
               "go_gate_i18n": {
                 "zh": "无（账本已证不可行）",
@@ -4219,9 +4253,9 @@
               "risk_penalty": 0.5,
               "calibration_bias": 0.0,
               "delta_s_cal": 0.0037000000000000366,
-              "h_rem": 0.6506797583081515,
+              "h_rem": 0.6365943587658267,
               "eff_gain": 0.002466666666666691,
-              "priority": -0.16020327291037118,
+              "priority": -0.15668192302478998,
               "go_gate": "",
               "go_gate_i18n": {
                 "zh": "无（账本已判饱和）",
@@ -4258,9 +4292,9 @@
               "risk_penalty": 0.15,
               "calibration_bias": -0.004865999999999815,
               "delta_s_cal": 0.006034000000000095,
-              "h_rem": 0.4303247734138848,
+              "h_rem": 0.4073541515656718,
               "eff_gain": 0.00787043478260882,
-              "priority": -0.09971075857086238,
+              "priority": -0.09396810310880913,
               "go_gate": "",
               "go_gate_i18n": {
                 "zh": "8 族联动净增且无短算例退化",
@@ -4295,11 +4329,11 @@
               "expected_gain": 0.015900000000000025,
               "estimated_cost": 1.0,
               "risk_penalty": 0.0,
-              "calibration_bias": -0.001092000000000093,
-              "delta_s_cal": 0.014807999999999932,
+              "calibration_bias": -0.0006117300000000325,
+              "delta_s_cal": 0.015288269999999993,
               "h_rem": 0.0,
-              "eff_gain": 0.014807999999999932,
-              "priority": 0.014807999999999932,
+              "eff_gain": 0.015288269999999993,
+              "priority": 0.015288269999999993,
               "go_gate": "",
               "go_gate_i18n": {
                 "zh": "校准后 Docker 得分 >= 1.0435，12/12 测试全过且耗时 <= 92% 时限",
@@ -4429,6 +4463,25 @@
                 "zh": "策略更新：Target stocksim L2 (medium-large T/horizon variance) and barnhart K<380 private threshold in R32.",
                 "en": "Target stocksim L2 (medium-large T/horizon variance) and barnhart K<380 private threshold in R32."
               }
+            },
+            {
+              "timestamp": "2026-12-28T17:55:13Z",
+              "round_id": "R34B_online",
+              "edge_id": "P_OPENEVOLVE_OR_HEURISTIC",
+              "family_or_lever": "evolutionary_or_search",
+              "predicted_score": 1.03495,
+              "actual_score": 1.03481854,
+              "signed_delta": -0.00013145999999997215,
+              "root_cause": "R34-B (9e836112) 25/25 PASS 1.03481854 (+2.75 bps vs R33); stocksim l2 +89.60 bps (138188) & l4 +6.81 bps (287548), l1 -30.45 bps (68445).",
+              "root_cause_i18n": {
+                "zh": "偏差根因：R34-B (9e836112) 25/25 PASS 1.03481854 (+2.75 bps vs R33); stocksim l2 +89.60 bps (138188) & l4 +6.81 bps (287548), l1 -30.45 bps (68445).",
+                "en": "R34-B (9e836112) 25/25 PASS 1.03481854 (+2.75 bps vs R33); stocksim l2 +89.60 bps (138188) & l4 +6.81 bps (287548), l1 -30.45 bps (68445)."
+              },
+              "policy_update": "Restore days<=9 [0,40.80s] Stage-1 SA budget in R34-C to Pareto-combine R31 l1 (68245) with R34-P3 l2/l4 (138188/287548).",
+              "policy_update_i18n": {
+                "zh": "策略更新：Restore days<=9 [0,40.80s] Stage-1 SA budget in R34-C to Pareto-combine R31 l1 (68245) with R34-P3 l2/l4 (138188/287548).",
+                "en": "Restore days<=9 [0,40.80s] Stage-1 SA budget in R34-C to Pareto-combine R31 l1 (68245) with R34-P3 l2/l4 (138188/287548)."
+              }
             }
           ],
           "calibration_by_family": {
@@ -4439,9 +4492,9 @@
               "alpha": 0.5
             },
             "evolutionary_or_search": {
-              "bias": -0.001092000000000093,
-              "count": 1,
-              "last_delta": -0.001092000000000093,
+              "bias": -0.0006117300000000325,
+              "count": 2,
+              "last_delta": -0.00013145999999997215,
               "alpha": 0.5
             }
           },
@@ -4468,6 +4521,15 @@
               "new_node": "TARGET_P_OPENEVOLVE_OR_HEURISTIC",
               "new_best_score": 1.034408,
               "signed_delta": -0.001092000000000093
+            },
+            {
+              "timestamp": "2026-12-28T17:55:13Z",
+              "event": "verified_advance",
+              "round_id": "R34B_online",
+              "edge_id": "P_OPENEVOLVE_OR_HEURISTIC",
+              "new_node": "TARGET_P_OPENEVOLVE_OR_HEURISTIC",
+              "new_best_score": 1.03481854,
+              "signed_delta": -0.00013145999999997215
             }
           ]
         },
@@ -5622,6 +5684,43 @@
                     "basis": "empirical_measurement",
                     "citation": "dr:FrontierOR_DR_R34_CrossVerification_20261228.md | solutions/sol-frontieror.md",
                     "derivation_or_empirical_link": "https://drive.google.com/file/d/1kufLUWAQ5oie3a_SnLlfBPZTBk1o1Cyb/view"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-frontieror-R34B-ONLINE-001",
+                "timestamp": "2026-12-28T17:54:00Z",
+                "competition_slug": "frontieror",
+                "round_id": "R34B_online",
+                "step": "Stage 5 Harvest: Official R34-A/R34-B Online Evaluation & R34-C/Bus-R5 Anchor Calibration",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "SEAL_NEW_ONLINE_RECORD_1_03481854_AND_KEEP_BUS_R5_QUEUED",
+                "outcome": "[Verified Advance] Official online submissions R34-A (474c29cd = 1.03454370, 25/25 PASS) and R34-B (9e836112 = 1.03481854, 25/25 PASS, 0 errors) both completed: R34-B sets a new all-time official personal best (+2.75 bps mean / +21.99 bps 8-family sum over R33 1.03454370), pushing stocksim2026 to 1.05054695 (+21.99 bps; l2 = 1.058247 [+89.60 bps, 139368 -> 138188], l4 = 1.054224 [+6.81 bps, 287734 -> 287548], l1 = 1.039170 [68445]) and narrowing gap to #1 (1.04168114) below 0.0070 to 0.00686261 with zero_gain_streak = 0.",
+                "session_id": "8705603c-f03a-4a83-aa21-633e4d8f0be9",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "通过官方 API 回读 R34-A (474c29cd) 与 R34-B (9e836112) 完赛结果：R34-A 25/25 零错误 1.03454370 验证 wang/cordeau 私榜零退化；R34-B 25/25 零错误刷新历史最高分至 1.03481854 (+2.75 bps)，stocksim2026 私榜 l2 暴涨 +89.60 bps (139,368 -> 138,188) 且 l4 涨 +6.81 bps (287,734 -> 287,548)，仅 l1 微退 -30.45 bps (68,245 -> 68,445)，暴露出 R34-C 恢复 days<=9 [0,40.80s] SA 预算即可无损双收 l1 R31 峰值与 l2/l4 R34-P3 峰值 (+1.27 bps 总分)。同步更新 Obsidian SoT、compete-director 台账及队列中的 Bus R5 任务锚点，保持 LaunchAgent 自动驱动无空转退出。",
+                  "en": "Harvested official online evaluations for R34-A (474c29cd = 1.03454370, 25/25 PASS, 0.00 bps private regression) and R34-B (9e836112 = 1.03481854, 25/25 PASS, new all-time official record +2.75 bps mean / +21.99 bps sum over R33). Exact integer reconstruction on stocksim2026 (1.05054695, +21.99 bps) confirms private l2 surged +89.60 bps (139,368 -> 138,188) and l4 gained +6.81 bps (287,734 -> 287,548), while l1 moved 68,245 -> 68,445 (-30.45 bps vs R31), directly validating R34-C's days<=9 [0,40.80s] SA budget restoration for Pareto recovery (+1.27 bps suite). Synced Obsidian SoT, compete-director state, and queued TASK-20261229-P0-05-FOR-DR anchor."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "solutions/frontieror_R4_CrossVerification.md",
+                  "retrospectives/FrontierOR-5Round-Retro-R28-R32.md"
+                ],
+                "analysis_docs": [
+                  "solutions/frontieror_R4_CrossVerification.md",
+                  "dr:FrontierOR_DR_R34_Gemini_20261228.md",
+                  "dr:FrontierOR_DR_R34_AWSQuick_20261228.md",
+                  "dr:FrontierOR_DR_R34_CrossVerification_20261228.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "Official submission 9e836112-0283-4a63-b404-7af8f3c7dbc3 completed 25/25 instances (error=null) at score=1.0348185394738145 (+2.75 bps mean / +21.99 bps sum over R33 ce3526ae = 1.0345437049694108), with stocksim2026 advancing 1.04834828 -> 1.05054695 (private l2: 1.04928678 -> 1.05824674 [+89.60 bps, exact obj 139368 -> 138188], l4: 1.05354251 -> 1.05422399 [+6.81 bps, 287734 -> 287548], l1: 1.04221555 -> 1.03917014 [68245 -> 68445]).",
+                    "basis": "empirical_measurement",
+                    "citation": "[REDACTED_PATH] | [REDACTED_PATH]",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+0.00027483 (+2.75 bps mean / +21.99 bps sum)"
                   }
                 ]
               }

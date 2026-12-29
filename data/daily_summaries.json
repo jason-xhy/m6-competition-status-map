@@ -1,7 +1,139 @@
 {
   "schema": "m6-daily-summaries/v1",
-  "updated_at": "2026-12-28 22:01+08:00",
+  "updated_at": "2026-12-29 23:00+08:00",
   "entries": [
+    {
+      "date": "2026-12-29",
+      "source": "curated",
+      "headline": {
+        "zh": "4 场赛事实质推进 · FrontierOR R34-B 刷新线上 1.03481854 & R35b 锁定三族晋级 · QuantumAI R47b 904Q 基线落地 · ModelScope R4 & HOST R3 闭环",
+        "en": "4 Competitions Advanced · FrontierOR R34-B Live 1.03481854 & R35b 3-Family Promotion · QuantumAI R47b 904Q Ground Truth · ModelScope R4 & HOST R3 Shipped"
+      },
+      "overview": {
+        "zh": "Tier 1 三大主力冲榜赛全线 ACTIVE / ALLOW；今日 FrontierOR 线上 R34-B 刷新个人最佳至 1.03481854 并完成 R35/R35b 物理核绑核 ABBA 封存，QuantumAI 落地 R47b 904Q 基线与代数预检，ModelScope 2027 R4 与 IEEE HOST 2027 R3 全绿闭环并派发下轮 DR；DR 报告总库新增 29 篇升至 231 篇。",
+        "en": "All 3 Tier-1 flagship competitions remain ACTIVE/ALLOW. FrontierOR set a new live best with R34-B at 1.03481854 and locked its R35/R35b pinned-core ABBA buffer; QuantumAI established the R47b 904Q ground-truth baseline and algebraic pre-checks; ModelScope 2027 R4 and IEEE HOST 2027 R3 shipped all-green with next-round DR queued; indexed DR reports rose +29 to 231."
+      },
+      "metrics": [
+        {
+          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "value": "4"
+        },
+        {
+          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "value": "231 (+29)"
+        },
+        {
+          "label": { "zh": "今日最佳刷新", "en": "New Live Best" },
+          "value": "FOR R34-B 1.03481854 (+2.75 bps)"
+        },
+        {
+          "label": { "zh": "总线当日交付", "en": "Bus Tasks Closed Today" },
+          "value": "35 core (1 running / 1 queued)"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "frontieror-challenge",
+          "tier": "tier1",
+          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "score_line": {
+            "zh": "1.03481854 (R34-B 实盘新纪录) vs #1 1.041681 · streak=0",
+            "en": "1.03481854 (R34-B Live Best) vs #1 1.041681 · streak=0"
+          },
+          "status_tag": { "zh": "R35b 封存 · R36 DR 推进", "en": "R35b Locked · R36 DR Active" },
+          "highlights": {
+            "zh": [
+              "Track 1 线上 R34-B (9e836112) 录得 1.03481854（25/25 PASS，较 R33 +2.75 bps），距榜首 1.04168114 缺口收窄至 +549.01 bps。",
+              "完成 R35 -> R35b 原生 m6-solver-vm 4 槽物理核绑核 ABBA 实测并封存 r35_locked_buffer/（G0 .so ABI + G1 12/12 官方 Docker 全绿，MAX_60S_DT=50.808s）：锁定 stocksim2026 (+121.48 bps L60)、barnhart2000 (+28.99 bps L60 零退化)、nagy2015 R35b (+18.67 bps L60) 三族晋级，综合预测储备 1.036519~1.038329，正推进 R36 双引擎研究。",
+              "Track 2 agent/ Bus R4 闭环落地（30/30 pytest 全绿，0 ruff，127.06 MB RSS）：落地 C++17 odimcf_select_corridor（10.25×–10.82× 提速）、solve_odimcf_corridor_submilp、solve_stocksim_3regime_window 与 DiagnosticTrace 6 算子路由。"
+            ],
+            "en": [
+              "Track 1 live submission R34-B (9e836112) scored 1.03481854 (25/25 PASS, +2.75 bps vs R33), narrowing the gap to #1 (1.04168114) to +549.01 bps.",
+              "Completed R35 -> R35b pinned 4-slot ABBA benchmarks on m6-solver-vm and locked r35_locked_buffer/ (G0 .so ABI + G1 12/12 Docker green, MAX_60S_DT=50.808s): promoted stocksim2026 (+121.48 bps L60), barnhart2000 (+28.99 bps L60, 0 regressions), and nagy2015 R35b (+18.67 bps L60), projecting 1.036519-1.038329 while advancing R36 dual-engine DR.",
+              "Shipped Track 2 agent/ Bus R4 (30/30 pytest pass, 0 ruff, 127.06 MB RSS) with C++17 odimcf_select_corridor (10.25x-10.82x speedup), corridor sub-MILP, 3-regime stocksim window, and DiagnosticTrace 6-operator routing."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-quantum-circuit",
+          "tier": "tier1",
+          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "score_line": {
+            "zh": "本地 build_v6 33.81753× / R47b 904Q 352.3330B vs #1 37.99796× · streak=1",
+            "en": "Local build_v6 33.81753x / R47b 904Q 352.3330B vs #1 37.99796x · streak=1"
+          },
+          "status_tag": { "zh": "R47b 基线落地 · P2/P3/P4 在跑", "en": "R47b Baseline · P2/P3/P4 Active" },
+          "highlights": {
+            "zh": [
+              "完成 R47b 904Q Ground-Truth 基线 (aa249dcd) 实测：Q_B=904、E[Toff]=361,917.62、Cost_B=352.3330B（ValErr=PhsErr=DirtyAnc=MbucErr=0），明确击穿 build_v6 (< 304.9721B) 需再削减 -48,650 E[Toff]。",
+              "代数预检证伪两项死路（Stage-1 耦合排除孤立 3-head Patch P；7 点 F_8 k22/k23 零投影秩超标），同时验证 r47b_k12_bco F_16 2-bit-shared K(1,2) 秩 15 < 18 与 T[189] 全对齐。",
+              "启动 P2 + P3 + P4 三轨并行削门（Montgomery 成对逆 -2,450 CCX + 4 层 ZN_PDL4/Z4_PDR -15k..-17k CCX + Stage-2 Toom-3 增厚与 Colab GPU BCO -24.7k CCX）。"
+            ],
+            "en": [
+              "Verified R47b 904Q ground-truth baseline (aa249dcd): Q_B=904, E[Toff]=361,917.62, Cost_B=352.3330B with zero errors, setting a -48,650 E[Toff] target to beat build_v6 (< 304.9721B).",
+              "Falsified two sub-alleys (isolated 3-head Patch P blocked by Stage-1 continuant coupling; 7-point F_8 zero-projection rank overflow) while confirming r47b_k12_bco F_16 2-bit-shared K(1,2) rank 15 < 18 and full T[189] alignment.",
+              "Launched P2 + P3 + P4 parallel gate-reduction queue (pairwise Montgomery inversions -2,450 CCX, 4-level ZN_PDL4/Z4_PDR -15k..-17k CCX, and Stage-2 Toom-3 thickening + Colab GPU BCO -24.7k CCX)."
+            ]
+          }
+        },
+        {
+          "id": "modelscope-2027",
+          "tier": "tier2",
+          "name": { "zh": "魔搭 AI 公开赛 2027 (Track 4.3 RSI)", "en": "ModelScope 2027 (Track 4.3 RSI)" },
+          "score_line": {
+            "zh": "R4 4e116f2 · 53/53 pytest · 跨函数耦合修复 24/24 (100%) 零遗忘",
+            "en": "R4 4e116f2 · 53/53 pytest · Coupled Multi-Hunk 24/24 (100%) Zero Forgetting"
+          },
+          "status_tag": { "zh": "R4 闭环 · R5 DR 入队", "en": "R4 Shipped · R5 DR Queued" },
+          "highlights": {
+            "zh": [
+              "R4 闭环落地 (4e116f2)：53/53 pytest 全绿（81.53s，32.16 MB RSS），COUPLED_MULTIHUNK_24 跨函数耦合修复从 0/24 跃升至 24/24 (100%)（0.666s，50,843.88× 剪枝，forgetting=0.0）。",
+              "落地零 LLM rsi_metamorphic_probe（1.339 ms/题，0/48 误拒，91.67% 灰盒过拟合捕获）、C++17 U5a Hybrid(200,5%) + Bretz 单调图（FWER=0.0000 <= 0.025，早停省 11~14 题）与 U5b 64 位位集技能压缩（M=256 -> 29，88.67% 剪枝，25/25 精确匹配暴力最优）。",
+              "已派发 R5 DR (TASK-20261229-P0-05-MS2027-RSI-DR) 入队双引擎研究。"
+            ],
+            "en": [
+              "Shipped R4 (4e116f2): 53/53 pytest pass (81.53s, 32.16 MB RSS), lifting COUPLED_MULTIHUNK_24 cross-function repair from 0/24 to 24/24 (100%) in 0.666s (50,843.88x pruning, 0.0 forgetting).",
+              "Landed zero-LLM rsi_metamorphic_probe (1.339 ms/task, 0/48 false rejects, 91.67% grey-box overfit catch), C++17 U5a Hybrid(200,5%) + Bretz graph (FWER=0.0000 <= 0.025, saving 11-14 tasks), and U5b 64-bit bitset skill compression (M=256 -> 29, 88.67% pruned, 25/25 exact match).",
+              "Queued R5 dual-engine DR (TASK-20261229-P0-05-MS2027-RSI-DR)."
+            ]
+          }
+        },
+        {
+          "id": "ieee-host-2027",
+          "tier": "tier2",
+          "name": { "zh": "IEEE HOST 2027 — GhostGate", "en": "IEEE HOST 2027 — GhostGate" },
+          "score_line": {
+            "zh": "R3 闭环 · 26/26 pytest · 26/26 (100%) 召回 · 76.66 MB RSS",
+            "en": "R3 Shipped · 26/26 pytest · 26/26 (100%) Recall · 76.66 MB RSS"
+          },
+          "status_tag": { "zh": "R3 闭环 · R4 DR 入队", "en": "R3 Shipped · R4 DR Queued" },
+          "highlights": {
+            "zh": [
+              "R3 Web-DR 三件套闭环落地：26/26 pytest（0.37s），26 类木马/64KB SRAM/128b 动态移位/算术寄生/跨 SCC 别名语料库召回从 20/26 升至 26/26 (100.0%) 且 0 误隔离（峰值 RSS 76.66 MB）。",
+              "落地多层 Yosys write_json + 64 KB $mem_v2 有界 McCarthy ROW CAM（37.69 ms）、C++17 精确 CDCL Miter 与自动 CEGIS（1.03 ms 捕获 1-in-2^32 回归并合成 UNSAT 认证 +0.05% 补丁），Track-2 AXI4-Lite k=1 无界归纳与 IR 变异杀死率达 100.0% (18/18)。",
+              "已派发纯形式化验证表述 R4 (TASK-20261229-P0-04-HOST2027-GHOSTGATE-DR) 入队，备战 2027-01-08 放题。"
+            ],
+            "en": [
+              "Shipped R3 Web-DR loop: 26/26 pytest (0.37s), lifting 26-class Trojan/64KB SRAM/128b dynamic-shift/arithmetic/cross-SCC corpus recall from 20/26 to 26/26 (100.0%) with 0 false quarantines (76.66 MB peak RSS).",
+              "Delivered multi-layer Yosys write_json + 64 KB $mem_v2 bounded McCarthy ROW CAM (37.69 ms), C++17 exact CDCL Miter + auto-CEGIS (1.03 ms catching 1-in-2^32 regression with UNSAT +0.05% patch), and Track-2 AXI4-Lite k=1 induction at 100.0% (18/18) IR mutation kill rate.",
+              "Queued formal-verification R4 DR (TASK-20261229-P0-04-HOST2027-GHOSTGATE-DR) ahead of the 2027-01-08 task release."
+            ]
+          }
+        }
+      ],
+      "bus_and_kb": {
+        "zh": [
+          "DR-Reports-Index 同步至 231 篇（较昨日 202 篇新增 +29 篇），Obsidian 新增 FrontierOR R3/R4、IEEE HOST R2/R3 与 ModelScope R4 独立交叉验证定案。",
+          "今日总线闭环完成 35 个核心任务（含 FrontierOR R36、QuantumAI R47b 与多轮 VM Failover 迁移）；当前在跑 1（AUTOFISSION-90）、排队 1（VM-FAILOVER）、backlog=0。",
+          "新增每日自动进展汇总脚本 generate_daily_summary.py 并接入 u20x_scheduler（每日 21:30 / 23:30 自动汇总、重建 status-map 并同步）。"
+        ],
+        "en": [
+          "Synced DR-Reports-Index to 231 reports (+29 vs yesterday) and archived independent cross-verification records for FrontierOR R3/R4, IEEE HOST R2/R3, and ModelScope R4 in Obsidian.",
+          "Closed 35 core bus tasks today (FrontierOR R36, QuantumAI R47b, and VM failover migrations); current queue stands at 1 running (AUTOFISSION-90), 1 queued (VM-FAILOVER), 0 backlog.",
+          "Added automated daily summary generator generate_daily_summary.py wired into u20x_scheduler (daily at 21:30 / 23:30) to auto-summarize, rebuild status-map, and sync."
+        ]
+      }
+    },
     {
       "date": "2026-12-28",
       "headline": {

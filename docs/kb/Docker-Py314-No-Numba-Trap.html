@@ -111,7 +111,7 @@
 <h2>实证证伪证据</h2>
 <ol><li><strong>静默降级悬崖（FrontierOR Round 8）</strong>：官方评测镜像 <code>public.ecr.aws/c1l9o3a2/sandbox-python-base:3.14</code> 中 <code>numba=None</code>，导致 <code>wang2019_lmts r35</code> 与 <code>cordeau2006 r21</code> 静默退回纯 Python SA，<code>wang</code> 单题掉分 <strong><code>-0.1107</code></strong>（<code>L1: 21,354 → 23,493</code>）。</li><li><strong>JIT 冷启动税（FrontierOR Round 4）</strong>：即使环境装了 Numba，<code>stocksim2026 r48</code> 全 <code>@njit</code> 内环虽将搜索提速 <code>5.1×</code>（<code>115,522 moves/s</code>），但仅首次编译就吃掉 <strong><code>23.050s / 60s</code></strong>（近 40% 预算），直接触发 Kill。</li></ol>
 <h2>正确替代方案</h2>
-<ul><li>开局先在官方同款容器运行 <code>templates/cpp17_so_abi_safe/probe_env.py</code>；</li><li>直接采用 <span class="kb-wikilink-ref">Cpp17-ABI-Safe-Shared-Lib</span>（预编译 <code>.so</code>，<code>ctypes.CDLL</code> 加载仅 <code>0.0001s</code>）。</li></ul>
+<ul><li>开局先在官方同款容器运行 <code>templates/cpp17_so_abi_safe/probe_env.py</code>；</li><li>直接采用 <a class="kb-wikilink" href="./Cpp17-ABI-Safe-Shared-Lib.html">Cpp17-ABI-Safe-Shared-Lib</a>（预编译 <code>.so</code>，<code>ctypes.CDLL</code> 加载仅 <code>0.0001s</code>）。</li></ul>
     </article>
   </main>
   <a class="kb-fab-top" href="#top" aria-label="返回顶部">↑</a>
