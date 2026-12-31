@@ -1,7 +1,225 @@
 {
   "schema": "m6-daily-summaries/v1",
-  "updated_at": "2026-12-29 23:00+08:00",
+  "updated_at": "2026-12-31 22:32+08:00",
   "entries": [
+    {
+      "date": "2026-12-31",
+      "source": "curated",
+      "headline": {
+        "zh": "2 场主力赛实质推进 · FrontierOR R38 离线升至 1.038678 (+116.23 sum bps) · QuantumAI R47c sidecar 入账 & R48 定案",
+        "en": "2 Flagships Advanced · FrontierOR R38 Offline 1.038678 (+116.23 sum bps) · QuantumAI R47c Sidecar & R48 Cross-Verify"
+      },
+      "overview": {
+        "zh": "FrontierOR 线上 R37 Sub #2 验真达 1.03722500，并完成 R38 双引擎 DR 与原生 m6-solver-vm Docker G0+G1+G2+G3 单调晋级（离线等价分升至 1.038678，距 #1 仅差 240.25 sum bps）；QuantumAI 完成 R47c sidecar 实测与 R48 双引擎 DR 交叉验证定案（当前 gate=PHASE0_REQUIRED / BLOCK，streak=2，保留 build_v6 33.81753× 不变）；Name That LLM 维持 ACTIVE / ALLOW；DR 报告总库新增 6 篇升至 243 篇。",
+        "en": "FrontierOR verified R37 Sub #2 online at 1.03722500 and completed R38 dual-engine DR plus native m6-solver-vm Docker G0+G1+G2+G3 monotone promotion (offline equivalent 1.038678, 240.25 sum bps behind #1). QuantumAI logged R47c sidecar telemetry and closed R48 dual-engine DR cross-verification (gate=PHASE0_REQUIRED/BLOCK, streak=2, build_v6 33.81753x preserved). Name That LLM remained ACTIVE/ALLOW. Indexed DR reports rose +6 to 243."
+      },
+      "metrics": [
+        {
+          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "value": "2 (+1 active)"
+        },
+        {
+          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "value": "243 (+6)"
+        },
+        {
+          "label": { "zh": "离线储备新纪录", "en": "New Offline Best" },
+          "value": "FOR R38 1.038678 (+116.23 sum bps)"
+        },
+        {
+          "label": { "zh": "总线当日交付", "en": "Bus Tasks Closed Today" },
+          "value": "40 core"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "frontieror-challenge",
+          "tier": "tier1",
+          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "score_line": {
+            "zh": "离线 1.038678 (R38) / 线上 1.03722500 (R37 Sub#2) vs #1 1.041681 · streak=0",
+            "en": "Offline 1.038678 (R38) / Live 1.03722500 (R37 Sub#2) vs #1 1.041681 · streak=0"
+          },
+          "status_tag": { "zh": "R38 晋级封存 · R39 DR 推进", "en": "R38 Promoted · R39 DR Active" },
+          "highlights": {
+            "zh": [
+              "R37 Sub #2 线上验真录得 1.03722500（streak=0）；完成 R38 双引擎 DR + 零历史交叉验证（DEC-FOR-R38-CROSSVERIFY-20261231），锁定防雷 LM-FOR-R38-01..11。",
+              "原生 m6-solver-vm Docker 执行 R38 G0+G1+G2+G3（12/12 PASS，测毕立即确认 TERMINATED）：单调晋级 R38-U1（wang2019_lmts +97.43 bps L60）、R38-U3（cordeau2006 +8.74 bps L60，SE=0）与 R38-U4（bodur2017 +3.13 bps L60，SE=0）。",
+              "离线等价总分升至 1.038678（+116.23 sum bps，距 #1 1.04168114 收窄至 240.25 sum bps）；R38-U2（barnhart2000）按 V>128 零侵入分流封存，Testing stage 关闭期间保留 4/4 配额并转入 R39 DR。"
+            ],
+            "en": [
+              "Verified R37 Sub #2 online at 1.03722500 (streak=0) and closed R38 dual-engine DR plus zero-history cross-verification (DEC-FOR-R38-CROSSVERIFY-20261231), guarding LM-FOR-R38-01..11.",
+              "Executed R38 G0+G1+G2+G3 inside native m6-solver-vm Docker (12/12 PASS, VM confirmed TERMINATED), monotonically promoting R38-U1 (wang2019_lmts +97.43 bps L60), R38-U3 (cordeau2006 +8.74 bps L60, SE=0), and R38-U4 (bodur2017 +3.13 bps L60, SE=0).",
+              "Lifted offline equivalent score to 1.038678 (+116.23 sum bps, 240.25 sum bps behind #1 1.04168114); isolated R38-U2 (barnhart2000) under V>128 routing, preserved 4/4 quota while testing stage is closed, and transitioned to R39 DR."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-quantum-circuit",
+          "tier": "tier1",
+          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "score_line": {
+            "zh": "本地 build_v6 33.81753× / R47c 352.1175B (32.235377×) vs #1 37.99796× · streak=2",
+            "en": "Local build_v6 33.81753x / R47c 352.1175B (32.235377x) vs #1 37.99796x · streak=2"
+          },
+          "status_tag": { "zh": "PHASE0_REQUIRED · R48 定案", "en": "PHASE0_REQUIRED · R48 Closed" },
+          "highlights": {
+            "zh": [
+              "R47c sidecar 实测入账：--no-gvn 2048-shot / 140,288 traj 零误差（0/0/0/0），E[Toff]=361,696.26、Cost_B=352.1175B（32.235377×）；拦截 gvn=1 与 Stage-3 cx(B_live, q1[0]) 别名导致的 ValErr=128（不可交付）。",
+              "完成 R48 双引擎 DR + 独立交叉验证定案（DEC-quantumai-R48-CROSSVERIFY-001）：证伪 Montgomery 批量求逆（I/M<3）与 Stage-4 经典预扫描，拦截 LM-QAI-R48-02 ts512 操作数长度错配（实际省约 57.8% 而非 72.4%）。",
+              "锁定 U1..U4 实验单（塔式 HMR+CZ_IF 擦除 -> 修正长度双步折叠 pre-gate -> ZN_PDL4 -> 904->900Q）；当前 director 门禁为 PHASE0_REQUIRED / BLOCK（streak=2），保持 build_v6 33.81753× 只读不提交。"
+            ],
+            "en": [
+              "Logged R47c sidecar telemetry: --no-gvn 2048-shot / 140,288 trajectories achieved 0/0/0/0 errors with E[Toff]=361,696.26 and Cost_B=352.1175B (32.235377x); rejected gvn=1 after detecting Stage-3 cx(B_live, q1[0]) aliasing (ValErr=128).",
+              "Closed R48 dual-engine DR and independent cross-verification (DEC-quantumai-R48-CROSSVERIFY-001): falsified batch Montgomery inversion (I/M<3) and Stage-4 classical pre-scan, and caught LM-QAI-R48-02 ts512 operand length mismatch (~57.8% savings vs claimed 72.4%).",
+              "Locked U1..U4 experiment queue (tower HMR+CZ_IF erasure, corrected double-step folding pre-gate, ZN_PDL4, 904->900Q); director gate stands at PHASE0_REQUIRED/BLOCK (streak=2) with build_v6 33.81753x preserved."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-name-that-llm",
+          "tier": "tier1",
+          "name": { "zh": "Kaggle Name That LLM ($50k)", "en": "Kaggle Name That LLM ($50k)" },
+          "score_line": {
+            "zh": "线上 0.767 (#60610827) / 本地 R5-E1 0.850388 vs #1 0.862 · streak=0",
+            "en": "Live 0.767 (#60610827) / Local R5-E1 0.850388 vs #1 0.862 · streak=0"
+          },
+          "status_tag": { "zh": "ACTIVE / ALLOW · 备战 R5-E2..E5", "en": "ACTIVE / ALLOW · R5-E2..E5 Next" },
+          "highlights": {
+            "zh": [
+              "保持 ACTIVE / ALLOW（streak=0），线上最佳 #60610827 = 0.767，本地已封存 R5-E1 C++17 Author-Constrained CC + Bethe-Permanent BP（规范 4 布局 5 折 MEAN_4L = 0.850388）。",
+              "准备接力推进 Colab GPU R5-E2..E5 阶段训练与融合冲刺 #1。"
+            ],
+            "en": [
+              "Maintained ACTIVE/ALLOW (streak=0) with live best #60610827 = 0.767 and local R5-E1 C++17 Author-Constrained CC + Bethe-Permanent BP buffer (canonical 4-layout 5-fold MEAN_4L = 0.850388).",
+              "Preparing Colab GPU execution for R5-E2..E5 toward #1."
+            ]
+          }
+        }
+      ],
+      "bus_and_kb": {
+        "zh": [
+          "DR-Reports-Index 同步至 243 篇（较昨日新增 +6 篇：FrontierOR R38 三件套 + QuantumAI R48 三件套）。",
+          "总线当日闭环 40 项核心任务，含 FrontierOR R38 执行与多轮 VM Failover 迁移。",
+          "修复 u20x_scheduler python3 解析回退系统 Python 3.9 导致的每日汇总任务 rc=1 故障，并补齐 12-30 / 12-31 两日归档。"
+        ],
+        "en": [
+          "Synced DR-Reports-Index to 243 reports (+6: FrontierOR R38 trio and QuantumAI R48 trio).",
+          "Closed 40 core bus tasks today, including FrontierOR R38 execution and VM failover migrations.",
+          "Fixed u20x_scheduler python3 resolving to system Python 3.9 (causing rc=1 on daily summary runs) and backfilled 2026-12-30 / 2026-12-31 entries."
+        ]
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "source": "curated",
+      "headline": {
+        "zh": "3 场 Tier 1 主力赛全线突破 · FrontierOR R37 线上破纪录 1.03712941 · Name That LLM #60610827 出分 0.767 & R5-E1 跃升 0.850388 · QuantumAI R47b 合入 353.0957B",
+        "en": "All 3 Tier-1 Flagships Advanced · FrontierOR R37 Live 1.03712941 · Name That LLM #60610827 0.767 & R5-E1 0.850388 · QuantumAI R47b 353.0957B"
+      },
+      "overview": {
+        "zh": "三大 Tier 1 冲榜赛同日实质突破：FrontierOR 完成 R36 封存与 R33–R36 独立 5 轮复盘，R37 Sub #1（272849be）线上暴涨至 1.03712941（缺口腰斩）；Name That LLM R4 出分 0.767 创线上新高，随后 R5-E1 C++17 核将本地 5 折拉升至 0.850388；QuantumAI 完成 R47b 三路前置基建合入（--no-gvn 353.0957B 零误差）并启动 R47c 双路冲刺；DR 报告总库新增 6 篇升至 237 篇。",
+        "en": "All three Tier-1 flagships delivered breakthroughs: FrontierOR sealed R36, closed the R33-R36 5-round retro, and hit live best 1.03712941 with R37 Sub #1 (halving the gap to #1). Name That LLM scored a live best 0.767 on R4 #60610827 and jumped local 5-fold MEAN_4L to 0.850388 with R5-E1 C++17. QuantumAI merged the 3-pillar R47b sprint (353.0957B --no-gvn, 0 errors) and launched dual R47c workstreams. Indexed DR reports rose +6 to 237."
+      },
+      "metrics": [
+        {
+          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "value": "3"
+        },
+        {
+          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "value": "237 (+6)"
+        },
+        {
+          "label": { "zh": "今日线上新纪录", "en": "New Live Bests" },
+          "value": "FOR 1.03712941 · NTL 0.767"
+        },
+        {
+          "label": { "zh": "总线当日交付", "en": "Bus Tasks Closed Today" },
+          "value": "184 core"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "frontieror-challenge",
+          "tier": "tier1",
+          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "score_line": {
+            "zh": "1.03712941 (R37 Sub#1 实盘新纪录) vs #1 1.04168114 · streak=0",
+            "en": "1.03712941 (R37 Sub#1 Live Best) vs #1 1.04168114 · streak=0"
+          },
+          "status_tag": { "zh": "R33–R36 复盘闭环 · Sub#2 提交", "en": "R33-R36 Retro Closed · Sub#2 Queued" },
+          "highlights": {
+            "zh": [
+              "完成 R36 原生 m6-solver-vm 官方 Docker G1 12/12 PASS 与 r36_locked_buffer 封存，随后闭环强制 R33–R36 双引擎独立 5 轮阶段复盘 + 零历史对抗交叉验证（verify_retro_r33_r36.py 6/6 PASS，拦截 LM-FOR-R37-01..08 并升级 G2-DiffScoped-CRN）。",
+              "R37 Staged Sub #1 (272849be) 线上实盘录得 1.03712941（25/25 PASS，较 R34-B 1.03481854 暴涨 +23.11 bps 均值 / +184.87 bps 总和），距 #1 1.04168114 缺口腰斩至 364.14 sum bps。",
+              "Staged Sub #2 合入 U5b cordeau2006 (+30.10 bps，51.129s) 与 wang2019_lmts 基线回退并通过云端 12/12 容器门禁后提交（m6-solver-vm 确认 TERMINATED）。"
+            ],
+            "en": [
+              "Completed R36 native m6-solver-vm Docker G1 12/12 PASS and r36_locked_buffer seal, followed by mandatory R33-R36 dual-engine 5-round retro + zero-history cross-verification (verify_retro_r33_r36.py 6/6 PASS, catching LM-FOR-R37-01..08 and upgrading G2-DiffScoped-CRN).",
+              "R37 Staged Sub #1 (272849be) scored 1.03712941 live (25/25 PASS, +23.11 bps mean / +184.87 bps sum vs R34-B 1.03481854), halving the gap to #1 (1.04168114) to 364.14 sum bps.",
+              "Staged Sub #2 merged U5b cordeau2006 (+30.10 bps, 51.129s) and wang2019_lmts baseline recovery, passed 12/12 container gate, and submitted (m6-solver-vm TERMINATED)."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-name-that-llm",
+          "tier": "tier1",
+          "name": { "zh": "Kaggle Name That LLM ($50k)", "en": "Kaggle Name That LLM ($50k)" },
+          "score_line": {
+            "zh": "线上 0.767 (#60610827) / 本地 R5-E1 0.850388 vs #1 0.866 · streak=0",
+            "en": "Live 0.767 (#60610827) / Local R5-E1 0.850388 vs #1 0.866 · streak=0"
+          },
+          "status_tag": { "zh": "R4 出分 · R5-E1 门禁全过", "en": "R4 Scored · R5-E1 Verified" },
+          "highlights": {
+            "zh": [
+              "R4 9-Regime 零退化架构线上出分 #60610827 = 0.767（零超时新纪录，+10 bps vs R2 0.766、+520 bps vs R3 0.715，MEAN_4L = 0.808658）。",
+              "完成 R5 双引擎独立 DR + 零历史 10-Regime 对抗交叉验证（查明 dp_groups=0 双重根因并永久置 sinkhorn_w=0.0）。",
+              "落地 R5-E1 C++17 Author-Constrained CC + Tempered-Bayes Bethe-Permanent BP 与 FP16 Shared-KV DynamicCache，规范 4 布局 5 折 MEAN_4L 跃升至 0.850388（+417.30 bps vs R4，Tier-2 UnseenBank 1000/1000 bootstrap 全胜）。"
+            ],
+            "en": [
+              "R4 9-regime zero-regression architecture scored #60610827 = 0.767 live (zero-timeout best, +10 bps vs R2 0.766 / +520 bps vs R3 0.715, MEAN_4L = 0.808658).",
+              "Closed R5 dual-engine DR and zero-history 10-regime adversarial cross-verification (isolated dp_groups=0 dual root cause and permanently set sinkhorn_w=0.0).",
+              "Shipped R5-E1 C++17 Author-Constrained CC + Tempered-Bayes Bethe-Permanent BP and FP16 Shared-KV DynamicCache, lifting canonical 4-layout 5-fold MEAN_4L to 0.850388 (+417.30 bps vs R4, 1000/1000 bootstrap wins on Tier-2 UnseenBank)."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-quantum-circuit",
+          "tier": "tier1",
+          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "score_line": {
+            "zh": "本地 build_v6 33.81753× / r47b_sprint 353.0957B (--no-gvn) vs #1 37.99796×",
+            "en": "Local build_v6 33.81753x / r47b_sprint 353.0957B (--no-gvn) vs #1 37.99796x"
+          },
+          "status_tag": { "zh": "r47b_sprint 落地 · R47c 启动", "en": "r47b_sprint Shipped · R47c Launched" },
+          "highlights": {
+            "zh": [
+              "归档 R47b 三件套（Gemini DR + AWS Quick DR + 独立零历史交叉验证，拦截双引擎 emit_dots 2× 单价误算与 m=2 归因幻觉）。",
+              "合入 P1+P2+P3 三路前置基建至 r47b_sprint（904Q）：--no-gvn E[Toff]=362,701.09 / Cost_B=353.0957B（较 r47_pregates 净省 -1,732.86 CCX，全 36 权重 0 误差）。",
+              "保持 build_v6 33.81753× 只读不提交，派生 r47c_p1_stage3_mont 与 r47c_p2_bco_stage12 双隔离工作区并行冲刺 < 304.9721B。"
+            ],
+            "en": [
+              "Archived R47b trio (Gemini DR + AWS Quick DR + independent zero-history cross-verification, catching emit_dots 2x cost error and m=2 attribution hallucination).",
+              "Merged P1+P2+P3 pillars into r47b_sprint (904Q): --no-gvn E[Toff]=362,701.09 / Cost_B=353.0957B (-1,732.86 CCX vs r47_pregates, 0 errors across all 36 weights).",
+              "Kept build_v6 33.81753x locked and spawned parallel r47c_p1_stage3_mont and r47c_p2_bco_stage12 workspaces toward < 304.9721B."
+            ]
+          }
+        }
+      ],
+      "bus_and_kb": {
+        "zh": [
+          "DR-Reports-Index 新增 FrontierOR R33–R36 复盘三件套与 NameThatLLM R5 三件套，总库升至 237 篇。",
+          "Obsidian 新增独立复盘页 FrontierOR-5Round-Retro-R33-R36，并更新 sol-frontieror、sol-name-that-llm 与 sol-quantumai。",
+          "总线当日闭环 184 项核心任务，覆盖 FrontierOR R36/R37、QuantumAI R47b 与 ARM64 watchdog 验证等。"
+        ],
+        "en": [
+          "Indexed FrontierOR R33-R36 retro trio and NameThatLLM R5 trio, lifting DR-Reports-Index to 237 reports.",
+          "Added FrontierOR-5Round-Retro-R33-R36 retrospective note in Obsidian and updated sol-frontieror, sol-name-that-llm, and sol-quantumai.",
+          "Closed 184 core bus tasks across FrontierOR R36/R37, QuantumAI R47b, and ARM64 watchdog verification."
+        ]
+      }
+    },
     {
       "date": "2026-12-29",
       "source": "curated",

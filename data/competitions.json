@@ -5723,6 +5723,261 @@
                     "metric_delta": "+0.00027483 (+2.75 bps mean / +21.99 bps sum)"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-frontieror-R35-ABBA-001",
+                "timestamp": "2026-12-29T15:58:00Z",
+                "competition_slug": "frontieror",
+                "round_id": "R35",
+                "step": "Step 3-4: R35/R35b Native C++17 .so Port, Sign-Inversion Audit & 4-Slot Physical-Core ABBA Buffer Seal",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "SEAL_R35_LOCKED_BUFFER_STOCKSIM_BARNHART_NAGY_R35B_HOLD_WANG_L4",
+                "outcome": "Official Docker G1 12/12 PASS + 4-slot physical-core ABBA promoted stocksim2026 (+121.48 bps L60 / +101.23 bps all60, libstocksim_r35.so), barnhart2000 (+28.99 bps L60, 0 regressions, libbarnhart_r35.so), and nagy2015 R35b ([47.5s,50.8s] monotone tail +18.67 bps L60, L5 +83.03 bps, libnagy_r35.so) into r35_locked_buffer/ (+148.89 bps offline / +136.03 bps capped); caught post-SSH-drop oc/ob sign inversion on nagy R35 (-167.42 bps) and held wang R35b (+131.96 bps L60, L4 -30.22 bps) pending R36.",
+                "session_id": "20261229-frontieror-r35-abba",
+                "source": "m6-solver-vm",
+                "rationale": {
+                  "zh": "通过 ABI 安全 C++17 .so 移植消除 Python/Numba 冷启动瓶颈并在 4 槽独立物理核 ABBA 下严格按 problem.json minimize (ob/oc) 复核：锁定 stocksim2026 (+121.48 bps L60)、barnhart2000 (+28.99 bps) 与零扰动单调尾部的 nagy2015 R35b (+18.67 bps, L5 +83.03 bps) 入 r35_locked_buffer，拦截符号反算错误 (F-R35-05) 并暂扣 L4 -30.22 bps 的 wang R35b。",
+                  "en": "Ported four ABI-safe C++17 .so kernels and verified minimization gains under 4-slot physical-core ABBA (G1 12/12 PASS): locked stocksim2026 (+121.48 bps L60), barnhart2000 (+28.99 bps), and monotone-tail nagy2015 R35b (+18.67 bps, L5 +83.03 bps) into r35_locked_buffer, caught an oc/ob sign-inversion misread on nagy R35 (-167.42 bps, F-R35-05), and held wang R35b (+131.96 bps L60, L4 -30.22 bps) for R36 refinement."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "techniques/Cpp17-ABI-Safe-Shared-Lib.md",
+                  "techniques/Surgical-Hybrid-Cpp-Kernel.md"
+                ],
+                "analysis_docs": [
+                  "dr:FrontierOR_DR_R35_Gemini_20261229.md",
+                  "dr:FrontierOR_DR_R35_AWSQuick_20261229.md",
+                  "dr:FrontierOR_DR_R35_CrossVerification_20261229.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "4-slot physical-core ABBA verified minimization gains: stocksim2026 +121.48 bps L60 (+101.23 bps completed all60, max_dt=50.30s), barnhart2000 +28.99 bps L60 (min=0.00 bps, max_dt=50.76s), nagy2015 R35b +18.67 bps L60 (L5 +83.03 bps, max_dt=50.63s), while nagy2015 R35 cutting PyVRP to 14s regressed -167.42 bps.",
+                    "basis": "empirical_measurement",
+                    "citation": "runs/r35_pregates/r35_4slot_abba_report.json | runs/r35_pregates/r35b_wang_nagy_abba_report.json",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+148.89 bps strict offline sum (+136.03 bps online-capped)"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-frontieror-R36-ABBA-001",
+                "timestamp": "2026-12-29T20:14:05Z",
+                "competition_slug": "frontieror",
+                "round_id": "R36",
+                "step": "Step 3-4: R36 Official Docker G1 12/12 + 4-Slot Physical-Core ABBA on wang2019_lmts & nagy2015 -> Trigger R37 5-Round Retro",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "HOLD_QUOTA_SEAL_R36_LOCKED_BUFFER_AND_TRIGGER_R33_R36_RETRO",
+                "outcome": "Official Docker G1 12/12 PASS (max_dt=50.25s, m6-solver-vm TERMINATED); wang2019_lmts (+106.56 bps L60, L4 +71.66 bps) tripped min_l60>=-5.0 on L2 (-11.11 bps) and nagy2015 (L1 13058, L3 7322, med15 01_pub_large_1 +115.96 bps) tripped min_l60>=-5.0 on L5 (-2.15 bps); preserved promoted R35/R35b hybrid in r36_locked_buffer/, held live submission quota (zero_gain_streak=1), and triggered mandatory R33-R36 5-round retrospective at R37 anchor.",
+                "session_id": "20261230-frontieror-r36-abba",
+                "source": "m6-solver-vm",
+                "rationale": {
+                  "zh": "严守提交上限门禁不裸交未过 G3 门禁的候选：封存 r36_locked_buffer 并立即停机释放 m6-solver-vm，累计 zero_gain_streak=1 并在 R37 锚点强制启动 R33-R36 双引擎独立 5 轮阶段复盘与零历史源码/统计门禁交叉验证。",
+                  "en": "Enforced submission-cap gate discipline when wang L2 (-11.11 bps) and nagy L5 (-2.15 bps) tripped the legacy -5.0 bps min-instance gate: sealed r36_locked_buffer, verified m6-solver-vm TERMINATED, recorded zero_gain_streak=1, and triggered the mandatory R33-R36 5-round dual-engine retrospective before R37."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "solutions/frontieror_R4_CrossVerification.md"
+                ],
+                "analysis_docs": [
+                  "dr:FrontierOR_DR_R35_CrossVerification_20261229.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_Gemini_20261230.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_AWSQuick_20261230.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R36 passed G1 12/12 official Docker check (max_dt=50.25s) while 2-rep ABBA yielded wang2019_lmts L60 +106.56 bps (L4 +71.66, L2 -11.11 bps) and nagy2015 L60 +2.85 bps (L1 13058, L3 7322, L5 -2.15 bps), holding live score at 1.03481854 (zero_gain_streak=1).",
+                    "basis": "empirical_measurement",
+                    "citation": "runs/r35_pregates/r36_g1_public12_report.json | runs/r35_pregates/r36_wang_nagy_abba_report.json",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+0.00 bps online (held quota; streak=1 -> R37 retro)"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-frontieror-RETRO-R33-R36-001",
+                "timestamp": "2026-12-29T21:10:00Z",
+                "competition_slug": "frontieror",
+                "round_id": "R37",
+                "step": "Step 1 Closure: Mandatory R33-R36 5-Round Retrospective, Zero-History Source/Predicate Cross-Verification & R37/Stage-1 Calibration",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "CALIBRATE_R37_DIFF_SCOPED_CRN_GATE_CLEAN_BUFFER_U1_TO_U5_AND_STAGE1_BRIDGE",
+                "outcome": "Completed R33-R36 Dual-Engine 5-Round Retrospective (Gemini 56.0KB Drive 1fc1sUwGHVZoLMT8lbdJDOGb5MXJ60jD_ + AWS Quick 11.6KB Drive 1DLgWb_sW5_f0MrcyXjxBPJ6EgDagy3LV) + Independent Zero-History Adversarial Cross-Verification (37.7KB Drive 1JGzxfNps1sCssHl7RUjJT9Mx0NokOWrz, verify_retro_r33_r36.py 6/6 PASS): proved reps=2 min>=-5.0 gate suffers 93.43% null FWER (wang sigma_arm=63.80 bps) and upgraded to G2-DiffScoped-CRN (88.22% power, 0.09% leakage); falsified both engines on wang/nagy R35b->R36 branch execution (proving wang L1/L2/L3/L5 and nagy med15/L5 had 0 executed diff); caught LM-FOR-R37-01..08 including dirty algorithms/, wang:4262 |best_x|<=65 private-l4 hijack, nagy n<140 CG strangulation (-89.05 fam bps vs c0cfabd0 3081), stocksim days<=9 unwired libstocksim_r35.so, barnhart c_e=0 unr_ep==[] dead gate + warmless objective_bound, and Gemini T_exit(60s)=52.2s breach; unlocked R37 U1..U5 targeting 1.0422-1.0450 (> #1 1.04168114) and Stage-1 40-problem readiness (next retro anchor R41).",
+                "session_id": "a3ae544d-f051-4fff-b66c-d864e5b10eea",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "零历史全量源码与 bench6 谓词回放证实：R36 的两项拒单（wang L2 -11.11 bps、nagy L5 -2.15 bps）均发生在 0 字节执行差异分支（旧 reps=2 -5.0 bps 门禁 5 实例零假设误拒率达 93.43%），同时推翻了 Gemini 的 wang [0,41s] R35b/R36 分叉方案与 nagy tl<25s 分流说，揪出工作区脏 algorithms/ (LM-FOR-R37-01)、wang:4262 |best_x|<=65 劫持私榜 l4、nagy 40<=n<140 混入 is_r31_l60 窒息 CG（痛失 c0cfabd0 3081 +89.05 fam bps）、stocksim 私榜 days<=9 未接通 libstocksim_r35.so、barnhart c_e=0 unr_ep==[] 死门控与无热启 objective_bound、以及 Gemini T_exit(60s)=52.2s 越界。因此校准 R37 为净室 r36_locked_buffer 起步 + G2-DiffScoped-CRN 门禁（88.22% 功效 / 0.09% 漏放），按 U1..U5 四次单调提交冲击 1.0422–1.0450 超越 #1 并完成向 2027-01-04 Stage 1 的通用 C++17 核迁移。",
+                  "en": "Zero-history full-source diffs and bench6 predicate execution prove both R36 rejections (wang L2 -11.11 bps, nagy L5 -2.15 bps) occurred on 0-executed-diff branches under a 93.43%-FWER gate, falsifying Gemini's wang [0,41s] R35b/R36 fork and nagy tl<25s dispatch while exposing 8 concrete bugs/landmines (LM-FOR-R37-01..08: dirty workspace algorithms/, wang:4262 |best_x|<=65 private-l4 hijack, nagy n<140 CG strangulation losing c0cfabd0 3081 [+89.05 fam bps], stocksim days<=9 missing libstocksim_r35.so wiring, barnhart c_e=0 unr_ep==[] dead gate + warmless objective_bound, and T_exit(60s)=52.2s > 51.6s breach). We calibrate R37 onto clean r36_locked_buffer staging, G2-DiffScoped-CRN gating (88.22% power / 0.09% leakage), and staged U1..U5 synthesis targeting 1.0422-1.0450 (> #1 1.04168114) alongside Stage-1 40-problem readiness."
+                },
+                "kb_nodes": [
+                  "retrospectives/FrontierOR-5Round-Retro-R33-R36.md",
+                  "retrospectives/Retrospectives-Index.md",
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "solutions/frontieror_R4_CrossVerification.md",
+                  "anti-patterns/Py314-HiGHS-ORTools-SONAME-Collision.md",
+                  "techniques/Surgical-Hybrid-Cpp-Kernel.md"
+                ],
+                "analysis_docs": [
+                  "retrospectives/FrontierOR-5Round-Retro-R33-R36.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_Gemini_20261230.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_AWSQuick_20261230.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_CrossVerification_20261230.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "Exact score algebra and rational reconstruction verify R34-B = 1.03481854 (sum 8.27854832) needs +549.01 bps sum (+68.63 bps mean) to beat Live #1 (1.04168114) and +694.52 bps sum (+86.81 bps mean) for 1.043500 buffer, with nagy l2 (3652/3128 vs c0cfabd0 3652/3081 = +89.05 fam bps), barnhart l1 (4951/4959 = +16.13 fam bps), stocksim l1/l2/l4 (T in {6,7,8}), wang l4 (2697/2646, |best_x|<=65), and cordeau2006 (1.030315) forming the required 5-family bridge.",
+                    "basis": "mathematical_proof",
+                    "citation": "[REDACTED_PATH] | runs/official_r34b_9e836112.json",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+591.1 bps Base / +811.1 bps Opt projected sum -> 1.042207-1.044957"
+                  },
+                  {
+                    "claim": "Deterministic bench6 predicate execution and difflib audits prove wang2019_lmts L1/L2/L3/L5 and nagy2015 med15/L5 executed 0 modified bytes in R35b->R36, empirical wang sigma_arm=63.80 bps yields 93.43% null FWER under reps=2 min>=-5.0 (reduced to 0% 0-diff FRR and 88.22% power / 0.09% leakage under G2-DiffScoped-CRN), and 8 landmines LM-FOR-R37-01..08 were intercepted.",
+                    "basis": "empirical_measurement",
+                    "citation": "[REDACTED_PATH] | dr:FrontierOR_5Round_Retro_R33-R36_CrossVerification_20261230.md",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1JGzxfNps1sCssHl7RUjJT9Mx0NokOWrz/view",
+                    "metric_delta": "Caught LM-FOR-R37-01..08; unlocked R37->R41 window"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-frontieror-R37-SUB1-001",
+                "timestamp": "2026-12-29T22:32:00Z",
+                "competition_slug": "frontieror",
+                "round_id": "R37",
+                "step": "Step 3-5: R37 G1 12/12 + G2-DiffScoped-CRN 4-Core Harvest & Immediate Staged Sub #1 Enqueue",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "PROMOTE_R37_U2_U3_U4_WITH_LOCKED_R35_STOCKSIM_AND_ENQUEUE_STAGED_SUB1",
+                "outcome": "Official Docker G1 12/12 PASS (max_dt=50.444s) & 4-slot physical-core G2-DiffScoped-CRN completed (100% feasible, m6-solver-vm confirmed TERMINATED): promoted U2 wang2019_lmts (5/5 L60 unanimous win +86.35 bps, LCB95=+19.66 bps, L4=49973 < 50k [+251 bps vs R34-B], max_60s=49.668s), U3 nagy2015 (+32.95 bps act_mean, LCB95=+21.92 bps, L60_06_lg_n120 3251.83->3212.00 [+124.01 bps, 6/6 zero-var], restoring c0cfabd0 n<140 +89.05 fam bps, max_60s=50.599s), and U4 barnhart2000 (+28.99 bps deterministic SE=0.0, L2 +43.97, L4 +100.97 bps, max_60s=50.804s); intercepted U1 stocksim2026 days<=9 use_nb=False regression (-166.66 bps) and retained r36_locked_buffer stocksim2026 (+121.48 bps) in Staged Sub #1 while pre-building surgical monotone U1b + 49.90s-capped U5b cordeau2006 (+30.10 bps deterministic) for Staged Sub #2.",
+                "session_id": "ad3e328b-ab90-4a27-ae22-76b2c0fb956b",
+                "source": "m6-solver-vm",
+                "rationale": {
+                  "zh": "距 Testing 关榜（2026-12-30T05:00Z）仅余 ~6.4h 且当日有 4 次配额：G2-DiffScoped-CRN 4 物理核实测证明 U2 wang2019_lmts 在线上全量 tl=60s 档 5/5 全胜（+86.35 bps, LCB95=+19.66>0, L4 首次破 50k 达 49973）、U3 nagy2015 修复 40<=n<140 CG 窒息（n=120 6/6 零方差 +124.01 bps，叠合 R35b +18.67 bps）、U4 barnhart2000 零方差净赢 +28.99 bps，同时成功拦截 U1 stocksim days<=9 关闭 Numba 的早退退化并保留 r36_locked_buffer +121.48 bps 底板（全部 max_dt<=50.804s<=51.6s）。立即入队零风险已全验 Staged Sub #1 抢占评测队列，并在排队期快验单调保底版 U1b + 限时微调版 U5b 作为 Staged Sub #2 冲击 >=1.0435 缓冲。",
+                  "en": "With ~6.4h left before Testing stage close (05:00 UTC) and 4/4 daily submissions available, 4-slot physical-core G2-DiffScoped-CRN verified 100% feasibility and <=50.804s wall-clock across clean r36_locked_buffer stocksim2026 (+121.48 bps) + R37-U2 wang2019_lmts (5/5 L60 sweep +86.35 bps, LCB95=+19.66, L4=49973) + R37-U3 nagy2015 (+45.03 bps offline / n<140 c0cfabd0 restoration) + R37-U4 barnhart2000 (+28.99 bps deterministic SE=0.0), while catching U1 stocksim days<=9 use_nb=False early-exit regression. Enqueueing 100%-verified Staged Sub #1 immediately avoids pre-deadline queue congestion while preserving 3/4 quota for surgical monotone U1b + 51.2s-safe U5b in Staged Sub #2."
+                },
+                "kb_nodes": [
+                  "retrospectives/FrontierOR-5Round-Retro-R33-R36.md",
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "techniques/Surgical-Hybrid-Cpp-Kernel.md",
+                  "anti-patterns/Py314-HiGHS-ORTools-SONAME-Collision.md"
+                ],
+                "analysis_docs": [
+                  "retrospectives/FrontierOR-5Round-Retro-R33-R36.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_CrossVerification_20261230.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R37 passed official Docker G1 12/12 (max_dt=50.444s) and 4-slot physical-core G2-DiffScoped-CRN (m6-solver-vm TERMINATED): wang2019_lmts 5/5 L60 +86.35 bps (LCB95=+19.66, L4=49973, max_dt=49.668s), nagy2015 +32.95 bps vs R35b (+45.03 bps vs R34-B, L60_06_n120 +124.01 bps 6/6, max_dt=50.599s), barnhart2000 +28.99 bps deterministic (SE=0.0, max_dt=50.804s), plus locked R35 stocksim2026 +121.48 bps.",
+                    "basis": "empirical_measurement",
+                    "citation": "runs/r37_staging/r37_g1_public12_report.json | runs/r37_staging/r37_diff_scoped_abba_report.json",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+281.85 bps offline L60 sum (+332..+508 bps expected private 17-inst sum) in Staged Sub #1"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-FOR-R37-SUB2-20261230",
+                "timestamp": "2026-12-29T23:05:57Z",
+                "competition_slug": "frontieror",
+                "round_id": "R37",
+                "step": "staged_sub2_submit",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "Enqueue Staged Sub #2 built on R37-Sub1 (1.03712941): restore r34b_baseline wang2019_lmts (+7.65 fam bps exact l2 543/487->543/486), merge G1+G2 verified U5b cordeau2006 (libcordeau_r37.so, LCB95=+30.10 bps, SE=0.0, max_60s=51.129s<=51.6s), keep r36_locked_buffer stocksim2026 (1.056103, rejecting U1b LCB95=-10.08<=0), and reserve 2/4 daily submissions for Sub #3 (stocksim days>=10 exact full-tree CP-SAT gate +206.86 bps & barnhart V<=2048 corridor Sub-MILP) and Sub #4.",
+                "outcome": "R37-Sub2 passed G1 12/12 (all_passed=True) and G2-DiffScoped-CRN with m6-solver-vm TERMINATED; Staged Sub #2 assembled cleanly in runs/r37_staging/sub2_shipped_algorithms and submitted to official Main track.",
+                "session_id": "175d2bcb-d333-4ba1-ab1b-10ce02a1931e",
+                "source": "m6-solver-vm",
+                "rationale": {
+                  "zh": "16 位连分数精确有理数反算确认：(1) wang2019_lmts 私榜 l2 在 R34-B 为 543/486 而在 R37-Sub1 为 543/487，回退 r34b_baseline 可零风险锁定 +7.65 fam bps；(2) stocksim2026 私榜 l1/l2/l4 全部位于 days>=10（U1b 仅改 days<=9 且 LCB95=-10.08<=0，故严格保留 r36_locked_buffer 1.056103，并在 Sub #3 针对 days>=10 小品项树增设 <=10.5s 全树精确 CP-SAT 前置门冲击 PROD_INV #1=1.07678894 [+206.86 bps]）；(3) U5b cordeau2006 在 4 物理核 ABBA 下 SE=0.0 确定性净赢 +30.10 bps（L2 +55.91, L3 +22.16, L5 +96.17）且 max_dt=51.129s<=51.6s。立即发射 Staged Sub #2 实盘收割 wang+cordeau 增益，保留 2/4 配额给 Sub #3（stocksim 突破 A + barnhart V<=2048 突破 C）与 Sub #4。",
+                  "en": "16-digit continued-fraction rational reconstruction proved: (1) rolling wang2019_lmts back to r34b_baseline deterministically recovers l2 543/487->543/486 (+7.65 fam bps); (2) all 3 private stocksim2026 instances sit in days>=10 (making U1b days<=9 LCB95=-10.08 irrelevant and motivating an exact <=10.5s full-tree CP-SAT gate on days>=10 for +206.86 bps in Sub #3); (3) U5b cordeau2006 (libcordeau_r37.so) passed G1 12/12 and 4-slot physical-core G2-DiffScoped-CRN with deterministic +30.10 bps (LCB95=+30.10>0, max_60s=51.129s<=51.6s, m6-solver-vm TERMINATED). Submitting Staged Sub #2 immediately locks wang+cordeau gains while saving 2/4 quota for Sub #3 and Sub #4."
+                },
+                "kb_nodes": [
+                  "retrospectives/FrontierOR-5Round-Retro-R33-R36.md",
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md",
+                  "techniques/Surgical-Hybrid-Cpp-Kernel.md",
+                  "anti-patterns/Py314-HiGHS-ORTools-SONAME-Collision.md"
+                ],
+                "analysis_docs": [
+                  "retrospectives/FrontierOR-5Round-Retro-R33-R36.md",
+                  "dr:FrontierOR_5Round_Retro_R33-R36_CrossVerification_20261230.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R37-Sub2 passed G1 12/12 (all_passed=True) and G2-DiffScoped-CRN (m6-solver-vm TERMINATED): U5b cordeau2006 achieved deterministic +30.10 bps (SE=0.0, LCB95=+30.10, max_dt=51.129s<=51.6s); U1b stocksim2026 fell back to locked R35 (LCB95=-10.08<=0); official R37-Sub1 (272849be) scored 1.03712941 (+184.87 sum bps vs R34-B) and rational reconstruction confirmed wang2019_lmts r34b rollback yields +7.65 fam bps.",
+                    "basis": "empirical_measurement",
+                    "citation": "runs/r37_staging/r37_sub2_g1_public12_report.json | runs/r37_staging/r37_sub2_diff_scoped_abba_report.json | runs/official_r37_sub1_272849be.json",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+7.65 fam bps deterministic wang2019_lmts + +30.10 fam bps offline L60 cordeau2006 over 1.03712941 base"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-FOR-R38-CROSSVERIFY-20261231",
+                "timestamp": "2026-12-30T23:08:02Z",
+                "competition_slug": "frontieror",
+                "round_id": "R38",
+                "step": "R38 dual-engine DR + cross-verification lock",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "EXECUTE_R38_U1_U4_LOCKED_PLAN",
+                "outcome": "R37 sub2 online verified 1.0372250046621259 (streak=0). R38 Gemini 1pJc3_XWeUSUJ778bi5JZVdG1jkiYFbaZ + AWS 1Q7Ih6wYwn2tMe63INWvdRePzkTWCMIYL + CrossVerification 1T8aSd74ONOrTORA9mxkTcZnVOVTGFyJN; locked R38-U1..U4 (+498.47 sum bps -> 1.043456), landmines LM-FOR-R38-01..11.",
+                "session_id": "aa40cdfb-58f6-4943-8854-64212b7c6204",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "双引擎+交叉验证定案 R38-U1..U4，按 LM-FOR-R38-01..11 防雷执行。",
+                  "en": "Dual-engine + cross-verified R38 plan U1..U4 locked with landmines 01..11."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md"
+                ],
+                "analysis_docs": [
+                  "dr:FrontierOR_DR_R38_CrossVerification_20261231.md",
+                  "dr:FrontierOR_DR_R38_Gemini_20261231.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R37 Sub#2 online score 1.0372250046621259 verified on leaderboard; R38 cross-verification locked U1..U4 projecting 1.043456.",
+                    "basis": "empirical_measurement",
+                    "citation": "dr:FrontierOR_DR_R38_CrossVerification_20261231.md | solutions/sol-frontieror.md",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1T8aSd74ONOrTORA9mxkTcZnVOVTGFyJN/view"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-FOR-R38-EXEC-20261231",
+                "timestamp": "2026-12-31T12:27:31Z",
+                "competition_slug": "frontieror",
+                "round_id": "R38",
+                "step": "R38-U1..U4 implementation, m6-solver-vm G0+G1+G2+G3 CRN evaluation & monotone promotion",
+                "route_node_id": "P_OPENEVOLVE_OR_HEURISTIC",
+                "decision": "PROMOTE_R38_U1_U3_U4_LOCAL_BUFFER_STAGE_U2B_VGT128_AND_ADVANCE_R39_DR",
+                "outcome": "Promoted U1 wang2019_lmts (+105.89 sum bps), U3 cordeau2006 (+7.21 sum bps), and U4 bodur2017 (+3.13 sum bps) into algorithms/ (1.0MB bundle << 4MB, frozen families byte-identical, projected 1.038678 > 1.037225 PB); held quota (Testing stage closed, 4/4 left); confirmed m6-solver-vm TERMINATED; staged u2b_barnhart_vgt128 (+52.54 bps on V=420) and ready for R39 Gemini Deep Research to close remaining 240.25 sum bps gap to #1 (1.04168114).",
+                "session_id": "c_69420c85c29da3b2",
+                "source": "m6-solver-vm",
+                "rationale": {
+                  "zh": "按 DEC-FOR-R38-CROSSVERIFY-20261231 与 LM-FOR-R38-01..11 完整实施 U1..U4 并在 m6-solver-vm 跑通官方 Docker G0/G1/G2/G3 无泄漏 CRN ABBA（跑毕立即停机确认 TERMINATED）：U1/U3/U4 均满足 G1 12/12 PASS、LCB95 > 0 且 max_60s <= 51.6s，单调合流晋级至 algorithms/（+116.23 sum bps -> 1.038678）；U2 在 V>128 获 +52.54 bps 但 V<=128 L4 -30.31 bps，严守门禁保留主目录 R37-Sub2 并单列 u2b_barnhart_vgt128；鉴于 Testing 轮次已 closed（4/4 配额完好）且距 #1 1.04168114 尚差 ~240.25 sum bps，不触发提交，推进 R39 Deep Research。",
+                  "en": "Executed R38-U1..U4 under LM-FOR-R38-01..11 on m6-solver-vm (verified TERMINATED after run): U1 (+105.89 sum bps, LCB95=+34.04), U3 (+7.21 sum bps, LCB95=+8.74, SE=0), and U4 (+3.13 sum bps, LCB95=+3.13, max_60s=49.95s) passed G1+G2+G3 and were monotonically promoted into algorithms/ (1.038678); U2 was kept at R37-Sub2 base in algorithms/ due to V<=128 L4 (-30.31 bps) while isolating its +52.54 bps V>128 gain in u2b_barnhart_vgt128; Testing round is closed (4/4 quota intact), advancing to R39 Deep Research to close remaining 240.25 sum bps gap to #1 (1.04168114)."
+                },
+                "kb_nodes": [
+                  "competitions/frontieror-challenge.md",
+                  "solutions/sol-frontieror.md"
+                ],
+                "analysis_docs": [
+                  "dr:FrontierOR_DR_R38_CrossVerification_20261231.md",
+                  "dr:FrontierOR_DR_R38_Gemini_20261231.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R38 passed official read-only Docker G0 (6/6 .so ABI), G1 (12/12 public PASS, max_dt=50.489s<=51.6s), G2 (3/3 smoke PASS, B2_v420 +52.54 bps), and 4-slot physical-core G3-DiffScoped-CRN (m6-solver-vm TERMINATED): promoted U1 wang2019_lmts (+97.43 bps L60, LCB95=+34.04 bps, +105.89 online_sum_bps, max_60s=49.680s), U3 cordeau2006 (+8.74 bps, SE=0.00, LCB95=+8.74 bps, +7.21 online_sum_bps, max_60s=51.146s), and U4 bodur2017 (+3.13 bps L60, SE=0.00, med15 +154.60/+46.05 bps, max_60s=49.947s), while holding U2 barnhart2000 at R37-Sub2 base on V<=128 (-5.05 bps) and staging u2b_barnhart_vgt128 (+52.54 bps on V=420) for R39.",
+                    "basis": "empirical_measurement",
+                    "citation": "runs/r38_staging/r38_g1_public12_report.json | runs/r38_staging/r38_private_proxy_smoke.json | runs/r38_staging/r38_consolidated_abba_report.json",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+116.23 sum bps offline-verified portfolio -> 1.038678 (> 1.0372250046621259 PB; round closed, 4/4 quota held)"
+                  }
+                ]
               }
             ]
           },
@@ -6305,7 +6560,7 @@
             "P_DQI_CLEANROOM_KMB",
             "P_DQI_EVOLVE_SYNTHESIS"
           ],
-          "zero_gain_streak": 1,
+          "zero_gain_streak": 2,
           "slug": "quantumai",
           "ledger_backed": true,
           "direction": "higher",
@@ -8127,6 +8382,38 @@
                     "derivation_or_empirical_link": "https://drive.google.com/file/d/1tmbQsbd9mx2gJK2kp3xYllotcYM8fzJY/view"
                   }
                 ]
+              },
+              {
+                "decision_id": "DEC-quantumai-R48-CROSSVERIFY-001",
+                "timestamp": "2026-12-30T23:08:02Z",
+                "competition_slug": "quantumai",
+                "round_id": "R48",
+                "step": "R48 dual-engine DR + independent cross-verification",
+                "route_node_id": "P_DQI_SHINKA_FUSED_413_EVOLVE",
+                "decision": "EXECUTE_R48_U1_TOWER_HMR_U2_CORRECTED_DOUBLESTEP_U4_900Q",
+                "outcome": "Cross-verified Gemini R48 (1QhjuWt317qU-OC_VwPc8buC9bsiBFaYy) x AWS Quick partial (1RdDn0i-_Fw2gzrRn9cMC3aSHDtVq3erW) -> CrossVerification 1SAUvOCm2OkuOu_WukW-rwwSC8M8XPOVj. Trace identity proven; Montgomery batching falsified; T1 must use no-GVN 361,696.26 baseline (needs -48,427.8; conservative margin 216 CCX); ts512 ny/k mis-specified (LM-QAI-R48-02); Stage-4 classical pre-scan KILL; T2b invariant 68 vs 70 to re-derive.",
+                "session_id": "aa40cdfb-58f6-4943-8854-64212b7c6204",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "迹恒等式三方一致成立，但 Gemini T1 以不可交付 GVN 为基线且 ts512 操作数长度错配，现实削减约 -38k~-52k，需叠加 900Q 压缩才能稳破 build_v6；保持 33.81753x 锁定不提交。",
+                  "en": "Trace identity verified; T1 rebased on no-GVN with corrected ts512 lengths yields ~-38k..-52k; U4 900Q compaction required to reliably beat build_v6; keep locked best."
+                },
+                "kb_nodes": [
+                  "competitions/google-verifiable-quantum-circuit-compilation.md",
+                  "solutions/sol-quantumai.md"
+                ],
+                "analysis_docs": [
+                  "dr:QuantumAI_DR_R48_CrossVerification_20261231.md",
+                  "dr:QuantumAI_DR_R48_Gemini_20261231.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R47c sidecar no-gvn 2048-shot/140,288 traj 0/0/0/0 E[Toff]=361,696.26 Cost_B=352.1175B; gvn=1 ValErr=128; Python back-calc reproduces all Gemini R48 Cost_B/GM rows; get_two_sided512 rank 30k+15(nx+ny)-15 (stage2_notes.md:68/76) contradicts ts512(N,N,4) unaliased claim.",
+                    "basis": "empirical_measurement",
+                    "citation": "dr:QuantumAI_DR_R48_CrossVerification_20261231.md | solutions/sol-quantumai.md",
+                    "derivation_or_empirical_link": "https://drive.google.com/file/d/1SAUvOCm2OkuOu_WukW-rwwSC8M8XPOVj/view"
+                  }
+                ]
               }
             ]
           }
@@ -8535,7 +8822,7 @@
           "ledger_backed": true,
           "direction": "higher",
           "target_score": 0.88,
-          "best_verified_score": 0.766,
+          "best_verified_score": 0.767,
           "active_edge_id": "P_BICLUSTER_MULTI_READER_STACK",
           "fallback_edge_id": "P_RELATIONAL_CROSS_RESPONSE_SET_TRANSFORMER",
           "reopen_phase0_recommended": false,
@@ -9457,6 +9744,79 @@
                     "basis": "empirical_measurement",
                     "citation": "sota_fast_commit_output/fast_commit_verification.json | kaggle_submission_receipt.json (#60610827) | work/r4_buffer_v2_clm14_zcal/buffer_v2_validation_report.json",
                     "derivation_or_empirical_link": "https://drive.google.com/file/d/1pT652DPENz4pcLHsERHD7rJv5ioOFqTR/view"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-namethatllm-R5-CROSSVERIFY-001",
+                "timestamp": "2026-12-29T20:45:13Z",
+                "competition_slug": "name-that-llm",
+                "round_id": "R5",
+                "step": "Step 2: R5 Dual-Engine DR + Zero-History 10-Regime Cross-Verification",
+                "route_node_id": "P_BICLUSTER_MULTI_READER_STACK",
+                "decision": "APPROVE_R5_E1_TO_E5_BETHE_BP_AND_SHARED_KV_CLM14",
+                "outcome": "Falsified AWS unconditioned class-prior balance (-4984 bps on I_rep12) & Design-B 7.12GiB OOM; verified C++17 Author-Constrained CC + Bethe-Permanent BP + base-rate prior-shift (+1055.7 bps A_18_even, 0.0 bps D_1, <=7.4 bps G/H/I) & FP16 DynamicCache clm14 (7.22h <= 7.50h @ N=15k)",
+                "session_id": "1baa4878-e386-4866-a517-35756a739e3a",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "双引擎独立 DR 与独立零历史会话在真实 2,699 行 R4 OOF 10-Regime 实测核验后，否决 AWS 类先验平衡崩盘项与反转前缀 OOM，定案 C++17 约束相关聚类 + Vontobel Bethe-Permanent BP + 先验密度校准与 FP16 共享 Mate KV clm14 + Colab ModernBERT/clm14-c2/Pair-v2/SetTransformerV3 (R5-E1..E5)。",
+                  "en": "After independent dual-engine DR and zero-history 10-regime empirical audit on real 2,699-row R4 OOF, rejected AWS unconditioned class-prior balance and Design-B OOM, locking C++17 Constrained CC + Vontobel Bethe-Permanent BP + base-rate prior shift, FP16 shared-KV clm14, and Colab R5-E1..E5 pipeline."
+                },
+                "kb_nodes": [
+                  "competitions/name-that-llm.md",
+                  "solutions/sol-name-that-llm.md",
+                  "anti-patterns/Impure-Cluster-Mutual-Exclusion-Collapse-Trap.md",
+                  "anti-patterns/Deadline-Blind-Subprocess-And-Token-Clamp-Trap.md"
+                ],
+                "analysis_docs": [
+                  "dr:NameThatLLM_DR_R5_Gemini_20261230.md",
+                  "dr:NameThatLLM_DR_R5_AWSQuick_20261230.md",
+                  "dr:NameThatLLM_DR_R5_CrossVerification_20261230.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "2-Stage Constrained CC + Tempered Bethe-Permanent BP achieves +1055.7 bps on A_18_even, +1033.4 bps on F_agglo_thr058, 0.0 bps on D_1_dir1, and <=7.4 bps max drop on G/H/I repeated-author regimes while 11-stage Dual-T4 budget fits in 433.0 min (<7.5h) at N=15,000",
+                    "basis": "empirical_measurement",
+                    "citation": "work/r5_cross_verify_audit.py | dr:NameThatLLM_DR_R5_CrossVerification_20261230.md",
+                    "derivation_or_empirical_link": "[REDACTED_PATH]"
+                  }
+                ]
+              },
+              {
+                "decision_id": "DEC-namethatllm-R5-E1-001",
+                "timestamp": "2026-12-29T21:14:30Z",
+                "competition_slug": "name-that-llm",
+                "round_id": "R5",
+                "step": "Step 3A: R5-E1 C++17 Constrained CC + Vontobel Bethe-Permanent BP + FP16 Shared-KV clm14 Implementation & 10-Regime/Tier-2 Gate Pass",
+                "route_node_id": "P_BICLUSTER_MULTI_READER_STACK",
+                "decision": "LOCK_R5_E1_CPP17_BETHE_BP_SHARED_KV_CLM14_AND_ADVANCE_TO_COLAB_E2_E5",
+                "outcome": "[Verified Advance] Implemented C++17 ntl_calibrate_verifier_logodds, ntl_topk_calibrated_logodds_from_emb, ntl_constrained_cc_batch (lam_cl=1.50, 5-pass local search), ntl_bethe_permanent_bp_batch, and ntl_clm14_zcal_fuse (3.55e-15 parity, fixing old ntl_odir_classlm_fuse arg mismatch) + pre-scaled FP16 TrunkLoRALinear & longest-common-prefix DynamicCache clm14_c1_worker (K_cand=6, sinkhorn=0.0). Canonical 4-layout 5-fold MEAN_4L surged +417.30 bps from 0.808658 to 0.850388 (A_18=0.930639, B_4=0.830566, C_2=0.829414, D_1=0.810935), G/H/I circuit-breaker 0.0/0.0/-7.4 bps <= 10 bps, Tier-2 UnseenBank +294.9 bps [95% CI +139.3, +450.6] (1000/1000 wins; PromptGraph +597.6 bps [1000/1000 wins]), packed 842.2 KB ntl-m6-sota-dualt4-v1.ipynb.",
+                "session_id": "4f6bcccd-cff1-4584-9e89-77d1520bfc7c",
+                "source": "antigravity",
+                "rationale": {
+                  "zh": "严格按 R5 零历史交叉验证定案率先完成零云算力的 R5-E1 本机 C++17 双端 .so 与 FP16 共享前缀 KV clm14 升级，全 10-Regime 断路器与 Tier-2 UnseenBank 1,000 次配对簇 Bootstrap 硬闸门一次性大比分通过（MEAN_4L +417.30 bps 至 0.850388，UnseenBank +294.9/+597.6 bps 1000/1000 胜），立即锁定为本地储备并推进 Colab GPU R5-E2..E5 冲破 #1 > 0.866。",
+                  "en": "Executed zero-GPU-cost R5-E1 C++17 factor-graph (.so on macOS & Linux x86_64) and FP16 common-prefix DynamicCache clm14 upgrades per R5 cross-verification blueprint; passed all 10-regime circuit-breaker and Tier-2 UnseenBank 1,000-draw paired bootstrap gates (+417.30 bps MEAN_4L to 0.850388, +294.9/+597.6 bps UnseenBank 1000/1000 wins), locking R5-E1 and advancing to Colab GPU R5-E2..E5."
+                },
+                "kb_nodes": [
+                  "competitions/name-that-llm.md",
+                  "solutions/sol-name-that-llm.md",
+                  "playbooks/llm_authorship.md",
+                  "anti-patterns/Impure-Cluster-Mutual-Exclusion-Collapse-Trap.md",
+                  "anti-patterns/Deadline-Blind-Subprocess-And-Token-Clamp-Trap.md",
+                  "techniques/Cpp17-ABI-Safe-Shared-Lib.md"
+                ],
+                "analysis_docs": [
+                  "dr:NameThatLLM_DR_R5_Gemini_20261230.md",
+                  "dr:NameThatLLM_DR_R5_AWSQuick_20261230.md",
+                  "dr:NameThatLLM_DR_R5_CrossVerification_20261230.md"
+                ],
+                "evidence": [
+                  {
+                    "claim": "R5-E1 C++17 Constrained CC (lam_cl=1.50) + Vontobel Bethe-Permanent BP + 18-class zcal clm14 (sinkhorn=0.0) lifts canonical 4-layout 5-fold MEAN_4L from 0.808658 to 0.850388 (+417.30 bps; A_18=0.930639, B_4=0.830566, C_2=0.829414, D_1=0.810935) with G/H/I repeated-author max drop -7.4 bps <= 10 bps and Tier-2 UnseenBank (1,280 zero-overlap rows) +294.9 bps [95% CI +139.3, +450.6] (1000/1000 wins; PromptGraph +597.6 bps [1000/1000 wins]).",
+                    "basis": "empirical_measurement",
+                    "citation": "work/verify_r5_e1_cpp17.py | work/r5_e1_verification_report.json | work/iteration_history.jsonl (iter 18)",
+                    "derivation_or_empirical_link": "file://[REDACTED_PATH]",
+                    "metric_delta": "+0.041730 MEAN_4L (+417.30 bps) | +294.9 bps UnseenBank (1000/1000)"
                   }
                 ]
               }

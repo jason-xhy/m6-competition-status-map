@@ -1458,14 +1458,15 @@ def _render_markdown_body(
             while i < n and "|" in lines[i] and lines[i].strip():
                 body_rows.append(_split_md_table_row(lines[i]))
                 i += 1
+            escaped_pipe = "\\|"
             th_html = "".join(
-                f"<th>{_render_inline_md(h.replace('\\|', '|'), known_kb_slugs, math_cache)}</th>"
+                f"<th>{_render_inline_md(h.replace(escaped_pipe, '|'), known_kb_slugs, math_cache)}</th>"
                 for h in headers
             )
             trs_html = "".join(
                 "<tr>"
                 + "".join(
-                    f"<td>{_render_inline_md(c.replace('\\|', '|'), known_kb_slugs, math_cache)}</td>"
+                    f"<td>{_render_inline_md(c.replace(escaped_pipe, '|'), known_kb_slugs, math_cache)}</td>"
                     for c in row
                 )
                 + "</tr>"
