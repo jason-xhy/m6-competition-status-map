@@ -1,7 +1,133 @@
 {
   "schema": "m6-daily-summaries/v1",
-  "updated_at": "2026-12-31 22:32+08:00",
+  "updated_at": "2027-01-01 21:30+08:00",
   "entries": [
+    {
+      "date": "2027-01-01",
+      "source": "auto",
+      "headline": {
+        "zh": "2027-01-01 自动汇总 · 3 场赛事跟踪 · Tier 1 主力赛持续巡航",
+        "en": "2027-01-01 Auto Digest · 3 Competitions Tracked · Tier-1 Flagships Active"
+      },
+      "overview": {
+        "zh": "由每日定时任务自动采集 compete-director、Obsidian Compete-Forge（当日更新 1 篇文档）与 compete-forge-bus（当日完成 12 项核心任务，当前 0 在跑 / 0 排队）生成；DR 报告总库同步至 243 篇。",
+        "en": "Automatically compiled from compete-director, Obsidian Compete-Forge (1 notes updated today), and compete-forge-bus (12 core tasks closed today; 0 running / 0 queued); DR reports index at 243."
+      },
+      "metrics": [
+        {
+          "label": {
+            "zh": "当日跟踪赛事",
+            "en": "Competitions Tracked"
+          },
+          "value": "3"
+        },
+        {
+          "label": {
+            "zh": "DR 报告总库",
+            "en": "Indexed DR Reports"
+          },
+          "value": "243"
+        },
+        {
+          "label": {
+            "zh": "Obsidian 当日更新",
+            "en": "Obsidian Notes Updated"
+          },
+          "value": "1"
+        },
+        {
+          "label": {
+            "zh": "总线当日状态",
+            "en": "Bus Daily Status"
+          },
+          "value": "12 done (0 run / 0 queue)"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "frontieror-challenge",
+          "tier": "tier1",
+          "name": {
+            "zh": "FrontierOR Challenge",
+            "en": "FrontierOR Challenge"
+          },
+          "score_line": {
+            "zh": "最佳 1.03867788 vs #1 1.0417 · ACTIVE/ALLOW · streak=0",
+            "en": "Best 1.03867788 vs #1 1.0417 · ACTIVE/ALLOW · streak=0"
+          },
+          "status_tag": {
+            "zh": "ACTIVE · ALLOW",
+            "en": "ACTIVE · ALLOW"
+          },
+          "highlights": {
+            "zh": [
+              "- frontieror-challenge / sol-frontieror — FrontierOR Challenge（**双轨解耦**：Track 1 独立冲榜 `algorithms/` **线上实盘最佳 `R37-Sub1` (`272849be`) = `1.03712941`（`25/25 PASS`，较 `R34-B = 1.03481854` 暴涨 `+23.11 bps` 均值 / `+184.87 bps` 总和，距榜首 `#1 = 1.04168114` 缺口腰斩至 `364.14..."
+            ],
+            "en": [
+              "Synced from Obsidian 00-Home: - frontieror-challenge / sol-frontieror — FrontierOR Challenge（**双轨解耦**：Track 1 独立冲榜 `algorithms/` **线上实盘最佳 `R37-Sub1` (`272849be`) = `1.03712941`（`25/25 PASS`，较 `R34-B = 1.03481854` 暴涨 `+23.11 bps` 均值 / `+184.87 bps` 总和，距榜首 `#1 = 1.04168114` 缺口腰斩至 `364.14..."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-quantum-circuit",
+          "tier": "tier1",
+          "name": {
+            "zh": "QuantumAI 量子电路编译 ($150k)",
+            "en": "QuantumAI Circuit Compilation ($150k)"
+          },
+          "score_line": {
+            "zh": "最佳 33.81753 vs #1 37.99796 · PHASE0_REQUIRED/BLOCK · streak=2",
+            "en": "Best 33.81753 vs #1 37.99796 · PHASE0_REQUIRED/BLOCK · streak=2"
+          },
+          "status_tag": {
+            "zh": "PHASE0_REQUIRED · BLOCK",
+            "en": "PHASE0_REQUIRED · BLOCK"
+          },
+          "highlights": {
+            "zh": [
+              "- google-verifiable-quantum-circuit-compilation / sol-quantumai — QuantumAI（量子电路编译 \\$150k，原生 `kickmix.so` 17 电路封存 **`build_v6 = 33.81753×` (`304.9721B`)** vs `#1 37.99796×` (`<=214.95B` 缓冲)；**`R47` 与 `R47b` 三件套（Gemini DR + AWS Quick DR + 独立零历史交叉验证）100% 完稿归档..."
+            ],
+            "en": [
+              "Synced from Obsidian 00-Home: - google-verifiable-quantum-circuit-compilation / sol-quantumai — QuantumAI（量子电路编译 \\$150k，原生 `kickmix.so` 17 电路封存 **`build_v6 = 33.81753×` (`304.9721B`)** vs `#1 37.99796×` (`<=214.95B` 缓冲)；**`R47` 与 `R47b` 三件套（Gemini DR + AWS Quick DR + 独立零历史交叉验证）100% 完稿归档..."
+            ]
+          }
+        },
+        {
+          "id": "kaggle-name-that-llm",
+          "tier": "tier1",
+          "name": {
+            "zh": "Kaggle Name That LLM ($50k)",
+            "en": "Kaggle Name That LLM ($50k)"
+          },
+          "score_line": {
+            "zh": "最佳 0.767 vs #1 0.862 · ACTIVE/ALLOW · streak=0",
+            "en": "Best 0.767 vs #1 0.862 · ACTIVE/ALLOW · streak=0"
+          },
+          "status_tag": {
+            "zh": "ACTIVE · ALLOW",
+            "en": "ACTIVE · ALLOW"
+          },
+          "highlights": {
+            "zh": [
+              "- name-that-llm / sol-name-that-llm — Kaggle Name That LLM（\\$50k，当前线上已计分最佳 **`#60610827 = 0.767`**（零超时新纪录，`+10 bps` vs R2 `#60552812 = 0.766`、`+520 bps` 修复 R3 `#60585011 = 0.715`、`+3,600 bps` vs `0.407`）vs Live `#1 Cong Lu = 0.866`；**`2026-12-28~30` 已完成 R4..."
+            ],
+            "en": [
+              "Synced from Obsidian 00-Home: - name-that-llm / sol-name-that-llm — Kaggle Name That LLM（\\$50k，当前线上已计分最佳 **`#60610827 = 0.767`**（零超时新纪录，`+10 bps` vs R2 `#60552812 = 0.766`、`+520 bps` 修复 R3 `#60585011 = 0.715`、`+3,600 bps` vs `0.407`）vs Live `#1 Cong Lu = 0.866`；**`2026-12-28~30` 已完成 R4..."
+            ]
+          }
+        }
+      ],
+      "bus_and_kb": {
+        "zh": [
+          "Obsidian Compete-Forge 当日更新 1 篇文档，DR 报告总库当前 243 篇。",
+          "总线当日完成 12 项核心任务（含自裂变共 12 项）；当前 0 在跑、0 排队、0 backlog。"
+        ],
+        "en": [
+          "Obsidian Compete-Forge recorded 1 updated notes today; DR-Reports-Index stands at 243.",
+          "Bus closed 12 core tasks today (12 total incl. autofission); currently 0 running, 0 queued, 0 backlog."
+        ]
+      }
+    },
     {
       "date": "2026-12-31",
       "source": "curated",
@@ -15,19 +141,31 @@
       },
       "metrics": [
         {
-          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "label": {
+            "zh": "实质推进赛事",
+            "en": "Competitions Advanced"
+          },
           "value": "2 (+1 active)"
         },
         {
-          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "label": {
+            "zh": "DR 报告总库",
+            "en": "Indexed DR Reports"
+          },
           "value": "243 (+6)"
         },
         {
-          "label": { "zh": "离线储备新纪录", "en": "New Offline Best" },
+          "label": {
+            "zh": "离线储备新纪录",
+            "en": "New Offline Best"
+          },
           "value": "FOR R38 1.038678 (+116.23 sum bps)"
         },
         {
-          "label": { "zh": "总线当日交付", "en": "Bus Tasks Closed Today" },
+          "label": {
+            "zh": "总线当日交付",
+            "en": "Bus Tasks Closed Today"
+          },
           "value": "40 core"
         }
       ],
@@ -35,12 +173,18 @@
         {
           "id": "frontieror-challenge",
           "tier": "tier1",
-          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "name": {
+            "zh": "FrontierOR Challenge",
+            "en": "FrontierOR Challenge"
+          },
           "score_line": {
             "zh": "离线 1.038678 (R38) / 线上 1.03722500 (R37 Sub#2) vs #1 1.041681 · streak=0",
             "en": "Offline 1.038678 (R38) / Live 1.03722500 (R37 Sub#2) vs #1 1.041681 · streak=0"
           },
-          "status_tag": { "zh": "R38 晋级封存 · R39 DR 推进", "en": "R38 Promoted · R39 DR Active" },
+          "status_tag": {
+            "zh": "R38 晋级封存 · R39 DR 推进",
+            "en": "R38 Promoted · R39 DR Active"
+          },
           "highlights": {
             "zh": [
               "R37 Sub #2 线上验真录得 1.03722500（streak=0）；完成 R38 双引擎 DR + 零历史交叉验证（DEC-FOR-R38-CROSSVERIFY-20261231），锁定防雷 LM-FOR-R38-01..11。",
@@ -57,12 +201,18 @@
         {
           "id": "kaggle-quantum-circuit",
           "tier": "tier1",
-          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "name": {
+            "zh": "QuantumAI 量子电路编译 ($150k)",
+            "en": "QuantumAI Circuit Compilation ($150k)"
+          },
           "score_line": {
             "zh": "本地 build_v6 33.81753× / R47c 352.1175B (32.235377×) vs #1 37.99796× · streak=2",
             "en": "Local build_v6 33.81753x / R47c 352.1175B (32.235377x) vs #1 37.99796x · streak=2"
           },
-          "status_tag": { "zh": "PHASE0_REQUIRED · R48 定案", "en": "PHASE0_REQUIRED · R48 Closed" },
+          "status_tag": {
+            "zh": "PHASE0_REQUIRED · R48 定案",
+            "en": "PHASE0_REQUIRED · R48 Closed"
+          },
           "highlights": {
             "zh": [
               "R47c sidecar 实测入账：--no-gvn 2048-shot / 140,288 traj 零误差（0/0/0/0），E[Toff]=361,696.26、Cost_B=352.1175B（32.235377×）；拦截 gvn=1 与 Stage-3 cx(B_live, q1[0]) 别名导致的 ValErr=128（不可交付）。",
@@ -79,12 +229,18 @@
         {
           "id": "kaggle-name-that-llm",
           "tier": "tier1",
-          "name": { "zh": "Kaggle Name That LLM ($50k)", "en": "Kaggle Name That LLM ($50k)" },
+          "name": {
+            "zh": "Kaggle Name That LLM ($50k)",
+            "en": "Kaggle Name That LLM ($50k)"
+          },
           "score_line": {
             "zh": "线上 0.767 (#60610827) / 本地 R5-E1 0.850388 vs #1 0.862 · streak=0",
             "en": "Live 0.767 (#60610827) / Local R5-E1 0.850388 vs #1 0.862 · streak=0"
           },
-          "status_tag": { "zh": "ACTIVE / ALLOW · 备战 R5-E2..E5", "en": "ACTIVE / ALLOW · R5-E2..E5 Next" },
+          "status_tag": {
+            "zh": "ACTIVE / ALLOW · 备战 R5-E2..E5",
+            "en": "ACTIVE / ALLOW · R5-E2..E5 Next"
+          },
           "highlights": {
             "zh": [
               "保持 ACTIVE / ALLOW（streak=0），线上最佳 #60610827 = 0.767，本地已封存 R5-E1 C++17 Author-Constrained CC + Bethe-Permanent BP（规范 4 布局 5 折 MEAN_4L = 0.850388）。",
@@ -123,19 +279,31 @@
       },
       "metrics": [
         {
-          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "label": {
+            "zh": "实质推进赛事",
+            "en": "Competitions Advanced"
+          },
           "value": "3"
         },
         {
-          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "label": {
+            "zh": "DR 报告总库",
+            "en": "Indexed DR Reports"
+          },
           "value": "237 (+6)"
         },
         {
-          "label": { "zh": "今日线上新纪录", "en": "New Live Bests" },
+          "label": {
+            "zh": "今日线上新纪录",
+            "en": "New Live Bests"
+          },
           "value": "FOR 1.03712941 · NTL 0.767"
         },
         {
-          "label": { "zh": "总线当日交付", "en": "Bus Tasks Closed Today" },
+          "label": {
+            "zh": "总线当日交付",
+            "en": "Bus Tasks Closed Today"
+          },
           "value": "184 core"
         }
       ],
@@ -143,12 +311,18 @@
         {
           "id": "frontieror-challenge",
           "tier": "tier1",
-          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "name": {
+            "zh": "FrontierOR Challenge",
+            "en": "FrontierOR Challenge"
+          },
           "score_line": {
             "zh": "1.03712941 (R37 Sub#1 实盘新纪录) vs #1 1.04168114 · streak=0",
             "en": "1.03712941 (R37 Sub#1 Live Best) vs #1 1.04168114 · streak=0"
           },
-          "status_tag": { "zh": "R33–R36 复盘闭环 · Sub#2 提交", "en": "R33-R36 Retro Closed · Sub#2 Queued" },
+          "status_tag": {
+            "zh": "R33–R36 复盘闭环 · Sub#2 提交",
+            "en": "R33-R36 Retro Closed · Sub#2 Queued"
+          },
           "highlights": {
             "zh": [
               "完成 R36 原生 m6-solver-vm 官方 Docker G1 12/12 PASS 与 r36_locked_buffer 封存，随后闭环强制 R33–R36 双引擎独立 5 轮阶段复盘 + 零历史对抗交叉验证（verify_retro_r33_r36.py 6/6 PASS，拦截 LM-FOR-R37-01..08 并升级 G2-DiffScoped-CRN）。",
@@ -165,12 +339,18 @@
         {
           "id": "kaggle-name-that-llm",
           "tier": "tier1",
-          "name": { "zh": "Kaggle Name That LLM ($50k)", "en": "Kaggle Name That LLM ($50k)" },
+          "name": {
+            "zh": "Kaggle Name That LLM ($50k)",
+            "en": "Kaggle Name That LLM ($50k)"
+          },
           "score_line": {
             "zh": "线上 0.767 (#60610827) / 本地 R5-E1 0.850388 vs #1 0.866 · streak=0",
             "en": "Live 0.767 (#60610827) / Local R5-E1 0.850388 vs #1 0.866 · streak=0"
           },
-          "status_tag": { "zh": "R4 出分 · R5-E1 门禁全过", "en": "R4 Scored · R5-E1 Verified" },
+          "status_tag": {
+            "zh": "R4 出分 · R5-E1 门禁全过",
+            "en": "R4 Scored · R5-E1 Verified"
+          },
           "highlights": {
             "zh": [
               "R4 9-Regime 零退化架构线上出分 #60610827 = 0.767（零超时新纪录，+10 bps vs R2 0.766、+520 bps vs R3 0.715，MEAN_4L = 0.808658）。",
@@ -187,12 +367,18 @@
         {
           "id": "kaggle-quantum-circuit",
           "tier": "tier1",
-          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "name": {
+            "zh": "QuantumAI 量子电路编译 ($150k)",
+            "en": "QuantumAI Circuit Compilation ($150k)"
+          },
           "score_line": {
             "zh": "本地 build_v6 33.81753× / r47b_sprint 353.0957B (--no-gvn) vs #1 37.99796×",
             "en": "Local build_v6 33.81753x / r47b_sprint 353.0957B (--no-gvn) vs #1 37.99796x"
           },
-          "status_tag": { "zh": "r47b_sprint 落地 · R47c 启动", "en": "r47b_sprint Shipped · R47c Launched" },
+          "status_tag": {
+            "zh": "r47b_sprint 落地 · R47c 启动",
+            "en": "r47b_sprint Shipped · R47c Launched"
+          },
           "highlights": {
             "zh": [
               "归档 R47b 三件套（Gemini DR + AWS Quick DR + 独立零历史交叉验证，拦截双引擎 emit_dots 2× 单价误算与 m=2 归因幻觉）。",
@@ -233,19 +419,31 @@
       },
       "metrics": [
         {
-          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "label": {
+            "zh": "实质推进赛事",
+            "en": "Competitions Advanced"
+          },
           "value": "4"
         },
         {
-          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "label": {
+            "zh": "DR 报告总库",
+            "en": "Indexed DR Reports"
+          },
           "value": "231 (+29)"
         },
         {
-          "label": { "zh": "今日最佳刷新", "en": "New Live Best" },
+          "label": {
+            "zh": "今日最佳刷新",
+            "en": "New Live Best"
+          },
           "value": "FOR R34-B 1.03481854 (+2.75 bps)"
         },
         {
-          "label": { "zh": "总线当日交付", "en": "Bus Tasks Closed Today" },
+          "label": {
+            "zh": "总线当日交付",
+            "en": "Bus Tasks Closed Today"
+          },
           "value": "35 core (1 running / 1 queued)"
         }
       ],
@@ -253,12 +451,18 @@
         {
           "id": "frontieror-challenge",
           "tier": "tier1",
-          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "name": {
+            "zh": "FrontierOR Challenge",
+            "en": "FrontierOR Challenge"
+          },
           "score_line": {
             "zh": "1.03481854 (R34-B 实盘新纪录) vs #1 1.041681 · streak=0",
             "en": "1.03481854 (R34-B Live Best) vs #1 1.041681 · streak=0"
           },
-          "status_tag": { "zh": "R35b 封存 · R36 DR 推进", "en": "R35b Locked · R36 DR Active" },
+          "status_tag": {
+            "zh": "R35b 封存 · R36 DR 推进",
+            "en": "R35b Locked · R36 DR Active"
+          },
           "highlights": {
             "zh": [
               "Track 1 线上 R34-B (9e836112) 录得 1.03481854（25/25 PASS，较 R33 +2.75 bps），距榜首 1.04168114 缺口收窄至 +549.01 bps。",
@@ -275,12 +479,18 @@
         {
           "id": "kaggle-quantum-circuit",
           "tier": "tier1",
-          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "name": {
+            "zh": "QuantumAI 量子电路编译 ($150k)",
+            "en": "QuantumAI Circuit Compilation ($150k)"
+          },
           "score_line": {
             "zh": "本地 build_v6 33.81753× / R47b 904Q 352.3330B vs #1 37.99796× · streak=1",
             "en": "Local build_v6 33.81753x / R47b 904Q 352.3330B vs #1 37.99796x · streak=1"
           },
-          "status_tag": { "zh": "R47b 基线落地 · P2/P3/P4 在跑", "en": "R47b Baseline · P2/P3/P4 Active" },
+          "status_tag": {
+            "zh": "R47b 基线落地 · P2/P3/P4 在跑",
+            "en": "R47b Baseline · P2/P3/P4 Active"
+          },
           "highlights": {
             "zh": [
               "完成 R47b 904Q Ground-Truth 基线 (aa249dcd) 实测：Q_B=904、E[Toff]=361,917.62、Cost_B=352.3330B（ValErr=PhsErr=DirtyAnc=MbucErr=0），明确击穿 build_v6 (< 304.9721B) 需再削减 -48,650 E[Toff]。",
@@ -297,12 +507,18 @@
         {
           "id": "modelscope-2027",
           "tier": "tier2",
-          "name": { "zh": "魔搭 AI 公开赛 2027 (Track 4.3 RSI)", "en": "ModelScope 2027 (Track 4.3 RSI)" },
+          "name": {
+            "zh": "魔搭 AI 公开赛 2027 (Track 4.3 RSI)",
+            "en": "ModelScope 2027 (Track 4.3 RSI)"
+          },
           "score_line": {
             "zh": "R4 4e116f2 · 53/53 pytest · 跨函数耦合修复 24/24 (100%) 零遗忘",
             "en": "R4 4e116f2 · 53/53 pytest · Coupled Multi-Hunk 24/24 (100%) Zero Forgetting"
           },
-          "status_tag": { "zh": "R4 闭环 · R5 DR 入队", "en": "R4 Shipped · R5 DR Queued" },
+          "status_tag": {
+            "zh": "R4 闭环 · R5 DR 入队",
+            "en": "R4 Shipped · R5 DR Queued"
+          },
           "highlights": {
             "zh": [
               "R4 闭环落地 (4e116f2)：53/53 pytest 全绿（81.53s，32.16 MB RSS），COUPLED_MULTIHUNK_24 跨函数耦合修复从 0/24 跃升至 24/24 (100%)（0.666s，50,843.88× 剪枝，forgetting=0.0）。",
@@ -319,12 +535,18 @@
         {
           "id": "ieee-host-2027",
           "tier": "tier2",
-          "name": { "zh": "IEEE HOST 2027 — GhostGate", "en": "IEEE HOST 2027 — GhostGate" },
+          "name": {
+            "zh": "IEEE HOST 2027 — GhostGate",
+            "en": "IEEE HOST 2027 — GhostGate"
+          },
           "score_line": {
             "zh": "R3 闭环 · 26/26 pytest · 26/26 (100%) 召回 · 76.66 MB RSS",
             "en": "R3 Shipped · 26/26 pytest · 26/26 (100%) Recall · 76.66 MB RSS"
           },
-          "status_tag": { "zh": "R3 闭环 · R4 DR 入队", "en": "R3 Shipped · R4 DR Queued" },
+          "status_tag": {
+            "zh": "R3 闭环 · R4 DR 入队",
+            "en": "R3 Shipped · R4 DR Queued"
+          },
           "highlights": {
             "zh": [
               "R3 Web-DR 三件套闭环落地：26/26 pytest（0.37s），26 类木马/64KB SRAM/128b 动态移位/算术寄生/跨 SCC 别名语料库召回从 20/26 升至 26/26 (100.0%) 且 0 误隔离（峰值 RSS 76.66 MB）。",
@@ -364,19 +586,31 @@
       },
       "metrics": [
         {
-          "label": { "zh": "实质推进赛事", "en": "Competitions Advanced" },
+          "label": {
+            "zh": "实质推进赛事",
+            "en": "Competitions Advanced"
+          },
           "value": "5"
         },
         {
-          "label": { "zh": "DR 报告总库", "en": "Indexed DR Reports" },
+          "label": {
+            "zh": "DR 报告总库",
+            "en": "Indexed DR Reports"
+          },
           "value": "202"
         },
         {
-          "label": { "zh": "今日线上提交", "en": "Live Submissions" },
+          "label": {
+            "zh": "今日线上提交",
+            "en": "Live Submissions"
+          },
           "value": "3 (FOR R34-A/B · NTL #60610827)"
         },
         {
-          "label": { "zh": "总线夜间队列", "en": "Overnight Bus Queue" },
+          "label": {
+            "zh": "总线夜间队列",
+            "en": "Overnight Bus Queue"
+          },
           "value": "2 running / 1 queued"
         }
       ],
@@ -384,12 +618,18 @@
         {
           "id": "frontieror-challenge",
           "tier": "tier1",
-          "name": { "zh": "FrontierOR Challenge", "en": "FrontierOR Challenge" },
+          "name": {
+            "zh": "FrontierOR Challenge",
+            "en": "FrontierOR Challenge"
+          },
           "score_line": {
             "zh": "1.03454370 (R33) vs #1 1.041681 · streak=0",
             "en": "1.03454370 (R33) vs #1 1.041681 · streak=0"
           },
-          "status_tag": { "zh": "R34-A/B 排队评测", "en": "R34-A/B Queued" },
+          "status_tag": {
+            "zh": "R34-A/B 排队评测",
+            "en": "R34-A/B Queued"
+          },
           "highlights": {
             "zh": [
               "完成 R34 三件套（Gemini DR + AWS Quick + 独立交叉验证）归档 Drive，证实 8 公榜权重 0.00%、仅 17 私榜计分，定位 HiGHS 1.15.1 饿死 RINS 根因。",
@@ -406,12 +646,18 @@
         {
           "id": "kaggle-quantum-circuit",
           "tier": "tier1",
-          "name": { "zh": "QuantumAI 量子电路编译 ($150k)", "en": "QuantumAI Circuit Compilation ($150k)" },
+          "name": {
+            "zh": "QuantumAI 量子电路编译 ($150k)",
+            "en": "QuantumAI Circuit Compilation ($150k)"
+          },
           "score_line": {
             "zh": "本地 build_v6 33.81753× vs #1 37.99796× · streak=1",
             "en": "Local build_v6 33.81753x vs #1 37.99796x · streak=1"
           },
-          "status_tag": { "zh": "R47 三件套闭环", "en": "R47 DR Closed" },
+          "status_tag": {
+            "zh": "R47 三件套闭环",
+            "en": "R47 DR Closed"
+          },
           "highlights": {
             "zh": [
               "完成 R47 三件套（Gemini DR + AWS Quick + 独立交叉验证）并归档 Drive。",
@@ -428,12 +674,18 @@
         {
           "id": "kaggle-name-that-llm",
           "tier": "tier1",
-          "name": { "zh": "Kaggle Name That LLM ($50k)", "en": "Kaggle Name That LLM ($50k)" },
+          "name": {
+            "zh": "Kaggle Name That LLM ($50k)",
+            "en": "Kaggle Name That LLM ($50k)"
+          },
           "score_line": {
             "zh": "线上 0.766 (#60552812) / R4 OOF 0.8087 vs #1 0.866 · streak=0",
             "en": "Live 0.766 (#60552812) / R4 OOF 0.8087 vs #1 0.866 · streak=0"
           },
-          "status_tag": { "zh": "R4 #60610827 评测中", "en": "R4 #60610827 Pending" },
+          "status_tag": {
+            "zh": "R4 #60610827 评测中",
+            "en": "R4 #60610827 Pending"
+          },
           "highlights": {
             "zh": [
               "完成 R4 三件套与 9-Regime 零退化架构升级：C++17 ntl_forensics.cpp 落地 Poisson-Binomial 纯度门禁 DP，根治 R3 重复作者簇崩盘（从 -1,704.5 bps 翻转为 +240.9 ~ +244.6 bps）。",
@@ -450,12 +702,18 @@
         {
           "id": "modelscope-2027",
           "tier": "tier2",
-          "name": { "zh": "魔搭 AI 公开赛 2027 (Track 4.3 RSI)", "en": "ModelScope 2027 (Track 4.3 RSI)" },
+          "name": {
+            "zh": "魔搭 AI 公开赛 2027 (Track 4.3 RSI)",
+            "en": "ModelScope 2027 (Track 4.3 RSI)"
+          },
           "score_line": {
             "zh": "R2 de0640b · 44/44 pytest · 48 题 Py/C++ 1.00 零遗忘",
             "en": "R2 de0640b · 44/44 pytest · 48 Py/C++ tasks 1.00 zero forgetting"
           },
-          "status_tag": { "zh": "R2 落地 · R3 DR 已归档", "en": "R2 Shipped · R3 DR Archived" },
+          "status_tag": {
+            "zh": "R2 落地 · R3 DR 已归档",
+            "en": "R2 Shipped · R3 DR Archived"
+          },
           "highlights": {
             "zh": [
               "R2 闭环推送 origin/main (de0640b)：修补 sandbox.py sys.exit(0) 逃逸，落地进程隔离 WorkerPool JSON-RPC（1.661 ms，147.18× 提速，8/8 RHB-v2 100% 拦截）。",
@@ -472,12 +730,18 @@
         {
           "id": "ieee-host-2027",
           "tier": "tier2",
-          "name": { "zh": "IEEE HOST 2027 — GhostGate", "en": "IEEE HOST 2027 — GhostGate" },
+          "name": {
+            "zh": "IEEE HOST 2027 — GhostGate",
+            "en": "IEEE HOST 2027 — GhostGate"
+          },
           "score_line": {
             "zh": "R1 C++17 libghostgate_core · 11/11 pytest · 12/12 召回 · 57.88 MB RSS",
             "en": "R1 C++17 libghostgate_core · 11/11 pytest · 12/12 recall · 57.88 MB RSS"
           },
-          "status_tag": { "zh": "R1 落地 · R2 DR 在跑", "en": "R1 Shipped · R2 DR Running" },
+          "status_tag": {
+            "zh": "R1 落地 · R2 DR 在跑",
+            "en": "R1 Shipped · R2 DR Running"
+          },
           "highlights": {
             "zh": [
               "R1 零信任交叉验证拦截虚构 z3-solver 5.5.0 API 与 SCOAP 死循环/Miter 内存爆炸缺陷，落地零依赖 C++17 libghostgate_core（Dual-CSR SCOAP + COI 见证重放 + 1-step 归纳 Miter）。",
